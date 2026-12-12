@@ -3,6 +3,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>绒球葱花园
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
         $$>=1.21.2:
           minecraft:consumable:
@@ -38,6 +40,7 @@ items:
       lore:
         - <!i><gray>四桶同种液体，最多四槽原料，每槽十六件
         - <!i><gray>关盖后发酵，龙头取酒时才消耗容器
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/barrel
     behavior:
       type: block_item
@@ -46,6 +49,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>血腥玛丽
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
         $$>=1.21.2:
           minecraft:consumable:
@@ -78,6 +83,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>白兰地
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
         $$>=1.21.2:
           minecraft:consumable:
@@ -115,6 +122,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>黄铜心脏
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
         $$>=1.21.2:
           minecraft:consumable:
@@ -147,6 +156,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>佳丽私酿
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
         $$>=1.21.2:
           minecraft:consumable:
@@ -184,6 +195,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>香槟
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
         $$>=1.21.2:
           minecraft:consumable:
@@ -221,6 +234,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>深水炸弹
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
         $$>=1.21.2:
           minecraft:consumable:
@@ -253,6 +268,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>翡翠
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
         $$>=1.21.2:
           minecraft:consumable:
@@ -285,6 +302,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>空瓶子
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
       components:
         minecraft:max_stack_size: 16
     model: kaleidoscope_tavern:item/empty_bottle
@@ -296,6 +315,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>空酒杯
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
       components:
         minecraft:max_stack_size: 16
     model: kaleidoscope_tavern:item/empty_glassware
@@ -343,6 +364,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>萤花酿
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
         $$>=1.21.2:
           minecraft:consumable:
@@ -380,6 +403,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>教父
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
         $$>=1.21.2:
           minecraft:consumable:
@@ -421,6 +446,9 @@ items:
           minecraft:consumable:
             consume_seconds: 1.6
             animation: eat
+        $$>=26.3:
+          minecraft:compostable:
+            layers: minecraft:compostable/medium_low
       lore:
         - <!i><gray><lang:tooltip.kaleidoscope_tavern.gold_grape>
     model: kaleidoscope_tavern:item/gold_grape
@@ -481,12 +509,16 @@ items:
           minecraft:consumable:
             consume_seconds: 1.6
             animation: eat
+        $$>=26.3:
+          minecraft:compostable:
+            layers: minecraft:compostable/medium_low
       lore:
         - <!i><gray><lang:tooltip.kaleidoscope_tavern.grape>
     model: kaleidoscope_tavern:item/grape
     settings:
       compost_probability: 0.5
       tags:
+        - c:fruits/grapes
         - forge:fruits/grapes
     events:
       - on: consume
@@ -534,6 +566,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>绿色蚱蜢
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
         $$>=1.21.2:
           minecraft:consumable:
@@ -575,6 +609,9 @@ items:
           minecraft:consumable:
             consume_seconds: 1.6
             animation: eat
+        $$>=26.3:
+          minecraft:compostable:
+            layers: minecraft:compostable/medium_low
       lore:
         - <!i><gray><lang:tooltip.kaleidoscope_tavern.green_grape>
     model: kaleidoscope_tavern:item/green_grape
@@ -626,6 +663,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>蜂蜜葡萄酒
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
         $$>=1.21.2:
           minecraft:consumable:
@@ -672,6 +711,9 @@ items:
           minecraft:consumable:
             consume_seconds: 1.6
             animation: eat
+        $$>=26.3:
+          minecraft:compostable:
+            layers: minecraft:compostable/medium_low
       lore:
         - <!i><gray><lang:tooltip.kaleidoscope_tavern.ice_grape>
     model: kaleidoscope_tavern:item/ice_grape
@@ -723,6 +765,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>冰葡萄酒
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
         $$>=1.21.2:
           minecraft:consumable:
@@ -760,6 +804,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>夜光新娘
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
         $$>=1.21.2:
           minecraft:consumable:
@@ -797,6 +843,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>奢香夫人
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
         $$>=1.21.2:
           minecraft:consumable:
@@ -834,6 +882,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>矿工之星
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
         $$>=1.21.2:
           minecraft:consumable:
@@ -871,6 +921,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>莫吉托
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
         $$>=1.21.2:
           minecraft:consumable:
@@ -920,8 +972,9 @@ items:
             can_always_eat: true
             eat_seconds: 3600.0
       lore:
-        - <!i><gray>对空气按住右键至少0.5秒，松手投掷
-        - <!i><gray>右键方块摆放；被投射物击中会引燃
+        - <dark_gray><i><lang:tooltip.kaleidoscope_tavern.molotov.throw>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_tavern.molotov.ignite>
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/molotov
     behavior:
       type: kaleidoscope_tavern:drink
@@ -945,6 +998,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>雪婆婆
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
         $$>=1.21.2:
           minecraft:consumable:
@@ -982,6 +1037,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>谜之鸡尾酒
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
         $$>=1.21.2:
           minecraft:consumable:
@@ -1014,6 +1071,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>下界特调
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
         $$>=1.21.2:
           minecraft:consumable:
@@ -1046,6 +1105,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>梅酒
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
         $$>=1.21.2:
           minecraft:consumable:
@@ -1083,6 +1144,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>北极星甜白
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
         $$>=1.21.2:
           minecraft:consumable:
@@ -1124,6 +1187,7 @@ items:
         - <!i><gray>右键放入整组原料，跳踩每次消耗一件压汁
         - <!i><gray>满1000 mB后用空桶取液；空手取一件，潜行取整组
         - <!i><dark_gray>侧面放置会倾斜，倾斜时不能踩踏压汁
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/pressing_tub
     behavior:
       type: block_item
@@ -1132,6 +1196,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>红皇后
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
         $$>=1.21.2:
           minecraft:consumable:
@@ -1169,6 +1235,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>雷司令干白
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
         $$>=1.21.2:
           minecraft:consumable:
@@ -1206,6 +1274,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>朗姆酒
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
         $$>=1.21.2:
           minecraft:consumable:
@@ -1243,6 +1313,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>樱花葡萄酒
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
         $$>=1.21.2:
           minecraft:consumable:
@@ -1280,6 +1352,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>长相思干白
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
         $$>=1.21.2:
           minecraft:consumable:
@@ -1317,6 +1391,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>螺丝起子
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
         $$>=1.21.2:
           minecraft:consumable:
@@ -1349,6 +1425,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>幽匿特调
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
         $$>=1.21.2:
           minecraft:consumable:
@@ -1399,6 +1477,7 @@ items:
         - <!i><gray>放置装入三份材料（瓶装酒品质至少4/6），空手拿起
         - <!i><gray>手持右键摇制，松手确定成品；右键已放置空酒杯倒出
         - <!i><dark_gray>潜行左击空气清空内容，也可按交换副手键
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model:
       type: condition
       property: using_item
@@ -1563,6 +1642,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>雪莉
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
         $$>=1.21.2:
           minecraft:consumable:
@@ -1600,6 +1681,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>特调鸡尾酒
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
         $$>=1.21.2:
           minecraft:consumable:
@@ -1640,6 +1723,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>落日余晖
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
         $$>=1.21.2:
           minecraft:consumable:
@@ -1713,6 +1798,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>甜浆果酒
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
         $$>=1.21.2:
           minecraft:consumable:
@@ -1753,6 +1840,7 @@ items:
       lore:
         - <!i><gray>紧贴酒桶正面放置
         - <!i><gray>下方摆放或投入空瓶，右键灌装约需1.5秒
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/tap
     behavior:
       type: block_item
@@ -1761,6 +1849,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>醋
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
         $$>=1.21.2:
           minecraft:consumable:
@@ -1795,6 +1885,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>伏特加
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
         $$>=1.21.2:
           minecraft:consumable:
@@ -1832,6 +1924,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>西瓜汁
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
         $$>=1.21.2:
           minecraft:consumable:
@@ -1866,6 +1960,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>威士忌
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
         $$>=1.21.2:
           minecraft:consumable:
@@ -1903,6 +1999,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>白色佳人
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
         $$>=1.21.2:
           minecraft:consumable:
@@ -1935,6 +2033,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>葡萄酒
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
         $$>=1.21.2:
           minecraft:consumable:
@@ -1983,12 +2083,18 @@ items:
     model: kaleidoscope_tavern:block/brew/tap/close
     data:
       item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+  # With display context NONE, the client draws A*p + t - c, so t = offset + c - A*c (c = 0.5 on each axis).
+  # Before 26.1, use the unformed barrel model instead of stacking untransformed parts at the origin.
   show:kaleidoscope_tavern/barrel_closed:
     material: minecraft:paper
     legacy_model:
-      path: kaleidoscope_tavern:item/ported/barrel/close_0
+      path: kaleidoscope_tavern:item/barrel
     model:
-      type: composite
+      $$<26.1:
+        type: model
+        path: kaleidoscope_tavern:item/barrel
+      $$>=26.1:
+        type: composite
       models:
         - type: model
           model: kaleidoscope_tavern:item/ported/barrel/close_0
@@ -1996,11 +2102,11 @@ items:
             - -1.0
             - 0.0
             - 0.0
-            - -0.0
+            - 1.0
             - -0.0
             - -1.0
             - 0.0
-            - 2.4375
+            - 3.4375
             - 0.0
             - 0.0
             - 1.0
@@ -2015,11 +2121,11 @@ items:
             - -1.0
             - 0.0
             - 0.0
-            - -1.0
+            - 0.0
             - -0.0
             - -1.0
             - 0.0
-            - -0.25
+            - 0.75
             - 0.0
             - 0.0
             - 1.0
@@ -2034,11 +2140,11 @@ items:
             - -1.0
             - 0.0
             - 0.0
-            - 1.0
+            - 2.0
             - -0.0
             - -1.0
             - 0.0
-            - -0.25
+            - 0.75
             - 0.0
             - 0.0
             - 1.0
@@ -2053,15 +2159,15 @@ items:
             - -1.75
             - 0.0
             - 0.0
-            - 0.0
+            - 1.375
             - -0.0
             - -1.75
             - 0.0
-            - -0.125
+            - 1.25
             - 0.0
             - 0.0
             - 1.75
-            - -1.0
+            - -1.375
             - 0.0
             - 0.0
             - 0.0
@@ -2072,15 +2178,15 @@ items:
             - -1.75
             - 0.0
             - 0.0
-            - 0.0
+            - 1.375
             - -0.0
             - -1.75
             - 0.0
-            - -0.125
+            - 1.25
             - 0.0
             - 0.0
             - 1.75
-            - 0.875
+            - 0.5
             - 0.0
             - 0.0
             - 0.0
@@ -2091,11 +2197,11 @@ items:
             - -1.0
             - 0.0
             - 0.0
-            - -1.0
+            - 0.0
             - -0.0
             - -1.0
             - 0.0
-            - -0.25
+            - 0.75
             - 0.0
             - 0.0
             - 1.0
@@ -2110,11 +2216,11 @@ items:
             - -1.0
             - 0.0
             - 0.0
-            - 1.0
+            - 2.0
             - -0.0
             - -1.0
             - 0.0
-            - -0.25
+            - 0.75
             - 0.0
             - 0.0
             - 1.0
@@ -2129,15 +2235,15 @@ items:
             - -3.0
             - 0.0
             - 0.0
-            - -0.0
+            - 2.0
             - -0.0
             - -3.0
             - 0.0
-            - 1.25
+            - 3.25
             - 0.0
             - 0.0
             - 3.0
-            - 0.0
+            - -1.0
             - 0.0
             - 0.0
             - 0.0
@@ -2148,15 +2254,15 @@ items:
             - -1.3125
             - 0.0
             - 0.0
-            - -0.0
+            - 1.15625
             - -0.0
             - -1.3125
             - 0.0
-            - 1.84375
+            - 3.0
             - 0.0
             - 0.0
             - 1.3125
-            - -0.5
+            - -0.65625
             - 0.0
             - 0.0
             - 0.0
@@ -2167,15 +2273,15 @@ items:
             - -1.5
             - 0.0
             - 0.0
-            - -0.5
+            - 0.75
             - -0.0
             - -1.5
             - 0.0
-            - 1.75
+            - 3.0
             - 0.0
             - 0.0
             - 1.5
-            - 0.0
+            - -0.25
             - 0.0
             - 0.0
             - 0.0
@@ -2186,15 +2292,15 @@ items:
             - -1.3125
             - 0.0
             - 0.0
-            - 0.5
+            - 1.65625
             - -0.0
             - -1.3125
             - 0.0
-            - 1.84375
+            - 3.0
             - 0.0
             - 0.0
             - 1.3125
-            - 0.0
+            - -0.15625
             - 0.0
             - 0.0
             - 0.0
@@ -2205,11 +2311,11 @@ items:
             - -1.0
             - 0.0
             - 0.0
-            - -0.0
+            - 1.0
             - -0.0
             - -1.0
             - 0.0
-            - 1.1875
+            - 2.1875
             - 0.0
             - 0.0
             - 1.0
@@ -2224,15 +2330,15 @@ items:
             - -1.3125
             - 0.0
             - 0.0
-            - -0.0
+            - 1.15625
             - -0.0
             - -1.3125
             - 0.0
-            - 1.84375
+            - 3.0
             - 0.0
             - 0.0
             - 1.3125
-            - 0.5
+            - 0.34375
             - 0.0
             - 0.0
             - 0.0
@@ -2242,9 +2348,13 @@ items:
   show:kaleidoscope_tavern/barrel_open:
     material: minecraft:paper
     legacy_model:
-      path: kaleidoscope_tavern:item/ported/barrel/open_r1_0
+      path: kaleidoscope_tavern:item/barrel
     model:
-      type: composite
+      $$<26.1:
+        type: model
+        path: kaleidoscope_tavern:item/barrel
+      $$>=26.1:
+        type: composite
       models:
         - type: model
           model: kaleidoscope_tavern:item/ported/barrel/open_r1_0
@@ -2252,15 +2362,15 @@ items:
             - 1.25
             - 0.0
             - -0.0
-            - -0.4375
+            - -0.5625
             - 0.0
             - -0.957581025
             - 0.803454156
-            - 2.713082868
+            - 3.290146303
             - -0.0
             - 0.803454156
             - 0.957581025
-            - -0.169272947
+            - -0.549790538
             - 0.0
             - 0.0
             - 0.0
@@ -2271,15 +2381,15 @@ items:
             - -1.0
             - -0.0
             - -0.0
-            - -0.0
+            - 1.0
             - -0.0
             - 0.300678193
             - 0.953725655
-            - 2.991622711
+            - 2.864420787
             - 0.0
             - 0.953725655
             - -0.300678193
-            - 0.349533669
+            - 0.523009938
             - 0.0
             - 0.0
             - 0.0
@@ -2290,11 +2400,11 @@ items:
             - -1.0
             - 0.0
             - 0.0
-            - -1.0
+            - 0.0
             - -0.0
             - -1.0
             - 0.0
-            - -0.25
+            - 0.75
             - 0.0
             - 0.0
             - 1.0
@@ -2309,11 +2419,11 @@ items:
             - -1.0
             - 0.0
             - 0.0
-            - 1.0
+            - 2.0
             - -0.0
             - -1.0
             - 0.0
-            - -0.25
+            - 0.75
             - 0.0
             - 0.0
             - 1.0
@@ -2328,15 +2438,15 @@ items:
             - -1.75
             - 0.0
             - 0.0
-            - 0.0
+            - 1.375
             - -0.0
             - -1.75
             - 0.0
-            - -0.125
+            - 1.25
             - 0.0
             - 0.0
             - 1.75
-            - -1.0
+            - -1.375
             - 0.0
             - 0.0
             - 0.0
@@ -2347,15 +2457,15 @@ items:
             - -1.75
             - 0.0
             - 0.0
-            - 0.0
+            - 1.375
             - -0.0
             - -1.75
             - 0.0
-            - -0.125
+            - 1.25
             - 0.0
             - 0.0
             - 1.75
-            - 0.875
+            - 0.5
             - 0.0
             - 0.0
             - 0.0
@@ -2366,11 +2476,11 @@ items:
             - -1.0
             - 0.0
             - 0.0
-            - -1.0
+            - 0.0
             - -0.0
             - -1.0
             - 0.0
-            - -0.25
+            - 0.75
             - 0.0
             - 0.0
             - 1.0
@@ -2385,11 +2495,11 @@ items:
             - -1.0
             - 0.0
             - 0.0
-            - 1.0
+            - 2.0
             - -0.0
             - -1.0
             - 0.0
-            - -0.25
+            - 0.75
             - 0.0
             - 0.0
             - 1.0
@@ -2404,15 +2514,15 @@ items:
             - -3.0
             - 0.0
             - 0.0
-            - -0.0
+            - 2.0
             - -0.0
             - -3.0
             - 0.0
-            - 1.25
+            - 3.25
             - 0.0
             - 0.0
             - 3.0
-            - 0.0
+            - -1.0
             - 0.0
             - 0.0
             - 0.0
@@ -2423,15 +2533,15 @@ items:
             - -1.3125
             - 0.0
             - 0.0
-            - -0.0
+            - 1.15625
             - -0.0
             - -1.3125
             - 0.0
-            - 1.84375
+            - 3.0
             - 0.0
             - 0.0
             - 1.3125
-            - -0.5
+            - -0.65625
             - 0.0
             - 0.0
             - 0.0
@@ -2442,15 +2552,15 @@ items:
             - -1.5
             - 0.0
             - 0.0
-            - -0.5
+            - 0.75
             - -0.0
             - -1.5
             - 0.0
-            - 1.75
+            - 3.0
             - 0.0
             - 0.0
             - 1.5
-            - 0.0
+            - -0.25
             - 0.0
             - 0.0
             - 0.0
@@ -2461,15 +2571,15 @@ items:
             - -1.3125
             - 0.0
             - 0.0
-            - 0.5
+            - 1.65625
             - -0.0
             - -1.3125
             - 0.0
-            - 1.84375
+            - 3.0
             - 0.0
             - 0.0
             - 1.3125
-            - 0.0
+            - -0.15625
             - 0.0
             - 0.0
             - 0.0
@@ -2480,11 +2590,11 @@ items:
             - -1.0
             - 0.0
             - 0.0
-            - -0.0
+            - 1.0
             - -0.0
             - -1.0
             - 0.0
-            - 1.1875
+            - 2.1875
             - 0.0
             - 0.0
             - 1.0
@@ -2499,15 +2609,15 @@ items:
             - -1.3125
             - 0.0
             - 0.0
-            - -0.0
+            - 1.15625
             - -0.0
             - -1.3125
             - 0.0
-            - 1.84375
+            - 3.0
             - 0.0
             - 0.0
             - 1.3125
-            - 0.5
+            - 0.34375
             - 0.0
             - 0.0
             - 0.0
@@ -2531,6 +2641,7 @@ items:
       lore:
         - <!i><gray><lang:tooltip.kaleidoscope_tavern.trellis.1>
         - <!i><gray><lang:tooltip.kaleidoscope_tavern.trellis.2>
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/trellis
     behavior:
       type: block_item

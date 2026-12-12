@@ -11,6 +11,7 @@ kaleidoscope_tavern:pressing_recipes:
     amount: 125
   kaleidoscope_tavern:pressing_tub/grape_bucket:
     ingredients:
+      - '#c:fruits/grapes'
       - '#forge:fruits/grapes'
     fluid: kaleidoscope_tavern:grape_juice
     amount: 125

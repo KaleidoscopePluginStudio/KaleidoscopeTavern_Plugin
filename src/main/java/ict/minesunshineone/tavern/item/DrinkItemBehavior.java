@@ -10,6 +10,7 @@ import net.momirealms.craftengine.core.world.context.UseOnContext;
 public final class DrinkItemBehavior extends BlockItemBehavior {
     private final boolean drinkable;
     public DrinkItemBehavior(Key block, boolean drinkable) { super(block); this.drinkable = drinkable; }
+    public boolean isDrinkable() { return drinkable; }
     @Override public InteractionResult useOnBlock(UseOnContext context) {
         if (!drinkable || context.getPlayer() == null || context.isSecondaryUseActive()) return super.useOnBlock(context);
         org.bukkit.entity.Player player = (org.bukkit.entity.Player) context.getPlayer().platformPlayer();

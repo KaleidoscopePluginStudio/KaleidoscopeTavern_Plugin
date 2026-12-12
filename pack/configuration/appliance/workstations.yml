@@ -45,54 +45,55 @@ blocks:
           transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:barrel
+        # The composite uses ItemDisplay NONE: yaw 180 puts its outlet on the north tap face.
         north_false:
           state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/barrel_closed
-            yaw: 0
+            yaw: 180
         north_true:
           state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/barrel_open
-            yaw: 0
+            yaw: 180
         east_false:
           state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/barrel_closed
-            yaw: 90
+            yaw: 270
         east_true:
           state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/barrel_open
-            yaw: 90
+            yaw: 270
         south_false:
           state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/barrel_closed
-            yaw: 180
+            yaw: 0
         south_true:
           state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/barrel_open
-            yaw: 180
+            yaw: 0
         west_false:
           state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/barrel_closed
-            yaw: 270
+            yaw: 90
         west_true:
           state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/barrel_open
-            yaw: 270
+            yaw: 90
         part:
           state: minecraft:barrier
           transparent: true
@@ -413,100 +414,92 @@ blocks:
       appearances:
         facing=north,open=false,waterlogged=false:
           auto_state: higher_tripwire
-          model: kaleidoscope_tavern:block/brew/tap/close
-          y: 0
+          model:
+            path: kaleidoscope_tavern:block/brew/tap/close
+            y: 0
         facing=north,open=false,waterlogged=true:
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/tap/close
-            yaw: 0
+            yaw: 180
         facing=north,open=true,waterlogged=false:
           auto_state: higher_tripwire
-          model: kaleidoscope_tavern:block/brew/tap/open
-          y: 0
+          model:
+            path: kaleidoscope_tavern:block/brew/tap/open
+            y: 0
         facing=north,open=true,waterlogged=true:
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/tap/open
+            yaw: 180
+        facing=east,open=false,waterlogged=false:
+          auto_state: higher_tripwire
+          model:
+            path: kaleidoscope_tavern:block/brew/tap/close
+            y: 90
+        facing=east,open=false,waterlogged=true:
+          state: minecraft:barrier[waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/tap/close
+            yaw: 270
+        facing=east,open=true,waterlogged=false:
+          auto_state: higher_tripwire
+          model:
+            path: kaleidoscope_tavern:block/brew/tap/open
+            y: 90
+        facing=east,open=true,waterlogged=true:
+          state: minecraft:barrier[waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/tap/open
+            yaw: 270
+        facing=south,open=false,waterlogged=false:
+          auto_state: higher_tripwire
+          model:
+            path: kaleidoscope_tavern:block/brew/tap/close
+            y: 180
+        facing=south,open=false,waterlogged=true:
+          state: minecraft:barrier[waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/tap/close
+            yaw: 0
+        facing=south,open=true,waterlogged=false:
+          auto_state: higher_tripwire
+          model:
+            path: kaleidoscope_tavern:block/brew/tap/open
+            y: 180
+        facing=south,open=true,waterlogged=true:
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/tap/open
             yaw: 0
-        facing=east,open=false,waterlogged=false:
-          auto_state: higher_tripwire
-          model: kaleidoscope_tavern:block/brew/tap/close
-          y: 90
-        facing=east,open=false,waterlogged=true:
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
-          transparent: true
-          entity_renderer:
-            item: show:kaleidoscope_tavern/tap/close
-            yaw: 90
-        facing=east,open=true,waterlogged=false:
-          auto_state: higher_tripwire
-          model: kaleidoscope_tavern:block/brew/tap/open
-          y: 90
-        facing=east,open=true,waterlogged=true:
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
-          transparent: true
-          entity_renderer:
-            item: show:kaleidoscope_tavern/tap/open
-            yaw: 90
-        facing=south,open=false,waterlogged=false:
-          auto_state: higher_tripwire
-          model: kaleidoscope_tavern:block/brew/tap/close
-          y: 180
-        facing=south,open=false,waterlogged=true:
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
-          transparent: true
-          entity_renderer:
-            item: show:kaleidoscope_tavern/tap/close
-            yaw: 180
-        facing=south,open=true,waterlogged=false:
-          auto_state: higher_tripwire
-          model: kaleidoscope_tavern:block/brew/tap/open
-          y: 180
-        facing=south,open=true,waterlogged=true:
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
-          transparent: true
-          entity_renderer:
-            item: show:kaleidoscope_tavern/tap/open
-            yaw: 180
         facing=west,open=false,waterlogged=false:
           auto_state: higher_tripwire
-          model: kaleidoscope_tavern:block/brew/tap/close
-          y: 270
+          model:
+            path: kaleidoscope_tavern:block/brew/tap/close
+            y: 270
         facing=west,open=false,waterlogged=true:
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/tap/close
-            yaw: 270
+            yaw: 90
         facing=west,open=true,waterlogged=false:
           auto_state: higher_tripwire
-          model: kaleidoscope_tavern:block/brew/tap/open
-          y: 270
+          model:
+            path: kaleidoscope_tavern:block/brew/tap/open
+            y: 270
         facing=west,open=true,waterlogged=true:
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/tap/open
-            yaw: 270
+            yaw: 90
       variants:
         facing=north,open=false,waterlogged=false:
           appearance: facing=north,open=false,waterlogged=false

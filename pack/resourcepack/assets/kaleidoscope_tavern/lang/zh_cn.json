@@ -284,5 +284,9 @@
   "kaleidoscope_tavern.ponder.grapevine_planting.text_5": "葡萄成熟后，空手采摘会掉落1-2个葡萄",
   "kaleidoscope_tavern.ponder.grapevine_planting.text_6": "用剪刀采摘则会掉落2-3个葡萄",
   "kaleidoscope_tavern.ponder.tag.brewing": "酿酒",
-  "kaleidoscope_tavern.ponder.tag.brewing.description": "从零开始学习酿酒所需要知道的基础知识"
+  "kaleidoscope_tavern.ponder.tag.brewing.description": "从零开始学习酿酒所需要知道的基础知识",
+  "tooltip.kaleidoscopecookery.placeable": "可放置",
+  "tooltip.kaleidoscopecookery.placeable_sneak": "[潜行 + 右键] 放置",
+  "tooltip.kaleidoscope_tavern.molotov.throw": "对空气按住右键至少0.5秒，松手投掷",
+  "tooltip.kaleidoscope_tavern.molotov.ignite": "被投射物击中会引燃"
 }

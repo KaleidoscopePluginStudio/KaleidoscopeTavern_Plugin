@@ -1,5 +1,6 @@
 package ict.minesunshineone.tavern.block.entity.render;
 
+import ict.minesunshineone.tavern.block.BlockCompatBridge;
 import ict.minesunshineone.tavern.block.entity.BoardTextData;
 import ict.minesunshineone.tavern.block.entity.BoardTextLayout;
 import net.momirealms.craftengine.bukkit.entity.furniture.element.*;
@@ -9,8 +10,8 @@ import net.momirealms.craftengine.core.entity.furniture.Furniture;
 import net.momirealms.craftengine.core.entity.furniture.element.FurnitureElement;
 import net.momirealms.craftengine.core.entity.player.Player;
 import net.momirealms.craftengine.core.plugin.config.ConfigSection;
-import ict.minesunshineone.tavern.block.BlockCompatBridge;
 import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import java.util.*;
 
 /** CE owns the text entity/metadata; owner edits replace one cached immutable configuration. */
@@ -21,19 +22,47 @@ public final class BoardTextElement implements FurnitureElement,ViewRangeCullabl
     private final Furniture furniture;
     private volatile TextDisplayFurnitureElement element;
     public BoardTextElement(Furniture furniture){this.furniture=furniture;}
-    public void rebuild(BoardTextData data,boolean sandwich,boolean large){
-        // shortcut: strict soft-wrap clipping and source glyph outlines need viewer-font metrics/client acceptance.
-        var layout=BoardTextLayout.of(data.text(),sandwich,large);int width=layout.width();float pixel=layout.pixel();
-        int rgb=Colors.VALUES[data.color()];if(!data.glowing())rgb=BoardTextData.darken(rgb);
-        var config=new LinkedHashMap<String,Object>();config.put("text",data.visibleText(layout.text()).miniMessage(rgb,sandwich));config.put("alignment",data.alignment().name());config.put("line_width",width);
-        config.put("scale",List.of(pixel/.025f,pixel/.025f,pixel/.025f));
-        config.put("position",List.of(0,layout.bottom(),sandwich?.06:.42));
-        if(sandwich){var q=new Quaternionf().rotateX((float)Math.toRadians(22.5));config.put("rotation",List.of(q.x,q.y,q.z,q.w));}
-        config.put("background_color","#00000000");config.put("has_shadow",false);config.put("use_default_background_color",false);
-        if(data.glowing())config.put("brightness",Map.of("block_light",15,"sky_light",15));
-        var next=(TextDisplayFurnitureElementConfig)TextDisplayFurnitureElementConfig.FACTORY.create(ConfigSection.ofRoot(config));
-        var previous=element;element=previous==null?next.create(furniture,next.getPos(furniture)):next.transform(furniture,previous,next.getPos(furniture));
+
+    public void rebuild(BoardTextData data, boolean sandwich, boolean large) {
+        var config = displayConfig(data, sandwich, large, Colors.VALUES[data.color()]);
+        var next = (TextDisplayFurnitureElementConfig) TextDisplayFurnitureElementConfig.FACTORY.create(ConfigSection.ofRoot(config));
+        var previous = element;
+        var pos = next.getPos(furniture);
+        element = previous == null ? next.create(furniture, pos) : next.transform(furniture, previous, pos);
     }
+
+    static Map<String, Object> displayConfig(BoardTextData data, boolean sandwich, boolean large, int rgb) {
+        var layout = BoardTextLayout.of(data.text(), sandwich, large);
+        if (!data.glowing()) rgb = BoardTextData.darken(rgb);
+        var config = new LinkedHashMap<String, Object>();
+        String visible = sandwich ? layout.sandwichPanel() : layout.text();
+        config.put("text", data.visibleText(visible).miniMessage(rgb, sandwich));
+        config.put("alignment", data.alignment().name());
+        config.put("scale", layout.pixel() / .025f);
+        if (sandwich) {
+            // NONE + Y(180) + body translation (0,.5,0): model north is local +Z, and X tilt reverses.
+            // Keep both entities at the same CE origin; yaw/pitch then act on both local transforms once.
+            var rotation = new Quaternionf().rotationX((float) Math.toRadians(-22.5));
+            // Bottom centre of the panel, 0.002 outside the north face (6.71986 - 5.84486).
+            // TextDisplay's background is offset right by half a font pixel.
+            var offset = new Vector3f(-layout.pixel() / 2, -6.5f / 16, .875f / 16 + .002f)
+                    .rotate(rotation).add(0, 13.7724f / 16, (8 - 6.71986f) / 16);
+            config.put("rotation", rotation);
+            config.put("translation", List.of(offset.x, offset.y, offset.z));
+            config.put("background_color", visible.isEmpty() ? "#00000000" : "#ff2b4944");
+            // Rows are already bounded; do not let the client wrap the padded panel again.
+            config.put("line_width", 1024);
+        } else {
+            config.put("line_width", layout.width());
+            config.put("position", List.of(0, layout.chalkboardBottom(), .42));
+            config.put("background_color", "#00000000");
+        }
+        config.put("has_shadow", false);
+        config.put("use_default_background_color", false);
+        if (data.glowing()) config.put("brightness", Map.of("block_light", 15, "sky_light", 15));
+        return config;
+    }
+
     @Override public void gatherInteractableEntityId(java.util.function.IntConsumer collector){ }
     @Override public void show(Player player){var frame=element;if(frame!=null)frame.show(player);}
     @Override public void hide(Player player){var frame=element;if(frame!=null)frame.hide(player);}

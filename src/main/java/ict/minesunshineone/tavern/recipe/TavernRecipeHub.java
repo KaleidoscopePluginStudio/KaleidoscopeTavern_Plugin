@@ -2,8 +2,6 @@ package ict.minesunshineone.tavern.recipe;
 
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -12,23 +10,15 @@ import net.kaleidoscope.lib.recipe.RecipeBook;
 import net.kaleidoscope.lib.recipe.RecipeEntry;
 import net.kaleidoscope.lib.recipe.RecipeHub;
 import net.kaleidoscope.lib.recipe.StationRecipe;
-import net.momirealms.craftengine.core.item.recipe.CustomShapedRecipe;
-import net.momirealms.craftengine.core.item.recipe.CustomShapelessRecipe;
-import net.momirealms.craftengine.core.item.recipe.Ingredient;
-import net.momirealms.craftengine.core.item.recipe.Recipe;
-import net.momirealms.craftengine.core.item.recipe.RecipeType;
-import net.momirealms.craftengine.core.plugin.CraftEngine;
-import net.momirealms.craftengine.core.util.UniqueKey;
 
-/** Builds live RecipeHub stations for Tavern's barrel, pressing tub, shaker, tap, and crafting recipes. */
+/** Builds live RecipeHub stations for Tavern's barrel, pressing tub, shaker, and tap recipes. */
 public final class TavernRecipeHub {
     private static final int BARREL_FLUID_MB = 4000;
 
     private TavernRecipeHub() { }
 
     public static void registerBaseStations(KaleidoscopeTavernPlugin plugin,
-                                            List<RecipeHub.Station> stations,
-                                            Set<String> craftingNamespaces) {
+                                            List<RecipeHub.Station> stations) {
         stations.add(RecipeHub.Station.of(
                 "barrel",
                 "酒桶酿造",
@@ -57,14 +47,12 @@ public final class TavernRecipeHub {
                 List.of("装在流体源方块侧面", "下方放置空瓶子后打开接取"),
                 () -> tapEntries(plugin)
         ));
-        Set<String> owned = Set.copyOf(craftingNamespaces);
-        stations.add(RecipeHub.Station.of(
-                "crafting",
-                "工作台合成",
-                "minecraft:crafting_table",
-                List.of("有序 / 无序工作台配方"),
-                () -> craftingEntries(owned)
-        ));
+    }
+
+    public static void registerBaseStations(KaleidoscopeTavernPlugin plugin,
+                                            List<RecipeHub.Station> stations,
+                                            Set<String> ignoredCraftingNamespaces) {
+        registerBaseStations(plugin, stations);
     }
 
     public static String fluidIcon(KaleidoscopeTavernPlugin plugin, String fluid) {
@@ -225,123 +213,6 @@ public final class TavernRecipeHub {
             entries.add(builder.build());
         }
         return entries;
-    }
-
-    private static List<RecipeEntry> craftingEntries(Set<String> namespaces) {
-        CraftEngine ce = CraftEngine.instance();
-        if (ce == null || ce.recipeManager() == null) {
-            return List.of();
-        }
-        List<Recipe> all = new ArrayList<>(ce.recipeManager().recipesByType(RecipeType.CRAFTING));
-        all.sort(Comparator.comparing(recipe -> recipe.id().asString()));
-        List<RecipeEntry> entries = new ArrayList<>();
-        for (Recipe raw : all) {
-            if (!namespaces.contains(raw.id().namespace())) {
-                continue;
-            }
-            if (raw instanceof CustomShapedRecipe shaped) {
-                RecipeEntry entry = fromShaped(shaped);
-                if (entry != null) {
-                    entries.add(entry);
-                }
-            } else if (raw instanceof CustomShapelessRecipe shapeless) {
-                RecipeEntry entry = fromShapeless(shapeless);
-                if (entry != null) {
-                    entries.add(entry);
-                }
-            }
-        }
-        return entries;
-    }
-
-    private static RecipeEntry fromShaped(CustomShapedRecipe recipe) {
-        if (recipe.result() == null || recipe.result().item() == null) {
-            return null;
-        }
-        String resultId = recipe.result().item().id().asString();
-        int count = Math.clamp(recipe.result().count(), 1, 64);
-        RecipeEntry.Builder builder = RecipeEntry.builder(recipe.id().asString(), resultId, count)
-                .note("工作台有序合成");
-        CustomShapedRecipe.Pattern pat = recipe.pattern();
-        String[] rows = pat.pattern();
-        Map<Character, Ingredient> map = pat.ingredients();
-        // Preserve compact grid coordinates in notes while aggregating inputs up to 9 slots.
-        Map<Character, Integer> legendIndex = new LinkedHashMap<>();
-        int nextSlot = 1;
-        for (String row : rows) {
-            if (row == null) {
-                continue;
-            }
-            for (int c = 0; c < row.length(); c++) {
-                char symbol = row.charAt(c);
-                if (symbol == ' ') {
-                    continue;
-                }
-                Ingredient ingredient = map.get(symbol);
-                if (ingredient == null) {
-                    continue;
-                }
-                List<String> choices = ingredientChoices(ingredient);
-                if (choices.isEmpty()) {
-                    continue;
-                }
-                if (nextSlot <= RecipeEntry.MAX_INPUTS) {
-                    builder.input(choices, Math.clamp(ingredient.count(), 1, 64));
-                }
-                legendIndex.putIfAbsent(symbol, nextSlot);
-                nextSlot++;
-            }
-        }
-        if (rows.length > 0) {
-            StringBuilder layout = new StringBuilder("摆法: ");
-            for (int r = 0; r < rows.length; r++) {
-                if (r > 0) {
-                    layout.append(" / ");
-                }
-                String row = rows[r];
-                for (int c = 0; c < row.length(); c++) {
-                    char ch = row.charAt(c);
-                    layout.append(ch == ' ' ? '·' : ch);
-                }
-            }
-            builder.note(layout.toString());
-        }
-        return builder.build();
-    }
-
-    private static RecipeEntry fromShapeless(CustomShapelessRecipe recipe) {
-        if (recipe.result() == null || recipe.result().item() == null) {
-            return null;
-        }
-        String resultId = recipe.result().item().id().asString();
-        int count = Math.clamp(recipe.result().count(), 1, 64);
-        RecipeEntry.Builder builder = RecipeEntry.builder(recipe.id().asString(), resultId, count)
-                .note("工作台无序合成");
-        int added = 0;
-        for (Ingredient ingredient : recipe.ingredientsInUse()) {
-            if (added >= RecipeEntry.MAX_INPUTS) {
-                break;
-            }
-            List<String> choices = ingredientChoices(ingredient);
-            if (!choices.isEmpty()) {
-                builder.input(choices, Math.clamp(ingredient.count(), 1, 64));
-                added++;
-            }
-        }
-        return builder.build();
-    }
-
-    private static List<String> ingredientChoices(Ingredient ingredient) {
-        List<String> choices = new ArrayList<>();
-        for (UniqueKey key : ingredient.items()) {
-            if (key != null && key.key() != null) {
-                String id = key.key().asString();
-                if (!id.isBlank() && !id.equals("minecraft:air")) {
-                    choices.add(id);
-                }
-            }
-        }
-        return choices;
     }
 
     private static String tapSourceIcon(String sourceId) {
