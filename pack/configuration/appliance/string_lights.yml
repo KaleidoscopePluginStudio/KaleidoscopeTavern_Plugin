@@ -3,6 +3,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>小灯串（黑色）
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
       components:
         $$>=1.21.2:
           minecraft:equippable:
@@ -113,6 +115,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>小灯串（蓝色）
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
       components:
         $$>=1.21.2:
           minecraft:equippable:
@@ -223,6 +227,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>小灯串（棕色）
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
       components:
         $$>=1.21.2:
           minecraft:equippable:
@@ -333,6 +339,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>小灯串（无色）
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
       components:
         $$>=1.21.2:
           minecraft:equippable:
@@ -443,6 +451,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>小灯串（青色）
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
       components:
         $$>=1.21.2:
           minecraft:equippable:
@@ -553,6 +563,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>小灯串（灰色）
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
       components:
         $$>=1.21.2:
           minecraft:equippable:
@@ -663,6 +675,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>小灯串（绿色）
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
       components:
         $$>=1.21.2:
           minecraft:equippable:
@@ -773,6 +787,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>小灯串（淡蓝色）
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
       components:
         $$>=1.21.2:
           minecraft:equippable:
@@ -883,6 +899,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>小灯串（淡灰色）
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
       components:
         $$>=1.21.2:
           minecraft:equippable:
@@ -993,6 +1011,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>小灯串（黄绿色）
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
       components:
         $$>=1.21.2:
           minecraft:equippable:
@@ -1103,6 +1123,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>小灯串（品红色）
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
       components:
         $$>=1.21.2:
           minecraft:equippable:
@@ -1213,6 +1235,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>小灯串（橙色）
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
       components:
         $$>=1.21.2:
           minecraft:equippable:
@@ -1323,6 +1347,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>小灯串（粉色）
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
       components:
         $$>=1.21.2:
           minecraft:equippable:
@@ -1433,6 +1459,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>小灯串（紫色）
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
       components:
         $$>=1.21.2:
           minecraft:equippable:
@@ -1543,6 +1571,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>小灯串（红色）
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
       components:
         $$>=1.21.2:
           minecraft:equippable:
@@ -1653,6 +1683,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>小灯串（白色）
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
       components:
         $$>=1.21.2:
           minecraft:equippable:
@@ -1763,6 +1795,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><white>小灯串（黄色）
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
       components:
         $$>=1.21.2:
           minecraft:equippable:

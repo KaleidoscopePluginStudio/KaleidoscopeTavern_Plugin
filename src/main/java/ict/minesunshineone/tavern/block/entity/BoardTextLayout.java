@@ -1,14 +1,67 @@
 package ict.minesunshineone.tavern.block.entity;
 
-/** Source text limits and top anchoring, without guessing the viewer's font glyph widths. */
-public record BoardTextLayout(int width,int maximumLines,int lineHeight,float pixel,double baseline,String text,int lines) {
-    public static BoardTextLayout of(String text,boolean sandwich,boolean large){
-        int width=sandwich?55:large?232:63,maximum=sandwich?8:11,height=sandwich?10:12;float pixel=sandwich?.01f:.012f;
-        String[] split=text.split("\n",-1);int lines=Math.min(maximum,split.length);
-        String visible=String.join("\n",java.util.Arrays.copyOf(split,lines));
-        return new BoardTextLayout(width,maximum,height,pixel,sandwich?1.06:1.535,visible,lines);
+import java.util.ArrayList;
+import java.util.Arrays;
+
+/** Only the visible copy is wrapped; the editor, item and saved board keep the original text. */
+public record BoardTextLayout(int width, int maximumLines, float pixel, String text, int lines) {
+    private static final int BOARD_WIDTH = 55, BOARD_ROWS = 8;
+    private static final String MARGIN = "   ";
+    private static final String BORDER = " ".repeat(BOARD_WIDTH / 5 + 2 * MARGIN.length());
+
+    public static BoardTextLayout of(String text, boolean sandwich, boolean large) {
+        if (!sandwich) {
+            String[] split = text.split("\n", -1);
+            int lines = Math.min(11, split.length);
+            return new BoardTextLayout(large ? 232 : 63, 11, .012f, String.join("\n", Arrays.copyOf(split, lines)), lines);
+        }
+
+        text = text.replace("\r\n", "\n").replace('\r', '\n');
+        var rows = new ArrayList<String>(BOARD_ROWS);
+        for (int start = 0; rows.size() < BOARD_ROWS; ) {
+            int end = start, space = -1;
+            float used = 0;
+            while (end < text.length() && text.charAt(end) != '\n') {
+                int cp = text.codePointAt(end);
+                if (cp == ' ') space = end;
+                used += boldAdvance(cp);
+                if (used > BOARD_WIDTH) {
+                    if (space > start) end = space;
+                    break;
+                }
+                end += Character.charCount(cp);
+            }
+            rows.add(text.substring(start, end));
+            if (end == text.length()) break;
+            start = end + (text.charAt(end) == '\n' || text.charAt(end) == ' ' ? 1 : 0);
+        }
+        // All flower overlays leave a 6 x 9 model-pixel window. Ten font pixels per model pixel.
+        return new BoardTextLayout(BOARD_WIDTH, BOARD_ROWS, 1f / 160, String.join("\n", rows), rows.size());
     }
-    public double top(){return baseline+19*pixel;}
-    // TextDisplay uses ten pixels per row; keep the top fixed while the source chalkboard's twelve-pixel spacing remains pending.
-    public double bottom(){return top()-((lines-1)*10+9)*pixel;}
+
+    // Bold vanilla advances; allow for uniform-font i, full-width CJK and wider accented bitmaps.
+    private static float boldAdvance(int cp) {
+        if (cp < 32 || cp > 126) return cp >= 0x3000 && cp <= 0x9fff ? 10 : 11;
+        return switch (cp) {
+            case '!', '\'', ',', '.', ':', ';', '|' -> 3;
+            case 'i' -> 3.5f;
+            case '`', 'l' -> 4;
+            case ' ', '"', '(', ')', '*', 'I', '[', ']', 't', '{', '}' -> 5;
+            case '<', '>', 'f', 'k' -> 6;
+            case '@', '~' -> 8;
+            default -> 7;
+        };
+    }
+
+    public double chalkboardBottom() {
+        return 1.535 + 19 * pixel - (lines * 10 - 1) * pixel;
+    }
+
+    // The item UV includes sample lettering. Size the same display's background to 86 x 120 px
+    // with blank margins, so even a short message covers it without another entity. Bold spaces are 5 px.
+    public String sandwichPanel() {
+        if (text.isBlank()) return "";
+        return BORDER + "\n\n" + MARGIN + text.replace("\n", MARGIN + "\n" + MARGIN) + MARGIN
+                + "\n".repeat(BOARD_ROWS + 2 - lines) + BORDER;
+    }
 }

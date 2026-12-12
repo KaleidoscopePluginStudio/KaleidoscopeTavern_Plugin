@@ -133,5 +133,9 @@
   "jade.plugin_kaleidoscope_tavern.barrel.next_level": "次：%s",
   "jade.plugin_kaleidoscope_tavern.barrel.max_level": "最高品質",
   "emi.category.kaleidoscope_tavern.barrel": "樽",
-  "emi.category.kaleidoscope_tavern.pressing_tub": "果物桶"
+  "emi.category.kaleidoscope_tavern.pressing_tub": "果物桶",
+  "tooltip.kaleidoscopecookery.placeable": "設置可能",
+  "tooltip.kaleidoscopecookery.placeable_sneak": "[スニーク + 右クリック] 設置",
+  "tooltip.kaleidoscope_tavern.molotov.throw": "空中で0.5秒以上右クリック長押しして離すと投擲",
+  "tooltip.kaleidoscope_tavern.molotov.ignite": "投射物が当たると着火する"
 }

@@ -3,6 +3,7 @@ package ict.minesunshineone.tavern.block.entity;
 import net.kaleidoscope.lib.block.WorkstationController;
 import net.kaleidoscope.lib.plugin.AddonPlugin;
 import net.kaleidoscope.lib.item.Items;
+import ict.minesunshineone.tavern.item.BrewOrigin;
 import ict.minesunshineone.tavern.item.DrinkData;
 import ict.minesunshineone.tavern.item.DrinkTooltipText;
 import net.kyori.adventure.text.Component;
@@ -79,7 +80,11 @@ public final class BarrelController extends WorkstationController {
     @Override public int remainingTicks() { return legacy ? pending == null ? legacyAgeing : remaining : brew.remaining; }
 
     public boolean openLid() { boolean result = brew.openLid(); if (result) { syncLid(); changed(); } return result; }
-    public void closeLid() { brew.open = false; syncLid(); changed(); }
+    public void closeLid() { closeLid(null); }
+    private void closeLid(Player player) {
+        brew.seal(player != null && fluidAmount == CAPACITY ? player.getName() : "");
+        syncLid(); changed();
+    }
     private void syncLid() {
         var state = blockEntity.blockState;
         var property = state.<Boolean>getProperty("open");
@@ -99,7 +104,7 @@ public final class BarrelController extends WorkstationController {
             return;
         }
         if (index != 4) {
-            if (player.getInventory().getItemInMainHand().isEmpty()) { closeLid(); sound(player, "minecraft:block.barrel.close"); }
+            if (player.getInventory().getItemInMainHand().isEmpty()) { closeLid(player); sound(player, "minecraft:block.barrel.close"); }
             return;
         }
         handleContents(player);
@@ -145,7 +150,7 @@ public final class BarrelController extends WorkstationController {
         }
         ItemStack held = player.getInventory().getItemInMainHand();
         if (held.isEmpty() && player.isSneaking()) {
-            if (brew.open) { closeLid(); sound(player, "minecraft:block.barrel.close"); }
+            if (brew.open) { closeLid(player); sound(player, "minecraft:block.barrel.close"); }
             else if (openLid()) sound(player, "minecraft:block.barrel.open");
             else { message(player, "发酵中无法开盖；通过龙头和容器取酒"); return; }
             info(player); return;
@@ -208,12 +213,12 @@ public final class BarrelController extends WorkstationController {
         var random=java.util.concurrent.ThreadLocalRandom.current();
         world.playSound(at,sound,org.bukkit.SoundCategory.BLOCKS,transfer?.5f+random.nextFloat():1,transfer?.6f+random.nextFloat()*.7f:1);
     }
-    private void startBatch() {
+    private void startBatch(org.bukkit.World world) {
         BarrelRecipe recipe = tavern().barrelRecipes().match(fluid, inputs.stream().map(Items::id).toList());
         int count = recipe == null ? 16 : BarrelRecipe.yield(inputs.stream().map(ItemStack::getAmount).toList());
         ItemStack result = Items.create(recipe == null ? "kaleidoscope_tavern:vinegar" : recipe.result(), count);
         if (result == null) return; // Retain every input until CE can build the output.
-        if (!brew.start(recipe == null ? 2400 : recipe.unitTime())) return;
+        if (!brew.start(recipe == null ? 2400 : recipe.unitTime(), world.getFullTime())) return;
         recipeId = recipe == null ? "kaleidoscope_tavern:empty" : recipe.id();
         batchSerial++;
         outputs.clear(); outputs.add(result); inputs.clear(); fluid = ""; fluidAmount = 0; changed();
@@ -232,7 +237,7 @@ public final class BarrelController extends WorkstationController {
             }
             if (brew.check()) changed();
         }
-        else if (fluidAmount == CAPACITY) startBatch();
+        else if (fluidAmount == CAPACITY) startBatch(world);
     }
     public Set<String> carriers() {
         if (brew.quality == 0 || outputs.isEmpty()) return Set.of();
@@ -244,7 +249,7 @@ public final class BarrelController extends WorkstationController {
         BarrelRecipe recipe = tavern().barrelRecipes().get(recipeId);
         ItemStack result = Items.create(recipe == null ? "kaleidoscope_tavern:vinegar" : recipe.result(), 1);
         if (result == null) return null;
-        if (DrinkData.bottled(tavern(),Items.id(result))) DrinkData.quality(result, brew.quality);
+        if (DrinkData.bottled(tavern(),Items.id(result))) DrinkData.bottle(result, brew.quality, brew.origin);
         return new Serving(batchSerial, brew.quality, outputs.getFirst().getAmount(), result);
     }
     public boolean validServing(Serving serving) {
@@ -291,12 +296,15 @@ public final class BarrelController extends WorkstationController {
     }
     @Override protected void saveProcess(CompoundTag data) {
         data.putInt("barrel_version", 2); data.putBoolean("legacy_batch", legacy); data.putBoolean("recover_inputs", recoverInputs);
+        if (!brew.origin.brewer().isEmpty()) data.putString("brewer_name", brew.origin.brewer());
+        if (brew.origin.year() > 0) data.putInt("brew_year", brew.origin.year());
         data.putBoolean("open", brew.open); data.putInt("quality", brew.quality); data.putInt("brew_time", brew.remaining); data.putInt("unit_time", brew.unitTime);
         data.putString("fluid", fluid); data.putInt("fluid_amount", fluidAmount); data.putString("recipe_id", recipeId);
         data.putInt("legacy_quality", legacyQuality); data.putInt("legacy_unit_time", legacyUnitTime); data.putInt("legacy_ageing", legacyAgeing);
     }
     @Override protected void loadProcess(CompoundTag data) {
         batchSerial++;
+        brew.origin = BrewOrigin.UNKNOWN;
         if (data.getInt("barrel_version", 0) < 2) {
             legacy = pending != null || !outputs.isEmpty(); recoverInputs = !legacy && !inputs.isEmpty();
             legacyQuality = Math.clamp(data.getInt("quality", pending == null ? 2 : 1), 0, 6);
@@ -307,6 +315,10 @@ public final class BarrelController extends WorkstationController {
         brew.open = data.getBoolean("open", true); brew.quality = Math.clamp(data.getInt("quality", 0), 0, 6);
         brew.unitTime = Math.clamp(data.getInt("unit_time", 2400), 1, Integer.MAX_VALUE / 6); brew.remaining = Math.max(-1, data.getInt("brew_time", -1));
         fluid = data.getString("fluid", ""); fluidAmount = data.getInt("fluid_amount", 0); recipeId = data.getString("recipe_id", "");
+        // A sealed full barrel can be saved before its first fermentation check. Never date an active old batch on load.
+        if (!legacy && !recoverInputs && !brew.open && (brew.quality > 0 || fluidAmount == CAPACITY)) {
+            brew.origin = new BrewOrigin(data.getString("brewer_name", ""), brew.quality > 0 ? data.getInt("brew_year", 0) : 0);
+        }
         legacyQuality = Math.clamp(data.getInt("legacy_quality", 0), 0, 6); legacyUnitTime = Math.clamp(data.getInt("legacy_unit_time", 2400), 1, Integer.MAX_VALUE / 6);
         legacyAgeing = Math.max(0, data.getInt("legacy_ageing", 0));
         if (fluidAmount < 0 || fluidAmount > CAPACITY || fluidAmount > 0 && fluid.isBlank()) throw new IllegalArgumentException("Invalid saved barrel fluid");

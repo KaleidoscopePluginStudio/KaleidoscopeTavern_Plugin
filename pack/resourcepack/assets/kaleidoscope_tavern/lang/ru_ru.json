@@ -167,5 +167,9 @@
   "kaleidoscope_tavern.ponder.grapevine_planting.text_5": "Когда виноград созреет, сбор урожая пустой рукой даст 1-2 виноградины.",
   "kaleidoscope_tavern.ponder.grapevine_planting.text_6": "Сбор урожая ножницами даст 2-3 виноградины.",
   "kaleidoscope_tavern.ponder.tag.brewing": "Виноделие",
-  "kaleidoscope_tavern.ponder.tag.brewing.description": "Всё, что нужно знать, чтобы начать варить с нуля."
+  "kaleidoscope_tavern.ponder.tag.brewing.description": "Всё, что нужно знать, чтобы начать варить с нуля.",
+  "tooltip.kaleidoscopecookery.placeable": "Можно разместить",
+  "tooltip.kaleidoscopecookery.placeable_sneak": "[Красться + ПКМ] Разместить",
+  "tooltip.kaleidoscope_tavern.molotov.throw": "Удерживайте ПКМ в воздухе не менее 0.5 с и отпустите, чтобы бросить",
+  "tooltip.kaleidoscope_tavern.molotov.ignite": "Воспламеняется при попадании снаряда"
 }

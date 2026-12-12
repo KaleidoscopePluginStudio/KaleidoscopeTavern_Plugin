@@ -90,13 +90,12 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
     @Override protected boolean useManagedContentInstaller() { return true; }
     protected String recipeHubTitle() { return "森罗酒馆"; }
     protected java.util.List<String> recipeHubDescription() {
-        return java.util.List.of("酒桶酿造、压榨桶踩踏、调酒器摇制、龙头采集与工作台合成");
+        return java.util.List.of("酒桶酿造、压榨桶踩踏、调酒器摇制与龙头采集");
     }
-    protected java.util.Set<String> recipeHubCraftingNamespaces() { return java.util.Set.of(namespace()); }
     protected void registerExtraRecipeStations(java.util.List<net.kaleidoscope.lib.recipe.RecipeHub.Station> stations) { }
     private void registerTavernRecipeHub() {
         var stations = new java.util.ArrayList<net.kaleidoscope.lib.recipe.RecipeHub.Station>();
-        ict.minesunshineone.tavern.recipe.TavernRecipeHub.registerBaseStations(this, stations, recipeHubCraftingNamespaces());
+        ict.minesunshineone.tavern.recipe.TavernRecipeHub.registerBaseStations(this, stations);
         registerExtraRecipeStations(stations);
         registerRecipeHub(recipeHubTitle(), "kaleidoscope_tavern:barrel", recipeHubDescription(), stations);
     }
@@ -168,7 +167,7 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
             });
         });
     }
-    @Override protected java.util.Set<String> additionalStations() { return java.util.Set.of("barrel", "pressing_tub", "tap", "crafting"); }
+    @Override protected java.util.Set<String> additionalStations() { return java.util.Set.of("barrel", "pressing_tub", "tap"); }
     @Override protected void additionalStatus(org.bukkit.command.CommandSender sender) {
         long drinks = net.momirealms.craftengine.bukkit.api.CraftEngineBlocks.loadedBlocks().values().stream()
                 .filter(block -> block.defaultState().behavior().getFirst(DrinkBehavior.class) != null).count();

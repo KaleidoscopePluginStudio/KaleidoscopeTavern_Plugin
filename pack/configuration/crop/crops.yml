@@ -7,12 +7,21 @@ items:
         - <!i><gray><lang:tooltip.kaleidoscope_tavern.grapevine.1>
         - <!i><gray><lang:tooltip.kaleidoscope_tavern.grapevine.2>
         - <!i><gray><lang:tooltip.kaleidoscope_tavern.grapevine.3>
+        - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
+      $$>=26.3:
+        components:
+          minecraft:cooking_fuel:
+            burn_time: 200
+            speed_multiplier: 1.0
+          minecraft:compostable:
+            layers: minecraft:compostable/low
     model: kaleidoscope_tavern:item/grapevine
     behavior:
       type: block_item
       block: kaleidoscope_tavern:wild_grapevine
     settings:
-      fuel_time: 200
+      $$<26.3:
+        fuel_time: 200
       compost_probability: 0.25
 blocks:
   kaleidoscope_tavern:grapevine_trellis:

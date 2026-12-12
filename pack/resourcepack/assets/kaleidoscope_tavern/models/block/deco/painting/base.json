@@ -72,7 +72,7 @@
             15,
             15
           ],
-          "rotation": 180,
+          "rotation": 0,
           "texture": "#texture"
         },
         "down": {

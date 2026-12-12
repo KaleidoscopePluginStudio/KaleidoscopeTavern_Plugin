@@ -14,7 +14,9 @@ import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.core.util.Key;
 
 public final class DrinkData {
-    private static final NamespacedKey QUALITY = new NamespacedKey("kaleidoscope_tavern", "brew_level");
+    static final NamespacedKey QUALITY = new NamespacedKey("kaleidoscope_tavern", "brew_level");
+    static final NamespacedKey BREWER = new NamespacedKey("kaleidoscope_tavern", "brewer_name");
+    static final NamespacedKey YEAR = new NamespacedKey("kaleidoscope_tavern", "brew_year");
     private DrinkData() { }
     private static DrinkBehavior behavior(String id){
         var block=CraftEngineBlocks.byId(Key.of(id));
@@ -31,20 +33,42 @@ public final class DrinkData {
     }
 
     public static void quality(ItemStack item, int level) {
+        // Ageing legacy outputs changes only quality, never the provenance of an existing item.
+        bottle(item, level, null);
+    }
+
+    public static void bottle(ItemStack item, int level, BrewOrigin origin) {
         int value = Math.clamp(level, 0, 6);
         item.editMeta(meta -> {
-            int previous=meta.getPersistentDataContainer().getOrDefault(QUALITY,PersistentDataType.INTEGER,0);
-            meta.lore(qualityLore(meta.lore(),previous,value));
-            meta.getPersistentDataContainer().set(QUALITY, PersistentDataType.INTEGER, value);
+            var data = meta.getPersistentDataContainer();
+            int previous = data.getOrDefault(QUALITY, PersistentDataType.INTEGER, 0);
+            meta.lore(qualityLore(meta.lore(), previous, value));
+            data.set(QUALITY, PersistentDataType.INTEGER, value);
+            if (origin != null) {
+                if (origin.brewer().isEmpty()) data.remove(BREWER);
+                else data.set(BREWER, PersistentDataType.STRING, origin.brewer());
+                if (origin.year() == 0) data.remove(YEAR);
+                else data.set(YEAR, PersistentDataType.INTEGER, origin.year());
+            }
         });
     }
+
+    // Retain the old translatable fallback on the real item. The full label is a packet-only projection.
     static List<Component> qualityLore(List<Component> existing,int previous,int value) {
-        var lore=existing==null?new ArrayList<Component>():new ArrayList<>(existing);
-        int line=previous>0?lore.indexOf(qualityLine(previous)):-1;
-        if(line<0&&previous>0)line=lore.indexOf(Component.text("发酵品质："+previous+"/6"));
-        if(value<=0){if(line>=0)lore.remove(line);}
-        else if(line>=0)lore.set(line,qualityLine(value));else lore.add(qualityLine(value));
+        var lore = existing == null ? new ArrayList<Component>() : new ArrayList<>(existing);
+        var markers = new ArrayList<>(qualityMarkers(previous));
+        if (value != previous) markers.addAll(qualityMarkers(value));
+        int first = 0;
+        while (first < lore.size() && !markers.contains(lore.get(first))) first++;
+        lore.removeIf(markers::contains);
+        if (value > 0 && lore.size() < 256) lore.add(first, qualityLine(value));
         return List.copyOf(lore);
+    }
+
+    static List<Component> qualityMarkers(int level) {
+        if (level < 1 || level > 6) return List.of();
+        Component numeric = Component.text("发酵品质：" + level + "/6");
+        return List.of(qualityLine(level), numeric, numeric.decoration(TextDecoration.ITALIC, false));
     }
     static Component qualityLine(int value){
         return Component.translatable("tooltip.kaleidoscope_tavern.bottle_block.brew_level",

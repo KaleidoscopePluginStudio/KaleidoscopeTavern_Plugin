@@ -1,7 +1,7 @@
 plugins { id 'java' }
 
 group = 'ict.minesunshineone'
-version = providers.gradleProperty('version').orElse('26.12.6').get()
+version = providers.gradleProperty('version').orElse('26.12.7').get()
 
 repositories {
     mavenLocal()
@@ -11,7 +11,7 @@ repositories {
 }
 
 def craftEngineVersion = providers.gradleProperty('craftEngineVersion').orElse('26.11').get()
-def kaleidoscopeLibVersion = providers.gradleProperty('kaleidoscopeLibVersion').orElse('26.12.6').get()
+def kaleidoscopeLibVersion = providers.gradleProperty('kaleidoscopeLibVersion').orElse('26.12.7').get()
 def includeResourcePack = providers.gradleProperty('includeResourcePack').map { it.toBoolean() }.orElse(false).get()
 def serverDir = providers.gradleProperty('serverDir').orElse(providers.environmentVariable('KALEIDOSCOPE_SERVER_DIR'))
 def serverHome = file(serverDir.orElse('local-server').get())
@@ -83,6 +83,21 @@ dependencies {
 sourceSets.named('compat') {
     compileClasspath = configurations.compatCompileClasspath + sourceSets.main.output + sourceSets.main.compileClasspath
     runtimeClasspath = output + compileClasspath
+}
+
+// Standalone JVM contracts exercise the actual display math and brewing data without a server.
+sourceSets.named('test') {
+    compileClasspath += sourceSets.main.compileClasspath
+    runtimeClasspath += sourceSets.main.compileClasspath
+}
+tasks.named('test') { failOnNoDiscoveredTests = false }
+['block.entity.BarrelFermentationTest', 'block.entity.render.BoardTextElementTest', 'item.DrinkLoreTest'].each { entry ->
+    def contract = tasks.register('verify' + entry.tokenize('.').last(), JavaExec) {
+        classpath = sourceSets.test.runtimeClasspath
+        mainClass.set('ict.minesunshineone.tavern.' + entry)
+        javaLauncher.set(javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) })
+    }
+    tasks.named('check') { dependsOn contract }
 }
 
 tasks.named('compileCompatJava') {
