@@ -32,11 +32,7 @@ public final class ShakerMigration {
             if(current.getConfigurationSection(item)!=null){
                 String behavior=current.getString(item+".behavior.type","");
                 if((behavior.equals("block_item")||behavior.equals("craftengine:block_item"))&&ID.equals(current.getString(item+".behavior.block"))&&!current.contains(item+".behaviors")){current.set(item+".behavior.type",ID);count++;}
-                for(String component:List.of("minecraft:consumable","minecraft:max_stack_size")){
-                    String path=item+".data.components."+component;if(!current.contains(path)){Object value=plain(fresh.get(path));if(value==null)throw new IOException("Missing shaker component "+component);if(value instanceof Map<?,?> map)current.createSection(path,map);else current.set(path,value);count++;}
-                }
-                String consumable=item+".data.components.minecraft:consumable";Object expected=plain(fresh.get(consumable));
-                if(expected instanceof Map<?,?> map){var legacy=new LinkedHashMap<String,Object>();map.forEach((key,value)->legacy.put(key.toString(),value));legacy.put("animation","drink");if(legacy.equals(plain(current.get(consumable)))){current.set(consumable+".animation",fresh.getString(consumable+".animation"));count++;}}
+                count += migrateComponents(current, fresh, item + ".data.components");
                 if((ID.replace(":shaker",":item/shaker")).equals(current.get(item+".model"))){Object model=plain(fresh.get(item+".model"));if(model==null)throw new IOException("Missing held shaker model");current.set(item+".model",model);count++;}
                 if(!current.contains(item+".events")){current.set(item+".events",plain(fresh.get(item+".events")));count++;}
                 var oldLore=List.of("<!i><gray>放置：三份优质酒和一个空酒杯","<!i><gray>手持：从副手装酒，右键摇酒后倒出");
@@ -88,6 +84,52 @@ public final class ShakerMigration {
             if(count>0)changes.add(new Change(file,before,current,count));
         }
         int count=0;for(var change:changes){save(change);count+=change.count;}return count;
+    }
+    private static int migrateComponents(YamlConfiguration current, YamlConfiguration fresh, String path) throws IOException {
+        ConfigurationSection defaults = fresh.getConfigurationSection(path);
+        if (defaults == null) throw new IOException("Missing shaker components");
+        ConfigurationSection components = current.getConfigurationSection(path);
+        if (components == null) {
+            if (current.contains(path)) throw new IOException("Invalid shaker components");
+            components = current.createSection(path);
+        }
+        // Version selectors are literal YAML keys, not Bukkit paths. Keep both branches on disk
+        // so the same pack can be moved to another server version without migrating it again.
+        char original = current.options().pathSeparator();
+        current.options().pathSeparator('\0');
+        try {
+            int changes = 0;
+            if (!components.contains("minecraft:max_stack_size")) {
+                components.set("minecraft:max_stack_size", defaults.get("minecraft:max_stack_size"));
+                changes++;
+            }
+            for (String guard : List.of("$$>=1.21.2", "$$<1.21.2")) {
+                String component = guard.startsWith("$$>") ? "minecraft:consumable" : "minecraft:food";
+                Object branch = defaults.getValues(false).get(guard);
+                if (!(branch instanceof ConfigurationSection source) || !(plain(source.get(component)) instanceof Map<?, ?> expected)) {
+                    throw new IOException("Missing shaker component " + guard + ": " + component);
+                }
+                ConfigurationSection guarded = components.getConfigurationSection(guard);
+                if (guarded == null && components.contains(guard)) throw new IOException("Invalid shaker guard " + guard);
+                ConfigurationSection owner = guarded != null && guarded.contains(component) ? guarded : components;
+                if (!owner.contains(component)) {
+                    if (guarded == null) guarded = components.createSection(guard);
+                    guarded.createSection(component, expected);
+                    changes++;
+                } else if (component.equals("minecraft:consumable")) {
+                    var legacy = new LinkedHashMap<String, Object>();
+                    expected.forEach((key, value) -> legacy.put(key.toString(), value));
+                    legacy.put("animation", "drink");
+                    if (legacy.equals(plain(owner.get(component)))) {
+                        owner.getConfigurationSection(component).set("animation", expected.get("animation"));
+                        changes++;
+                    }
+                }
+            }
+            return changes;
+        } finally {
+            current.options().pathSeparator(original);
+        }
     }
     private static boolean oldRecipe(ConfigurationSection defaults,List<String> choices,Object configured){
         var emission=new LinkedHashMap<String,Object>(defaults.getValues(false));

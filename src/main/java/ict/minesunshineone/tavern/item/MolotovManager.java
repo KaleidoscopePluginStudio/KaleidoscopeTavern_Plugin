@@ -220,6 +220,7 @@ public final class MolotovManager implements Listener, AutoCloseable {
             closed = true; closing = List.copyOf(flights.values()); flights.clear();
             syncNativeHitActive();
         }
+        HandlerList.unregisterAll(this);
         fire.close();
         var schedulerOwner = Bukkit.getPluginManager().getPlugin("CraftEngine");
         for (Flight flight : closing) {

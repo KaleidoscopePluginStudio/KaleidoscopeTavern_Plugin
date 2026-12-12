@@ -215,6 +215,7 @@ public final class StringLightMining implements Listener,AutoCloseable {
         var emitter=(net.momirealms.craftengine.core.entity.player.Player)Proxy.newProxyInstance(type.getClassLoader(),new Class<?>[]{type},(proxy,method,args)->{
             if(method.getName().equals("sendPacket")){packets.emit(args[0],sink);return null;}
             if(method.getName().equals("sendPackets")){for(Object packet:(List<?>)args[0])packets.emit(packet,sink);return null;}
+            if(method.getName().equals("isBedrockPlayer")){return false;}
             throw new UnsupportedOperationException("Lamp hitbox emitted unexpected callback "+method.getName());
         });
         for(var box:use.furniture.hitboxes())if(show)box.show(emitter);else box.hide(emitter);

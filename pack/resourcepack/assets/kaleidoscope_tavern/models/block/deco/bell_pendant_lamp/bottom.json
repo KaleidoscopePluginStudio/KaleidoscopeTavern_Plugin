@@ -8,7 +8,7 @@
   ],
   "textures": {
     "2": "kaleidoscope_tavern:block/deco/bell_pendant_lamp",
-    "particle": "minecraft:block/iron_chain"
+    "particle": "kaleidoscope_tavern:block/deco/bell_pendant_lamp"
   },
   "elements": [
     {

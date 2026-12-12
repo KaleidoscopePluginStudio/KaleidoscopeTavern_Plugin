@@ -4,12 +4,13 @@ items:
     data:
       item_name: <!i><white>小灯串（黑色）
       components:
-        minecraft:equippable:
-          slot: chest
-          equip_sound: minecraft:intentionally_empty
-          swappable: false
-          dispensable: false
-          damage_on_hurt: false
+        $$>=1.21.2:
+          minecraft:equippable:
+            slot: chest
+            equip_sound: minecraft:intentionally_empty
+            swappable: false
+            dispensable: false
+            damage_on_hurt: false
     model: kaleidoscope_tavern:item/string_lights_black
     behavior:
       type: kaleidoscope_tavern:string_lights
@@ -113,12 +114,13 @@ items:
     data:
       item_name: <!i><white>小灯串（蓝色）
       components:
-        minecraft:equippable:
-          slot: chest
-          equip_sound: minecraft:intentionally_empty
-          swappable: false
-          dispensable: false
-          damage_on_hurt: false
+        $$>=1.21.2:
+          minecraft:equippable:
+            slot: chest
+            equip_sound: minecraft:intentionally_empty
+            swappable: false
+            dispensable: false
+            damage_on_hurt: false
     model: kaleidoscope_tavern:item/string_lights_blue
     behavior:
       type: kaleidoscope_tavern:string_lights
@@ -222,12 +224,13 @@ items:
     data:
       item_name: <!i><white>小灯串（棕色）
       components:
-        minecraft:equippable:
-          slot: chest
-          equip_sound: minecraft:intentionally_empty
-          swappable: false
-          dispensable: false
-          damage_on_hurt: false
+        $$>=1.21.2:
+          minecraft:equippable:
+            slot: chest
+            equip_sound: minecraft:intentionally_empty
+            swappable: false
+            dispensable: false
+            damage_on_hurt: false
     model: kaleidoscope_tavern:item/string_lights_brown
     behavior:
       type: kaleidoscope_tavern:string_lights
@@ -331,12 +334,13 @@ items:
     data:
       item_name: <!i><white>小灯串（无色）
       components:
-        minecraft:equippable:
-          slot: chest
-          equip_sound: minecraft:intentionally_empty
-          swappable: false
-          dispensable: false
-          damage_on_hurt: false
+        $$>=1.21.2:
+          minecraft:equippable:
+            slot: chest
+            equip_sound: minecraft:intentionally_empty
+            swappable: false
+            dispensable: false
+            damage_on_hurt: false
     model: kaleidoscope_tavern:item/string_lights_colorless
     behavior:
       type: kaleidoscope_tavern:string_lights
@@ -440,12 +444,13 @@ items:
     data:
       item_name: <!i><white>小灯串（青色）
       components:
-        minecraft:equippable:
-          slot: chest
-          equip_sound: minecraft:intentionally_empty
-          swappable: false
-          dispensable: false
-          damage_on_hurt: false
+        $$>=1.21.2:
+          minecraft:equippable:
+            slot: chest
+            equip_sound: minecraft:intentionally_empty
+            swappable: false
+            dispensable: false
+            damage_on_hurt: false
     model: kaleidoscope_tavern:item/string_lights_cyan
     behavior:
       type: kaleidoscope_tavern:string_lights
@@ -549,12 +554,13 @@ items:
     data:
       item_name: <!i><white>小灯串（灰色）
       components:
-        minecraft:equippable:
-          slot: chest
-          equip_sound: minecraft:intentionally_empty
-          swappable: false
-          dispensable: false
-          damage_on_hurt: false
+        $$>=1.21.2:
+          minecraft:equippable:
+            slot: chest
+            equip_sound: minecraft:intentionally_empty
+            swappable: false
+            dispensable: false
+            damage_on_hurt: false
     model: kaleidoscope_tavern:item/string_lights_gray
     behavior:
       type: kaleidoscope_tavern:string_lights
@@ -658,12 +664,13 @@ items:
     data:
       item_name: <!i><white>小灯串（绿色）
       components:
-        minecraft:equippable:
-          slot: chest
-          equip_sound: minecraft:intentionally_empty
-          swappable: false
-          dispensable: false
-          damage_on_hurt: false
+        $$>=1.21.2:
+          minecraft:equippable:
+            slot: chest
+            equip_sound: minecraft:intentionally_empty
+            swappable: false
+            dispensable: false
+            damage_on_hurt: false
     model: kaleidoscope_tavern:item/string_lights_green
     behavior:
       type: kaleidoscope_tavern:string_lights
@@ -767,12 +774,13 @@ items:
     data:
       item_name: <!i><white>小灯串（淡蓝色）
       components:
-        minecraft:equippable:
-          slot: chest
-          equip_sound: minecraft:intentionally_empty
-          swappable: false
-          dispensable: false
-          damage_on_hurt: false
+        $$>=1.21.2:
+          minecraft:equippable:
+            slot: chest
+            equip_sound: minecraft:intentionally_empty
+            swappable: false
+            dispensable: false
+            damage_on_hurt: false
     model: kaleidoscope_tavern:item/string_lights_light_blue
     behavior:
       type: kaleidoscope_tavern:string_lights
@@ -876,12 +884,13 @@ items:
     data:
       item_name: <!i><white>小灯串（淡灰色）
       components:
-        minecraft:equippable:
-          slot: chest
-          equip_sound: minecraft:intentionally_empty
-          swappable: false
-          dispensable: false
-          damage_on_hurt: false
+        $$>=1.21.2:
+          minecraft:equippable:
+            slot: chest
+            equip_sound: minecraft:intentionally_empty
+            swappable: false
+            dispensable: false
+            damage_on_hurt: false
     model: kaleidoscope_tavern:item/string_lights_light_gray
     behavior:
       type: kaleidoscope_tavern:string_lights
@@ -985,12 +994,13 @@ items:
     data:
       item_name: <!i><white>小灯串（黄绿色）
       components:
-        minecraft:equippable:
-          slot: chest
-          equip_sound: minecraft:intentionally_empty
-          swappable: false
-          dispensable: false
-          damage_on_hurt: false
+        $$>=1.21.2:
+          minecraft:equippable:
+            slot: chest
+            equip_sound: minecraft:intentionally_empty
+            swappable: false
+            dispensable: false
+            damage_on_hurt: false
     model: kaleidoscope_tavern:item/string_lights_lime
     behavior:
       type: kaleidoscope_tavern:string_lights
@@ -1094,12 +1104,13 @@ items:
     data:
       item_name: <!i><white>小灯串（品红色）
       components:
-        minecraft:equippable:
-          slot: chest
-          equip_sound: minecraft:intentionally_empty
-          swappable: false
-          dispensable: false
-          damage_on_hurt: false
+        $$>=1.21.2:
+          minecraft:equippable:
+            slot: chest
+            equip_sound: minecraft:intentionally_empty
+            swappable: false
+            dispensable: false
+            damage_on_hurt: false
     model: kaleidoscope_tavern:item/string_lights_magenta
     behavior:
       type: kaleidoscope_tavern:string_lights
@@ -1203,12 +1214,13 @@ items:
     data:
       item_name: <!i><white>小灯串（橙色）
       components:
-        minecraft:equippable:
-          slot: chest
-          equip_sound: minecraft:intentionally_empty
-          swappable: false
-          dispensable: false
-          damage_on_hurt: false
+        $$>=1.21.2:
+          minecraft:equippable:
+            slot: chest
+            equip_sound: minecraft:intentionally_empty
+            swappable: false
+            dispensable: false
+            damage_on_hurt: false
     model: kaleidoscope_tavern:item/string_lights_orange
     behavior:
       type: kaleidoscope_tavern:string_lights
@@ -1312,12 +1324,13 @@ items:
     data:
       item_name: <!i><white>小灯串（粉色）
       components:
-        minecraft:equippable:
-          slot: chest
-          equip_sound: minecraft:intentionally_empty
-          swappable: false
-          dispensable: false
-          damage_on_hurt: false
+        $$>=1.21.2:
+          minecraft:equippable:
+            slot: chest
+            equip_sound: minecraft:intentionally_empty
+            swappable: false
+            dispensable: false
+            damage_on_hurt: false
     model: kaleidoscope_tavern:item/string_lights_pink
     behavior:
       type: kaleidoscope_tavern:string_lights
@@ -1421,12 +1434,13 @@ items:
     data:
       item_name: <!i><white>小灯串（紫色）
       components:
-        minecraft:equippable:
-          slot: chest
-          equip_sound: minecraft:intentionally_empty
-          swappable: false
-          dispensable: false
-          damage_on_hurt: false
+        $$>=1.21.2:
+          minecraft:equippable:
+            slot: chest
+            equip_sound: minecraft:intentionally_empty
+            swappable: false
+            dispensable: false
+            damage_on_hurt: false
     model: kaleidoscope_tavern:item/string_lights_purple
     behavior:
       type: kaleidoscope_tavern:string_lights
@@ -1530,12 +1544,13 @@ items:
     data:
       item_name: <!i><white>小灯串（红色）
       components:
-        minecraft:equippable:
-          slot: chest
-          equip_sound: minecraft:intentionally_empty
-          swappable: false
-          dispensable: false
-          damage_on_hurt: false
+        $$>=1.21.2:
+          minecraft:equippable:
+            slot: chest
+            equip_sound: minecraft:intentionally_empty
+            swappable: false
+            dispensable: false
+            damage_on_hurt: false
     model: kaleidoscope_tavern:item/string_lights_red
     behavior:
       type: kaleidoscope_tavern:string_lights
@@ -1639,12 +1654,13 @@ items:
     data:
       item_name: <!i><white>小灯串（白色）
       components:
-        minecraft:equippable:
-          slot: chest
-          equip_sound: minecraft:intentionally_empty
-          swappable: false
-          dispensable: false
-          damage_on_hurt: false
+        $$>=1.21.2:
+          minecraft:equippable:
+            slot: chest
+            equip_sound: minecraft:intentionally_empty
+            swappable: false
+            dispensable: false
+            damage_on_hurt: false
     model: kaleidoscope_tavern:item/string_lights_white
     behavior:
       type: kaleidoscope_tavern:string_lights
@@ -1748,12 +1764,13 @@ items:
     data:
       item_name: <!i><white>小灯串（黄色）
       components:
-        minecraft:equippable:
-          slot: chest
-          equip_sound: minecraft:intentionally_empty
-          swappable: false
-          dispensable: false
-          damage_on_hurt: false
+        $$>=1.21.2:
+          minecraft:equippable:
+            slot: chest
+            equip_sound: minecraft:intentionally_empty
+            swappable: false
+            dispensable: false
+            damage_on_hurt: false
     model: kaleidoscope_tavern:item/string_lights_yellow
     behavior:
       type: kaleidoscope_tavern:string_lights

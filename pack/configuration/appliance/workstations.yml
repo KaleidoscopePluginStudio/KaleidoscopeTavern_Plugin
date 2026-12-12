@@ -412,7 +412,7 @@ blocks:
           default: false
       appearances:
         facing=north,open=false,waterlogged=false:
-          auto_state: tripwire
+          auto_state: higher_tripwire
           model: kaleidoscope_tavern:block/brew/tap/close
           y: 0
         facing=north,open=false,waterlogged=true:
@@ -424,7 +424,7 @@ blocks:
             item: show:kaleidoscope_tavern/tap/close
             yaw: 0
         facing=north,open=true,waterlogged=false:
-          auto_state: tripwire
+          auto_state: higher_tripwire
           model: kaleidoscope_tavern:block/brew/tap/open
           y: 0
         facing=north,open=true,waterlogged=true:
@@ -436,7 +436,7 @@ blocks:
             item: show:kaleidoscope_tavern/tap/open
             yaw: 0
         facing=east,open=false,waterlogged=false:
-          auto_state: tripwire
+          auto_state: higher_tripwire
           model: kaleidoscope_tavern:block/brew/tap/close
           y: 90
         facing=east,open=false,waterlogged=true:
@@ -448,7 +448,7 @@ blocks:
             item: show:kaleidoscope_tavern/tap/close
             yaw: 90
         facing=east,open=true,waterlogged=false:
-          auto_state: tripwire
+          auto_state: higher_tripwire
           model: kaleidoscope_tavern:block/brew/tap/open
           y: 90
         facing=east,open=true,waterlogged=true:
@@ -460,7 +460,7 @@ blocks:
             item: show:kaleidoscope_tavern/tap/open
             yaw: 90
         facing=south,open=false,waterlogged=false:
-          auto_state: tripwire
+          auto_state: higher_tripwire
           model: kaleidoscope_tavern:block/brew/tap/close
           y: 180
         facing=south,open=false,waterlogged=true:
@@ -472,7 +472,7 @@ blocks:
             item: show:kaleidoscope_tavern/tap/close
             yaw: 180
         facing=south,open=true,waterlogged=false:
-          auto_state: tripwire
+          auto_state: higher_tripwire
           model: kaleidoscope_tavern:block/brew/tap/open
           y: 180
         facing=south,open=true,waterlogged=true:
@@ -484,7 +484,7 @@ blocks:
             item: show:kaleidoscope_tavern/tap/open
             yaw: 180
         facing=west,open=false,waterlogged=false:
-          auto_state: tripwire
+          auto_state: higher_tripwire
           model: kaleidoscope_tavern:block/brew/tap/close
           y: 270
         facing=west,open=false,waterlogged=true:
@@ -496,7 +496,7 @@ blocks:
             item: show:kaleidoscope_tavern/tap/close
             yaw: 270
         facing=west,open=true,waterlogged=false:
-          auto_state: tripwire
+          auto_state: higher_tripwire
           model: kaleidoscope_tavern:block/brew/tap/open
           y: 270
         facing=west,open=true,waterlogged=true:

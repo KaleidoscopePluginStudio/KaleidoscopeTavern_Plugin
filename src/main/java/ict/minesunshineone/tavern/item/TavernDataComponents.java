@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Optional;
 import net.kaleidoscope.lib.compat.DataComponentCompat;
 import net.kaleidoscope.lib.compat.ItemCompat;
+import net.kaleidoscope.lib.item.Items;
 import net.momirealms.craftengine.core.item.Item;
 import net.momirealms.craftengine.core.item.component.DataComponentKeys;
 import net.momirealms.craftengine.core.util.Key;
@@ -121,18 +122,43 @@ public final class TavernDataComponents {
         return DataComponentCompat.hasFood(stack);
     }
 
+    public static boolean hasLegacyFoodConversion(ItemStack stack) {
+        if (VersionHelper.isOrAbove1_21_2 || stack == null || stack.isEmpty()) {
+            return false;
+        }
+        Object raw = DataComponentCompat.getJavaComponent(stack, DataComponentKeys.FOOD);
+        return raw instanceof Map<?, ?> map && map.get("using_converts_to") instanceof Map<?, ?>;
+    }
+
     public static ItemStack useRemainderItem(ItemStack stack) {
         if (stack == null || stack.isEmpty()) {
             return null;
         }
-        Item wrapped = DataComponentCompat.wrap(stack);
-        if (wrapped == null) {
+        if (VersionHelper.isOrAbove1_21_2) {
+            Item wrapped = DataComponentCompat.wrap(stack);
+            if (wrapped == null) {
+                return null;
+            }
+            Optional<Item> remainder = wrapped.useRemainder();
+            if (remainder.isPresent()) {
+                Object nms = remainder.get().minecraftItem();
+                return nms == null ? null : ItemCompat.asBukkitCopy(nms);
+            }
             return null;
         }
-        Optional<Item> remainder = wrapped.useRemainder();
-        if (remainder.isPresent()) {
-            Object nms = remainder.get().minecraftItem();
-            return nms == null ? null : ItemCompat.asBukkitCopy(nms);
+        Object rawFood = DataComponentCompat.getJavaComponent(stack, DataComponentKeys.FOOD);
+        if (rawFood instanceof Map<?, ?> food && food.get("using_converts_to") instanceof Map<?, ?> convert
+                && convert.get("id") instanceof String targetId) {
+            int count = convert.get("count") instanceof Number number ? Math.max(1, number.intValue()) : 1;
+            return Items.create(targetId, count);
+        }
+        String id = Items.id(stack);
+        if (!id.isEmpty() && !id.equals("kaleidoscope_tavern:molotov") && DrinkData.isDrink(id)) {
+            var block = net.momirealms.craftengine.bukkit.api.CraftEngineBlocks.byId(Key.of(id));
+            var behavior = block == null ? null : block.defaultState().behavior().getFirst(ict.minesunshineone.tavern.block.behavior.DrinkBehavior.class);
+            if (behavior != null) {
+                return Items.create(behavior.bottled ? "kaleidoscope_tavern:empty_bottle" : "kaleidoscope_tavern:empty_glassware", 1);
+            }
         }
         return null;
     }

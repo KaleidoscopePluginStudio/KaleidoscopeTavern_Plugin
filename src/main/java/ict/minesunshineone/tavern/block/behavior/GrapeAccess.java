@@ -1,6 +1,7 @@
 package ict.minesunshineone.tavern.block.behavior;
 
 import ict.minesunshineone.tavern.block.BlockCompatBridge;
+import net.kaleidoscope.lib.compat.BlockGrowCompat;
 import net.kaleidoscope.lib.compat.GameRuleCompat;
 import net.kaleidoscope.lib.item.Items;
 import io.papermc.paper.event.block.PlayerShearBlockEvent;
@@ -13,26 +14,29 @@ import net.momirealms.craftengine.core.util.Key;
 import net.momirealms.craftengine.core.world.context.UseOnContext;
 import net.momirealms.craftengine.libraries.antigrieflib.Flag;
 import net.momirealms.craftengine.proxy.bukkit.craftbukkit.block.CraftBlockProxy;
-import net.momirealms.craftengine.proxy.bukkit.craftbukkit.event.CraftEventFactoryProxy;
-import net.momirealms.craftengine.proxy.minecraft.core.HolderProxy;
-import net.momirealms.craftengine.proxy.minecraft.core.BlockPosProxy;
 import net.momirealms.craftengine.proxy.minecraft.util.RandomSourceProxy;
 import net.momirealms.craftengine.proxy.minecraft.world.level.*;
 import net.momirealms.craftengine.proxy.minecraft.world.level.block.state.BlockStateProxy;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.*;
-import java.lang.reflect.Method;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
 import java.util.*;
 
 final class GrapeAccess {
-    private static final Method INT = method(RandomSourceProxy.CLASS, "nextInt", int.class);
-    private static final Method FLOAT = method(RandomSourceProxy.CLASS, "nextFloat");
-    private static final Method DOUBLE = method(RandomSourceProxy.CLASS, "nextDouble");
+    private static final MethodHandle FLOAT = handle(RandomSourceProxy.CLASS, "nextFloat");
+    private static final MethodHandle DOUBLE = handle(RandomSourceProxy.CLASS, "nextDouble");
     private GrapeAccess() { }
-    static int randomInt(Object random, int bound) { return (int) invoke(INT, random, bound); }
-    static float randomFloat(Object random) { return (float) invoke(FLOAT, random); }
-    static double randomDouble(Object random) { return (double) invoke(DOUBLE, random); }
+    static int randomInt(Object random, int bound) { return RandomSourceProxy.INSTANCE.nextInt(random, bound); }
+    static float randomFloat(Object random) {
+        try { return (float) FLOAT.invoke(random); }
+        catch (Throwable e) { throw propagate("nextFloat", e); }
+    }
+    static double randomDouble(Object random) {
+        try { return (double) DOUBLE.invoke(random); }
+        catch (Throwable e) { throw propagate("nextDouble", e); }
+    }
     static float temperature(Object level, Object pos) { return BlockCompatBridge.INSTANCE.biomeBaseTemperature(level, pos); }
     static Object offset(Object pos, int x, int y, int z) {
         var p = LocationUtils.fromBlockPos(pos); return LocationUtils.toBlockPos(p.x() + x, p.y() + y, p.z() + z);
@@ -53,7 +57,7 @@ final class GrapeAccess {
     }
     static boolean set(Object level, Object pos, ImmutableBlockState next) { return LevelWriterProxy.INSTANCE.setBlock(level, pos, next.customBlockState().minecraftState(), UpdateFlags.UPDATE_ALL); }
     static boolean grow(Object level, Object pos, ImmutableBlockState next) {
-        return CraftEventFactoryProxy.INSTANCE.handleBlockGrowEvent(level, pos, next.customBlockState().minecraftState(), UpdateFlags.UPDATE_ALL);
+        return BlockGrowCompat.handleBlockGrowEvent(level, pos, next.customBlockState().minecraftState(), UpdateFlags.UPDATE_ALL);
     }
     static boolean spread(Object level, Object source, Object target, ImmutableBlockState next) {
         return BlockCompatBridge.INSTANCE.handleBlockSpreadEvent(level, source, target, next.customBlockState().minecraftState(), UpdateFlags.UPDATE_ALL);
@@ -91,13 +95,12 @@ final class GrapeAccess {
         if (stack == null) throw new IllegalStateException("Missing grape item " + id);
         return stack;
     }
-    private static Class<?> type(String name) {
-        try { return Class.forName(name); } catch (ClassNotFoundException e) { throw new IllegalStateException(e); }
+    private static MethodHandle handle(Class<?> type, String name, Class<?>... parameters) {
+        try { return MethodHandles.publicLookup().unreflect(type.getMethod(name, parameters)); }
+        catch (ReflectiveOperationException e) { throw new IllegalStateException("Missing grape API " + name, e); }
     }
-    private static Method method(Class<?> type, String name, Class<?>... parameters) {
-        try { return type.getMethod(name, parameters); } catch (ReflectiveOperationException e) { throw new IllegalStateException("Missing grape API " + name, e); }
-    }
-    private static Object invoke(Method method, Object target, Object... args) {
-        try { return method.invoke(target, args); } catch (ReflectiveOperationException e) { throw new IllegalStateException("Grape API failed: " + method.getName(), e); }
+    private static RuntimeException propagate(String name, Throwable error) {
+        if (error instanceof Error err) throw err;
+        return new IllegalStateException("Grape API failed: " + name, error);
     }
 }

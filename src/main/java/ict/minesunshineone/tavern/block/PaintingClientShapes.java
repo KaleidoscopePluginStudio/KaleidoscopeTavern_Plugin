@@ -15,6 +15,7 @@ import net.momirealms.craftengine.proxy.minecraft.network.protocol.common.custom
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
+import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -179,6 +180,7 @@ public final class PaintingClientShapes implements Listener, AutoCloseable {
 
     @Override public synchronized void close() {
         closed = true;
+        HandlerList.unregisterAll(this);
         try { enabled.values().forEach(user -> send(user, 0)); }
         finally { enabled.clear(); }
     }

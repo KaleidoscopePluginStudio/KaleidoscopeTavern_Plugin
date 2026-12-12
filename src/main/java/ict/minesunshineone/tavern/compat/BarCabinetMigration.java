@@ -1,5 +1,6 @@
 package ict.minesunshineone.tavern.compat;
 
+import net.kaleidoscope.lib.util.AtomicFiles;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import java.io.*;
@@ -12,7 +13,9 @@ import java.util.zip.ZipInputStream;
 /** Keep legacy furniture IDs/controllers while moving owned cabinets and stools to block placement. */
 public final class BarCabinetMigration {
     private static final String FILE="configuration/furniture/decorations.yml";
-    private static final Set<String> LAMP_MODELS=Set.of("bell_pendant_lamp","yellow_pendant_lamp","blue_pendant_lamp").stream().map(name->"resourcepack/assets/kaleidoscope_tavern/models/block/deco/"+name+"/bottom.json").collect(java.util.stream.Collectors.toUnmodifiableSet());
+    private static final Set<String> LAMP_MODELS=Set.of("bell_pendant_lamp","yellow_pendant_lamp","blue_pendant_lamp").stream()
+            .flatMap(name->java.util.stream.Stream.of("top","bottom").map(part->"resourcepack/assets/kaleidoscope_tavern/models/block/deco/"+name+"/"+part+".json"))
+            .collect(java.util.stream.Collectors.toUnmodifiableSet());
     private static final List<String> IDS=ids();
     private static List<String> ids() {
         var ids=new ArrayList<>(List.of("kaleidoscope_tavern:bar_cabinet","kaleidoscope_tavern:glass_bar_cabinet","kaleidoscope_tavern:cellar_cabinet","kaleidoscope_tavern:glassware_holder","kaleidoscope_tavern:holder","kaleidoscope_tavern:tilted_rack","kaleidoscope_tavern:circular_rack","kaleidoscope_tavern:bar_counter","kaleidoscope_tavern:stepladder","kaleidoscope_tavern:table"));
@@ -41,12 +44,15 @@ public final class BarCabinetMigration {
             if(!LAMP_MODELS.contains(entry.getKey()))throw new IOException("Unexpected pendant asset template");
             Path logical=root.resolve(entry.getKey());if(!Files.exists(logical))continue;Path file=logical.toRealPath();if(!file.startsWith(root))throw new IOException("Pendant asset points outside pack");
             byte[] before=Files.readAllBytes(file),replacement=entry.getValue();String old=new String(before,StandardCharsets.UTF_8).replace("\r\n","\n"),source=new String(replacement,StandardCharsets.UTF_8).replace("\r\n","\n");
-            if(old.equals(source)||!source.contains("\"minecraft:block/iron_chain\""))continue;
-            if(!old.equals(source.replace("\"minecraft:block/iron_chain\"","\"block/chain\""))&&!old.equals(source.replace("\"minecraft:block/iron_chain\"","\"minecraft:block/chain\"")))continue;
-            Path backup=root.resolve(".migration-backups/pendant/"+file.getParent().getFileName()+"-"+digest(before)+".json");Files.createDirectories(backup.getParent());
+            String particle="\"kaleidoscope_tavern:block/deco/"+file.getParent().getFileName()+"\"";
+            if(old.equals(source)||!source.contains("\"particle\": "+particle))continue;
+            if(!old.equals(source.replace("\"particle\": "+particle,"\"particle\": \"minecraft:block/iron_chain\""))
+                    &&!old.equals(source.replace("\"particle\": "+particle,"\"particle\": \"block/chain\""))
+                    &&!old.equals(source.replace("\"particle\": "+particle,"\"particle\": \"minecraft:block/chain\"")))continue;
+            Path backup=root.resolve(".migration-backups/pendant/"+file.getParent().getFileName()+"-"+file.getFileName().toString().replace(".json","")+"-"+digest(before)+".json");Files.createDirectories(backup.getParent());
             if(Files.exists(backup)){if(!Arrays.equals(Files.readAllBytes(backup),before))throw new IOException("Conflicting pendant asset backup");}else Files.write(backup,before,StandardOpenOption.CREATE_NEW);
             Path temporary=Files.createTempFile(file.getParent(),"tavern-pendant-",".tmp");
-            try{Files.write(temporary,replacement);if(!Arrays.equals(Files.readAllBytes(file),before))throw new IOException("Pendant asset changed during upgrade");try{Files.move(temporary,file,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);}catch(AtomicMoveNotSupportedException unavailable){Files.move(temporary,file,StandardCopyOption.REPLACE_EXISTING);}}finally{Files.deleteIfExists(temporary);}
+            try{Files.write(temporary,replacement);if(!Arrays.equals(Files.readAllBytes(file),before))throw new IOException("Pendant asset changed during upgrade");AtomicFiles.moveReplace(temporary,file);}finally{Files.deleteIfExists(temporary);}
             changed++;
         }
         return changed;
@@ -119,8 +125,7 @@ public final class BarCabinetMigration {
         try {
             Files.writeString(temporary,current.saveToString(),StandardCharsets.UTF_8);
             if(!Arrays.equals(Files.readAllBytes(file),original))throw new IOException("Cabinet configuration changed during migration; backup preserved");
-            try{Files.move(temporary,file,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);}
-            catch(AtomicMoveNotSupportedException unsupported){Files.move(temporary,file,StandardCopyOption.REPLACE_EXISTING);}
+            AtomicFiles.moveReplace(temporary,file);
         } finally {Files.deleteIfExists(temporary);}
         return migrated==0?1:migrated;
     }

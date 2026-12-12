@@ -2,6 +2,7 @@ package ict.minesunshineone.tavern.item;
 
 import net.kaleidoscope.lib.item.Items;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
+import net.momirealms.craftengine.core.util.VersionHelper;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.GameMode;
@@ -14,10 +15,14 @@ public final class TavernListener {
 
     public void consume(LivingEntity player, ItemStack item) {
         String id = Items.id(item);
-        if(player instanceof Player actor&&actor.getGameMode()==GameMode.CREATIVE&&(id.startsWith(plugin.namespace()+":")||DrinkData.isDrink(id))){
-            ItemStack remainder=TavernDataComponents.useRemainderItem(item);
-            // The source's IHasContainer returns a container in creative; vanilla USE_REMAINDER does not.
-            if(TavernDataComponents.isDrinkConsumable(item)&&remainder!=null)plugin.foodReturns().defer(actor,remainder);
+        if(player instanceof Player actor&&(id.startsWith(plugin.namespace()+":")||DrinkData.isDrink(id))){
+            boolean creative=actor.getGameMode()==GameMode.CREATIVE;
+            // Creative never triggers vanilla USE_REMAINDER / using_converts_to; on 1.21.1, custom CE containers
+            // cannot live in vanilla food.using_converts_to so survival also receives them here.
+            if(creative||(!VersionHelper.isOrAbove1_21_2&&!TavernDataComponents.hasLegacyFoodConversion(item))){
+                ItemStack remainder=TavernDataComponents.useRemainderItem(item);
+                if(TavernDataComponents.isDrinkConsumable(item)&&remainder!=null)plugin.foodReturns().defer(actor,remainder);
+            }
         }
         if (!plugin.effectProfiles().contains(id) && !CocktailData.signature(item)) return;
         boolean bottled = DrinkData.bottled(plugin,id);

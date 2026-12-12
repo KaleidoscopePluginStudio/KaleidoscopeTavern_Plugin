@@ -40,4 +40,5 @@ public final class TapSources extends RetainingSectionParser {
         Source source = sources.get(block);
         return source != null ? source : waterlogged ? sources.get("kaleidoscope_tavern:waterlogged") : null;
     }
+    public Map<String, Source> all() { return sources; }
 }
