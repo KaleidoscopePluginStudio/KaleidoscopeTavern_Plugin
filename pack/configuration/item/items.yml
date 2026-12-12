@@ -4,14 +4,22 @@ items:
     data:
       item_name: <!i><white>绒球葱花园
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: kaleidoscope_tavern:empty_glassware
+      $$>=1.21.2:
+        use_remainder:
+          id: kaleidoscope_tavern:empty_glassware
     model: kaleidoscope_tavern:item/allium_garden
     behavior:
       type: kaleidoscope_tavern:drink
@@ -39,14 +47,22 @@ items:
     data:
       item_name: <!i><white>血腥玛丽
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: kaleidoscope_tavern:empty_glassware
+      $$>=1.21.2:
+        use_remainder:
+          id: kaleidoscope_tavern:empty_glassware
     model: kaleidoscope_tavern:item/bloody_mary
     behavior:
       type: kaleidoscope_tavern:drink
@@ -63,14 +79,22 @@ items:
     data:
       item_name: <!i><white>白兰地
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: kaleidoscope_tavern:empty_bottle
+      $$>=1.21.2:
+        use_remainder:
+          id: kaleidoscope_tavern:empty_bottle
     model: kaleidoscope_tavern:item/brandy
     settings:
       craft_remainder: kaleidoscope_tavern:empty_bottle
@@ -92,14 +116,22 @@ items:
     data:
       item_name: <!i><white>黄铜心脏
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: kaleidoscope_tavern:empty_glassware
+      $$>=1.21.2:
+        use_remainder:
+          id: kaleidoscope_tavern:empty_glassware
     model: kaleidoscope_tavern:item/brass_heart
     behavior:
       type: kaleidoscope_tavern:drink
@@ -116,14 +148,22 @@ items:
     data:
       item_name: <!i><white>佳丽私酿
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: kaleidoscope_tavern:empty_bottle
+      $$>=1.21.2:
+        use_remainder:
+          id: kaleidoscope_tavern:empty_bottle
     model: kaleidoscope_tavern:item/carignan
     settings:
       craft_remainder: kaleidoscope_tavern:empty_bottle
@@ -145,14 +185,22 @@ items:
     data:
       item_name: <!i><white>香槟
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: kaleidoscope_tavern:empty_bottle
+      $$>=1.21.2:
+        use_remainder:
+          id: kaleidoscope_tavern:empty_bottle
     model: kaleidoscope_tavern:item/champagne
     settings:
       craft_remainder: kaleidoscope_tavern:empty_bottle
@@ -174,14 +222,22 @@ items:
     data:
       item_name: <!i><white>深水炸弹
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: kaleidoscope_tavern:empty_glassware
+      $$>=1.21.2:
+        use_remainder:
+          id: kaleidoscope_tavern:empty_glassware
     model: kaleidoscope_tavern:item/depth_charge
     behavior:
       type: kaleidoscope_tavern:drink
@@ -198,14 +254,22 @@ items:
     data:
       item_name: <!i><white>翡翠
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: kaleidoscope_tavern:empty_glassware
+      $$>=1.21.2:
+        use_remainder:
+          id: kaleidoscope_tavern:empty_glassware
     model: kaleidoscope_tavern:item/emerald
     behavior:
       type: kaleidoscope_tavern:drink
@@ -246,15 +310,26 @@ items:
       lore:
         - <!i><gray><lang:tooltip.kaleidoscope_tavern.glow_berries_bucket>
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
+            using_converts_to:
+              id: minecraft:bucket
+              count: 1
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: minecraft:bucket
-        count: 1
+      $$>=1.21.2:
+        use_remainder:
+          id: minecraft:bucket
+          count: 1
     model: kaleidoscope_tavern:item/glow_berries_bucket
     settings:
       craft_remainder: minecraft:bucket
@@ -269,14 +344,22 @@ items:
     data:
       item_name: <!i><white>萤花酿
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: kaleidoscope_tavern:empty_bottle
+      $$>=1.21.2:
+        use_remainder:
+          id: kaleidoscope_tavern:empty_bottle
     model: kaleidoscope_tavern:item/glowflower_brew
     settings:
       craft_remainder: kaleidoscope_tavern:empty_bottle
@@ -298,14 +381,22 @@ items:
     data:
       item_name: <!i><white>教父
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: kaleidoscope_tavern:empty_glassware
+      $$>=1.21.2:
+        use_remainder:
+          id: kaleidoscope_tavern:empty_glassware
     model: kaleidoscope_tavern:item/godfather
     behavior:
       type: kaleidoscope_tavern:drink
@@ -326,9 +417,10 @@ items:
           nutrition: 2
           saturation: 2.0
           can_always_eat: true
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: eat
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: eat
       lore:
         - <!i><gray><lang:tooltip.kaleidoscope_tavern.gold_grape>
     model: kaleidoscope_tavern:item/gold_grape
@@ -347,15 +439,26 @@ items:
       lore:
         - <!i><gray><lang:tooltip.kaleidoscope_tavern.gold_grape_bucket>
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
+            using_converts_to:
+              id: minecraft:bucket
+              count: 1
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: minecraft:bucket
-        count: 1
+      $$>=1.21.2:
+        use_remainder:
+          id: minecraft:bucket
+          count: 1
     model: kaleidoscope_tavern:item/gold_grape_bucket
     settings:
       craft_remainder: minecraft:bucket
@@ -374,9 +477,10 @@ items:
           nutrition: 2
           saturation: 2.0
           can_always_eat: true
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: eat
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: eat
       lore:
         - <!i><gray><lang:tooltip.kaleidoscope_tavern.grape>
     model: kaleidoscope_tavern:item/grape
@@ -397,15 +501,26 @@ items:
       lore:
         - <!i><gray><lang:tooltip.kaleidoscope_tavern.grape_bucket>
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
+            using_converts_to:
+              id: minecraft:bucket
+              count: 1
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: minecraft:bucket
-        count: 1
+      $$>=1.21.2:
+        use_remainder:
+          id: minecraft:bucket
+          count: 1
     model: kaleidoscope_tavern:item/grape_bucket
     settings:
       craft_remainder: minecraft:bucket
@@ -420,14 +535,22 @@ items:
     data:
       item_name: <!i><white>绿色蚱蜢
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: kaleidoscope_tavern:empty_glassware
+      $$>=1.21.2:
+        use_remainder:
+          id: kaleidoscope_tavern:empty_glassware
     model: kaleidoscope_tavern:item/grasshopper
     behavior:
       type: kaleidoscope_tavern:drink
@@ -448,9 +571,10 @@ items:
           nutrition: 2
           saturation: 2.0
           can_always_eat: true
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: eat
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: eat
       lore:
         - <!i><gray><lang:tooltip.kaleidoscope_tavern.green_grape>
     model: kaleidoscope_tavern:item/green_grape
@@ -469,15 +593,26 @@ items:
       lore:
         - <!i><gray><lang:tooltip.kaleidoscope_tavern.green_grape_bucket>
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
+            using_converts_to:
+              id: minecraft:bucket
+              count: 1
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: minecraft:bucket
-        count: 1
+      $$>=1.21.2:
+        use_remainder:
+          id: minecraft:bucket
+          count: 1
     model: kaleidoscope_tavern:item/green_grape_bucket
     settings:
       craft_remainder: minecraft:bucket
@@ -492,14 +627,22 @@ items:
     data:
       item_name: <!i><white>蜂蜜葡萄酒
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: kaleidoscope_tavern:empty_bottle
+      $$>=1.21.2:
+        use_remainder:
+          id: kaleidoscope_tavern:empty_bottle
     model: kaleidoscope_tavern:item/honey_wine
     settings:
       craft_remainder: kaleidoscope_tavern:empty_bottle
@@ -525,9 +668,10 @@ items:
           nutrition: 2
           saturation: 2.0
           can_always_eat: true
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: eat
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: eat
       lore:
         - <!i><gray><lang:tooltip.kaleidoscope_tavern.ice_grape>
     model: kaleidoscope_tavern:item/ice_grape
@@ -546,15 +690,26 @@ items:
       lore:
         - <!i><gray><lang:tooltip.kaleidoscope_tavern.ice_grape_bucket>
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
+            using_converts_to:
+              id: minecraft:bucket
+              count: 1
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: minecraft:bucket
-        count: 1
+      $$>=1.21.2:
+        use_remainder:
+          id: minecraft:bucket
+          count: 1
     model: kaleidoscope_tavern:item/ice_grape_bucket
     settings:
       craft_remainder: minecraft:bucket
@@ -569,14 +724,22 @@ items:
     data:
       item_name: <!i><white>冰葡萄酒
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: kaleidoscope_tavern:empty_bottle
+      $$>=1.21.2:
+        use_remainder:
+          id: kaleidoscope_tavern:empty_bottle
     model: kaleidoscope_tavern:item/ice_wine
     settings:
       craft_remainder: kaleidoscope_tavern:empty_bottle
@@ -598,14 +761,22 @@ items:
     data:
       item_name: <!i><white>夜光新娘
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: kaleidoscope_tavern:empty_bottle
+      $$>=1.21.2:
+        use_remainder:
+          id: kaleidoscope_tavern:empty_bottle
     model: kaleidoscope_tavern:item/luminous_bride
     settings:
       craft_remainder: kaleidoscope_tavern:empty_bottle
@@ -627,14 +798,22 @@ items:
     data:
       item_name: <!i><white>奢香夫人
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: kaleidoscope_tavern:empty_bottle
+      $$>=1.21.2:
+        use_remainder:
+          id: kaleidoscope_tavern:empty_bottle
     model: kaleidoscope_tavern:item/madame_shexiang
     settings:
       craft_remainder: kaleidoscope_tavern:empty_bottle
@@ -656,14 +835,22 @@ items:
     data:
       item_name: <!i><white>矿工之星
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: kaleidoscope_tavern:empty_bottle
+      $$>=1.21.2:
+        use_remainder:
+          id: kaleidoscope_tavern:empty_bottle
     model: kaleidoscope_tavern:item/miners_star
     settings:
       craft_remainder: kaleidoscope_tavern:empty_bottle
@@ -685,14 +872,22 @@ items:
     data:
       item_name: <!i><white>莫吉托
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: kaleidoscope_tavern:empty_glassware
+      $$>=1.21.2:
+        use_remainder:
+          id: kaleidoscope_tavern:empty_glassware
     model: kaleidoscope_tavern:item/mojito
     behavior:
       type: kaleidoscope_tavern:drink
@@ -710,13 +905,20 @@ items:
       item_name: <!i><white>莫洛托夫鸡尾酒
       components:
         minecraft:max_stack_size: 16
-        minecraft:consumable:
-          consume_seconds: 3600
-          animation:
-            $$>=1.21.11: trident
-            $$<1.21.11: spear
-          has_consume_particles: false
-          sound: minecraft:intentionally_empty
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 3600
+            animation:
+              $$>=1.21.11: trident
+              $$<1.21.11: spear
+            has_consume_particles: false
+            sound: minecraft:intentionally_empty
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 3600.0
       lore:
         - <!i><gray>对空气按住右键至少0.5秒，松手投掷
         - <!i><gray>右键方块摆放；被投射物击中会引燃
@@ -744,14 +946,22 @@ items:
     data:
       item_name: <!i><white>雪婆婆
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: kaleidoscope_tavern:empty_bottle
+      $$>=1.21.2:
+        use_remainder:
+          id: kaleidoscope_tavern:empty_bottle
     model: kaleidoscope_tavern:item/mother_snow
     settings:
       craft_remainder: kaleidoscope_tavern:empty_bottle
@@ -773,14 +983,22 @@ items:
     data:
       item_name: <!i><white>谜之鸡尾酒
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: kaleidoscope_tavern:empty_glassware
+      $$>=1.21.2:
+        use_remainder:
+          id: kaleidoscope_tavern:empty_glassware
     model: kaleidoscope_tavern:item/mystery_cocktail
     behavior:
       type: kaleidoscope_tavern:drink
@@ -797,14 +1015,22 @@ items:
     data:
       item_name: <!i><white>下界特调
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: kaleidoscope_tavern:empty_glassware
+      $$>=1.21.2:
+        use_remainder:
+          id: kaleidoscope_tavern:empty_glassware
     model: kaleidoscope_tavern:item/nether_special
     behavior:
       type: kaleidoscope_tavern:drink
@@ -821,14 +1047,22 @@ items:
     data:
       item_name: <!i><white>梅酒
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: kaleidoscope_tavern:empty_bottle
+      $$>=1.21.2:
+        use_remainder:
+          id: kaleidoscope_tavern:empty_bottle
     model: kaleidoscope_tavern:item/plum_wine
     settings:
       craft_remainder: kaleidoscope_tavern:empty_bottle
@@ -850,14 +1084,22 @@ items:
     data:
       item_name: <!i><white>北极星甜白
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: kaleidoscope_tavern:empty_bottle
+      $$>=1.21.2:
+        use_remainder:
+          id: kaleidoscope_tavern:empty_bottle
     model: kaleidoscope_tavern:item/polaris_sweet_white
     settings:
       craft_remainder: kaleidoscope_tavern:empty_bottle
@@ -891,14 +1133,22 @@ items:
     data:
       item_name: <!i><white>红皇后
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: kaleidoscope_tavern:empty_bottle
+      $$>=1.21.2:
+        use_remainder:
+          id: kaleidoscope_tavern:empty_bottle
     model: kaleidoscope_tavern:item/red_queen
     settings:
       craft_remainder: kaleidoscope_tavern:empty_bottle
@@ -920,14 +1170,22 @@ items:
     data:
       item_name: <!i><white>雷司令干白
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: kaleidoscope_tavern:empty_bottle
+      $$>=1.21.2:
+        use_remainder:
+          id: kaleidoscope_tavern:empty_bottle
     model: kaleidoscope_tavern:item/riesling_dry_white
     settings:
       craft_remainder: kaleidoscope_tavern:empty_bottle
@@ -949,14 +1207,22 @@ items:
     data:
       item_name: <!i><white>朗姆酒
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: kaleidoscope_tavern:empty_bottle
+      $$>=1.21.2:
+        use_remainder:
+          id: kaleidoscope_tavern:empty_bottle
     model: kaleidoscope_tavern:item/rum
     settings:
       craft_remainder: kaleidoscope_tavern:empty_bottle
@@ -978,14 +1244,22 @@ items:
     data:
       item_name: <!i><white>樱花葡萄酒
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: kaleidoscope_tavern:empty_bottle
+      $$>=1.21.2:
+        use_remainder:
+          id: kaleidoscope_tavern:empty_bottle
     model: kaleidoscope_tavern:item/sakura_wine
     settings:
       craft_remainder: kaleidoscope_tavern:empty_bottle
@@ -1007,14 +1281,22 @@ items:
     data:
       item_name: <!i><white>长相思干白
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: kaleidoscope_tavern:empty_bottle
+      $$>=1.21.2:
+        use_remainder:
+          id: kaleidoscope_tavern:empty_bottle
     model: kaleidoscope_tavern:item/sauvignon_blanc_dry_white
     settings:
       craft_remainder: kaleidoscope_tavern:empty_bottle
@@ -1036,14 +1318,22 @@ items:
     data:
       item_name: <!i><white>螺丝起子
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: kaleidoscope_tavern:empty_glassware
+      $$>=1.21.2:
+        use_remainder:
+          id: kaleidoscope_tavern:empty_glassware
     model: kaleidoscope_tavern:item/screwdriver
     behavior:
       type: kaleidoscope_tavern:drink
@@ -1060,14 +1350,22 @@ items:
     data:
       item_name: <!i><white>幽匿特调
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: kaleidoscope_tavern:empty_glassware
+      $$>=1.21.2:
+        use_remainder:
+          id: kaleidoscope_tavern:empty_glassware
     model: kaleidoscope_tavern:item/sculk_special
     behavior:
       type: kaleidoscope_tavern:drink
@@ -1085,11 +1383,18 @@ items:
       item_name: <!i><white>雪克杯
       components:
         minecraft:max_stack_size: 1
-        minecraft:consumable:
-          consume_seconds: 3600
-          animation: none
-          has_consume_particles: false
-          sound: minecraft:intentionally_empty
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 3600
+            animation: none
+            has_consume_particles: false
+            sound: minecraft:intentionally_empty
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 3600.0
       lore:
         - <!i><gray>放置装入三份材料（瓶装酒品质至少4/6），空手拿起
         - <!i><gray>手持右键摇制，松手确定成品；右键已放置空酒杯倒出
@@ -1259,14 +1564,22 @@ items:
     data:
       item_name: <!i><white>雪莉
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: kaleidoscope_tavern:empty_bottle
+      $$>=1.21.2:
+        use_remainder:
+          id: kaleidoscope_tavern:empty_bottle
     model: kaleidoscope_tavern:item/sherry
     settings:
       craft_remainder: kaleidoscope_tavern:empty_bottle
@@ -1288,14 +1601,22 @@ items:
     data:
       item_name: <!i><white>特调鸡尾酒
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: kaleidoscope_tavern:empty_glassware
+      $$>=1.21.2:
+        use_remainder:
+          id: kaleidoscope_tavern:empty_glassware
     model:
       type: model
       model: kaleidoscope_tavern:item/signature_cocktail
@@ -1320,14 +1641,22 @@ items:
     data:
       item_name: <!i><white>落日余晖
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: kaleidoscope_tavern:empty_bottle
+      $$>=1.21.2:
+        use_remainder:
+          id: kaleidoscope_tavern:empty_bottle
     model: kaleidoscope_tavern:item/sunset_glow
     settings:
       craft_remainder: kaleidoscope_tavern:empty_bottle
@@ -1351,15 +1680,26 @@ items:
       lore:
         - <!i><gray><lang:tooltip.kaleidoscope_tavern.sweet_berries_bucket>
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
+            using_converts_to:
+              id: minecraft:bucket
+              count: 1
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: minecraft:bucket
-        count: 1
+      $$>=1.21.2:
+        use_remainder:
+          id: minecraft:bucket
+          count: 1
     model: kaleidoscope_tavern:item/sweet_berries_bucket
     settings:
       craft_remainder: minecraft:bucket
@@ -1374,14 +1714,22 @@ items:
     data:
       item_name: <!i><white>甜浆果酒
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: kaleidoscope_tavern:empty_bottle
+      $$>=1.21.2:
+        use_remainder:
+          id: kaleidoscope_tavern:empty_bottle
     model: kaleidoscope_tavern:item/sweet_berry_wine
     settings:
       craft_remainder: kaleidoscope_tavern:empty_bottle
@@ -1414,14 +1762,22 @@ items:
     data:
       item_name: <!i><white>醋
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: kaleidoscope_tavern:empty_bottle
+      $$>=1.21.2:
+        use_remainder:
+          id: kaleidoscope_tavern:empty_bottle
     model: kaleidoscope_tavern:item/vinegar
     settings:
       craft_remainder: kaleidoscope_tavern:empty_bottle
@@ -1440,14 +1796,22 @@ items:
     data:
       item_name: <!i><white>伏特加
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: kaleidoscope_tavern:empty_bottle
+      $$>=1.21.2:
+        use_remainder:
+          id: kaleidoscope_tavern:empty_bottle
     model: kaleidoscope_tavern:item/vodka
     settings:
       craft_remainder: kaleidoscope_tavern:empty_bottle
@@ -1469,14 +1833,22 @@ items:
     data:
       item_name: <!i><white>西瓜汁
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: kaleidoscope_tavern:empty_bottle
+      $$>=1.21.2:
+        use_remainder:
+          id: kaleidoscope_tavern:empty_bottle
     model: kaleidoscope_tavern:item/watermelon_juice
     settings:
       craft_remainder: kaleidoscope_tavern:empty_bottle
@@ -1495,14 +1867,22 @@ items:
     data:
       item_name: <!i><white>威士忌
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: kaleidoscope_tavern:empty_bottle
+      $$>=1.21.2:
+        use_remainder:
+          id: kaleidoscope_tavern:empty_bottle
     model: kaleidoscope_tavern:item/whiskey
     settings:
       craft_remainder: kaleidoscope_tavern:empty_bottle
@@ -1524,14 +1904,22 @@ items:
     data:
       item_name: <!i><white>白色佳人
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: kaleidoscope_tavern:empty_glassware
+      $$>=1.21.2:
+        use_remainder:
+          id: kaleidoscope_tavern:empty_glassware
     model: kaleidoscope_tavern:item/white_lady
     behavior:
       type: kaleidoscope_tavern:drink
@@ -1548,14 +1936,22 @@ items:
     data:
       item_name: <!i><white>葡萄酒
       components:
-        minecraft:consumable:
-          consume_seconds: 1.6
-          animation: drink
-          sound: minecraft:entity.generic.drink
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 1.6
+            animation: drink
+            sound: minecraft:entity.generic.drink
+            has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0.0
+            can_always_eat: true
+            eat_seconds: 1.6
         minecraft:max_stack_size: 16
-      use_remainder:
-        id: kaleidoscope_tavern:empty_bottle
+      $$>=1.21.2:
+        use_remainder:
+          id: kaleidoscope_tavern:empty_bottle
     model: kaleidoscope_tavern:item/wine
     settings:
       craft_remainder: kaleidoscope_tavern:empty_bottle

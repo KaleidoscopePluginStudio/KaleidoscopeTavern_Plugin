@@ -21,13 +21,19 @@ import java.util.*;
 
 public final class TrellisBehavior extends WaterloggedBlockBehavior implements BonemealableBlock, RandomTickBlock {
     private static final int[][] GROW_ORDER = {{0,1,0},{1,0,0},{-1,0,0},{0,0,1},{0,0,-1}};
+    private static final Key CAN_GROW_GRAPE_TAG = Key.of("kaleidoscope_tavern:can_grow_grape");
+    private static final Set<Key> DEFAULT_GRAPE_SOILS = Set.of(
+            Key.of("minecraft:dirt"), Key.of("minecraft:grass_block"), Key.of("minecraft:podzol"),
+            Key.of("minecraft:coarse_dirt"), Key.of("minecraft:mycelium"), Key.of("minecraft:rooted_dirt"),
+            Key.of("minecraft:moss_block"), Key.of("minecraft:mud"), Key.of("minecraft:muddy_mangrove_roots"));
+    private static final Object DIRT_STATE = BlockStateUtils.blockDataToBlockState(Material.DIRT.createBlockData());
     private final Property<String> type;
     private final Property<Integer> age;
     private final Property<Boolean> waxed;
     private final Key crop;
     private final GrapeClimate climate;
     private final List<Planting> planting;
-    private record Planting(Key trellis, List<Key> blocks, List<Object> tags) { }
+    private record Planting(Key trellis, List<Key> blocks, List<Key> tagKeys, List<Object> tags) { }
     private record Growth(Object pos, ImmutableBlockState state) { }
     public TrellisBehavior(BlockDefinition definition, ConfigSection section) {
         super(definition, BlockBehaviorFactory.getProperty(section.path(), definition, "waterlogged", Boolean.class));
@@ -42,7 +48,7 @@ public final class TrellisBehavior extends WaterloggedBlockBehavior implements B
             // CE's tag cache is a plain map while behavior factories can run concurrently.
             List<Object> nativeTags;
             synchronized (BlockTags.class) { nativeTags = tags.stream().map(BlockTags::getOrCreate).toList(); }
-            return new Planting(rule.getNonNullIdentifier("trellis"), rule.getList("ground_blocks", value -> value.getAsIdentifier()), nativeTags);
+            return new Planting(rule.getNonNullIdentifier("trellis"), rule.getList("ground_blocks", value -> value.getAsIdentifier()), List.copyOf(tags), nativeTags);
         });
     }
     public boolean planted() { return age != null; }
@@ -141,8 +147,8 @@ public final class TrellisBehavior extends WaterloggedBlockBehavior implements B
         if (!Items.id(held).equals("kaleidoscope_tavern:grapevine") || !state.get(type).equals("single")) return InteractionResult.PASS;
         Object below = LocationUtils.below(pos); if (!GrapeAccess.readable(level, below)) return InteractionResult.FAIL;
         Object ground = GrapeAccess.raw(level, below);
-        for (Planting rule : planting) if (rule.blocks.contains(BlockStateUtils.getBlockOwnerIdFromState(ground))
-                || rule.tags.stream().anyMatch(tag -> BlockBehaviourProxy.BlockStateBaseProxy.INSTANCE.is$1(ground, tag))) {
+        Key groundId = BlockStateUtils.getBlockOwnerIdFromState(ground);
+        for (Planting rule : planting) if (matchesSoil(rule, ground, groundId)) {
             var planted = GrapeAccess.defaultState(rule.trellis);
             planted = planted.with(planted.<Boolean>getProperty("waterlogged"), state.get(waterloggedProperty));
             var target = CraftBlockProxy.INSTANCE.at(level, pos); ItemStack original = held.clone();
@@ -158,5 +164,20 @@ public final class TrellisBehavior extends WaterloggedBlockBehavior implements B
             break;
         }
         return InteractionResult.SUCCESS_AND_CANCEL;
+    }
+
+    private static boolean matchesSoil(Planting rule, Object ground, Key groundId) {
+        if (rule.blocks.contains(groundId)) return true;
+        for (int i = 0; i < rule.tags.size(); i++) {
+            Object tag = rule.tags.get(i);
+            if (BlockBehaviourProxy.BlockStateBaseProxy.INSTANCE.is$1(ground, tag)) return true;
+            // Paper 1.21.1 lacks DATAPACK_DISCOVERY; fall back to the built-in soil whitelist when the tag is unloaded.
+            if (CAN_GROW_GRAPE_TAG.equals(rule.tagKeys.get(i))
+                    && DEFAULT_GRAPE_SOILS.contains(groundId)
+                    && !BlockBehaviourProxy.BlockStateBaseProxy.INSTANCE.is$1(DIRT_STATE, tag)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

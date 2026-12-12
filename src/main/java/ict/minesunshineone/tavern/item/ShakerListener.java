@@ -10,6 +10,8 @@ import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.util.ItemStackUtils;
 import net.momirealms.craftengine.core.item.component.DataComponentKeys;
+import net.momirealms.craftengine.core.util.Key;
+import net.momirealms.craftengine.core.util.VersionHelper;
 import net.momirealms.craftengine.core.world.BlockPos;
 import io.papermc.paper.event.player.PlayerStopUsingItemEvent;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
@@ -87,8 +89,9 @@ public final class ShakerListener implements Listener,AutoCloseable {
             if(ShakerData.result(held)!=null){event.setUseItemInHand(Event.Result.DENY);return;}
             var ingredients=ShakerData.ingredients(held);
             if(ingredients.size()!=3){event.setUseItemInHand(Event.Result.DENY);if(!ingredients.isEmpty())player.sendActionBar(Component.translatable("message.kaleidoscope_tavern.shaker.amount_too_low"));return;}
-            var repaired=ShakerData.repairUse(held);if(repaired!=null)TavernDataComponents.copyExactComponent(repaired,held,DataComponentKeys.CONSUMABLE);
-            if(!TavernDataComponents.hasConsumable(held)){var template=Items.create("kaleidoscope_tavern:shaker",1);if(template==null||!TavernDataComponents.copyExactComponent(template,held,DataComponentKeys.CONSUMABLE)){event.setUseItemInHand(Event.Result.DENY);return;}}
+            Key useComponent=VersionHelper.isOrAbove1_21_2?DataComponentKeys.CONSUMABLE:DataComponentKeys.FOOD;
+            var repaired=ShakerData.repairUse(held);if(repaired!=null)TavernDataComponents.copyExactComponent(repaired,held,useComponent);
+            if(!TavernDataComponents.hasConsumable(held)){var template=Items.create("kaleidoscope_tavern:shaker",1);if(template==null||!TavernDataComponents.copyExactComponent(template,held,useComponent)){event.setUseItemInHand(Event.Result.DENY);return;}}
             String lease=UUID.randomUUID().toString();held.editMeta(meta->meta.getPersistentDataContainer().set(TOKEN,PersistentDataType.STRING,lease));var use=new Use(player,event.getHand(),ItemStackUtils.unwrap(held),held,lease);use.data=data(held);
             Use replaced=null;boolean accepted;synchronized(uses){accepted=enabled();if(accepted){replaced=uses.put(use.id,use);ItemCompatBridge.INSTANCE.setShakerTickActive(true);}}if(!accepted){repair(player,use);return;}if(replaced!=null)retire(replaced);
             use.task=player.getScheduler().runAtFixedRate(plugin,task->tick(use),()->retire(use),1,1);if(use.task==null)retire(use);else if(!enabled()||uses.get(use.id)!=use)use.task.cancel();
@@ -152,5 +155,5 @@ public final class ShakerListener implements Listener,AutoCloseable {
         if(use.shown&&plugin.activation()==activation&&Bukkit.getPluginManager().getPlugin(plugin.getName())==plugin&&!uses.containsKey(use.id))player.sendActionBar(Component.empty());
     }
     private void stop(Use use){retire(use);if(Bukkit.isOwnedByCurrentRegion(use.actor))repair(use.actor,use);else SafeScheduler.runEntity(Bukkit.getPluginManager().getPlugin("CraftEngine"),use.actor,()->repair(use.actor,use));}
-    @Override public void close(){List<Use> retiring;synchronized(uses){if(closed)return;closed=true;retiring=List.copyOf(uses.values());ItemCompatBridge.INSTANCE.setShakerTickActive(false);}for(var use:retiring)stop(use);}
+    @Override public void close(){List<Use> retiring;synchronized(uses){if(closed)return;closed=true;retiring=List.copyOf(uses.values());ItemCompatBridge.INSTANCE.setShakerTickActive(false);}HandlerList.unregisterAll(this);for(var use:retiring)stop(use);}
 }

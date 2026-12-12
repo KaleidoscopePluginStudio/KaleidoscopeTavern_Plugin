@@ -28,3 +28,5 @@ dependencies:
 permissions:
   kaleidoscope_tavern.admin:
     default: op
+  kaleidoscope_tavern.recipe.browse:
+    default: op

@@ -79,3 +79,83 @@ items:
     model: kaleidoscope_tavern:block/deco/bar_stool/body/black
     data:
       item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+  show:kaleidoscope_tavern/bar_stool/white/base:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/bar_stool/white
+    data:
+      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+  show:kaleidoscope_tavern/bar_stool/orange/base:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/bar_stool/orange
+    data:
+      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+  show:kaleidoscope_tavern/bar_stool/magenta/base:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/bar_stool/magenta
+    data:
+      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+  show:kaleidoscope_tavern/bar_stool/light_blue/base:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/bar_stool/light_blue
+    data:
+      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+  show:kaleidoscope_tavern/bar_stool/yellow/base:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/bar_stool/yellow
+    data:
+      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+  show:kaleidoscope_tavern/bar_stool/lime/base:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/bar_stool/lime
+    data:
+      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+  show:kaleidoscope_tavern/bar_stool/pink/base:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/bar_stool/pink
+    data:
+      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+  show:kaleidoscope_tavern/bar_stool/gray/base:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/bar_stool/gray
+    data:
+      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+  show:kaleidoscope_tavern/bar_stool/light_gray/base:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/bar_stool/light_gray
+    data:
+      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+  show:kaleidoscope_tavern/bar_stool/cyan/base:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/bar_stool/cyan
+    data:
+      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+  show:kaleidoscope_tavern/bar_stool/purple/base:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/bar_stool/purple
+    data:
+      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+  show:kaleidoscope_tavern/bar_stool/blue/base:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/bar_stool/blue
+    data:
+      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+  show:kaleidoscope_tavern/bar_stool/brown/base:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/bar_stool/brown
+    data:
+      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+  show:kaleidoscope_tavern/bar_stool/green/base:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/bar_stool/green
+    data:
+      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+  show:kaleidoscope_tavern/bar_stool/red/base:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/bar_stool/red
+    data:
+      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+  show:kaleidoscope_tavern/bar_stool/black/base:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/bar_stool/black
+    data:
+      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）

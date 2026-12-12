@@ -6,6 +6,7 @@ import java.lang.invoke.MethodHandles;
 import java.lang.reflect.Method;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -16,6 +17,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.momirealms.craftengine.core.util.VersionHelper;
 import net.momirealms.craftengine.proxy.bukkit.craftbukkit.entity.CraftEntityProxy;
@@ -207,10 +209,7 @@ public final class TavernBlockCompat implements BlockCompatBridge {
                 for (int[] offset : OFFSETS) {
                     Vec3 target = preferred.add(offset[0], rise, offset[1]);
                     var box = rider.getDimensions(Pose.STANDING).makeBoundingBox(target);
-                    if (!ownedAndLoaded(box.minX, box.minZ, target.y)
-                            || !ownedAndLoaded(box.minX, box.maxZ, target.y)
-                            || !ownedAndLoaded(box.maxX, box.minZ, target.y)
-                            || !ownedAndLoaded(box.maxX, box.maxZ, target.y)) {
+                    if (!collisionNeighborhoodReadable(box)) {
                         continue;
                     }
                     if (level().noCollision(rider, box)) {
@@ -221,10 +220,17 @@ public final class TavernBlockCompat implements BlockCompatBridge {
             return preferred;
         }
 
-        private boolean ownedAndLoaded(double x, double z, double y) {
-            BlockPos at = BlockPos.containing(x, y, z);
-            return Bukkit.isOwnedByCurrentRegion(getBukkitEntity().getWorld(), at.getX() >> 4, at.getZ() >> 4)
-                    && level().hasChunkAt(at);
+        private boolean collisionNeighborhoodReadable(AABB box) {
+            // Collision traversal can inspect neighboring block/entity shapes outside the exact AABB.
+            var world = getBukkitEntity().getWorld();
+            for (int cx = Mth.floor(box.minX - 1.5) >> 4, maxX = Mth.floor(box.maxX + 1.5) >> 4; cx <= maxX; cx++) {
+                for (int cz = Mth.floor(box.minZ - 1.5) >> 4, maxZ = Mth.floor(box.maxZ + 1.5) >> 4; cz <= maxZ; cz++) {
+                    if (!Bukkit.isOwnedByCurrentRegion(world, cx, cz) || !world.isChunkLoaded(cx, cz)) {
+                        return false;
+                    }
+                }
+            }
+            return true;
         }
 
         @Override

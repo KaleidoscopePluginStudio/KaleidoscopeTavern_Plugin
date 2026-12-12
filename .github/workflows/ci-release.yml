@@ -57,7 +57,7 @@ jobs:
           elif [[ "${{ github.ref_type }}" == "tag" ]]; then
             VER="${GITHUB_REF_NAME#v}"
           else
-            VER=$(grep -E "orElse\('[0-9]+\.[0-9]+\.[0-9]+'\)" build.gradle | head -n1 | sed -E "s/.*orElse\('([^']+)'\).*/\1/")
+            VER=$(grep -E "orElse\('[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.-]+)?'\)" build.gradle | head -n1 | sed -E "s/.*orElse\('([^']+)'\).*/\1/")
           fi
           echo "version=${VER}" >> "$GITHUB_OUTPUT"
           if [[ "${{ github.ref_type }}" == "tag" || ( "${{ github.event_name }}" == "workflow_dispatch" && "${{ inputs.create_release }}" == "true" ) ]]; then
@@ -126,7 +126,7 @@ jobs:
             'Kaleidoscope Tavern' \
             "${{ steps.meta.outputs.version }}" \
             'pack.zip' \
-            '需先安装同版本 `KaleidoscopeCookeryPlugin` 与 `CraftEngine 26.11`；请勿与 `KaleidoscopeWorldLiquorPlugin` 同时安装。'
+            '需先安装同版本 `KaleidoscopeCookeryPlugin` 与 `CraftEngine 26.11`；请勿与包含基础酒馆合并版本的其他插件同时安装。'
 
       - name: Upload CI build artifacts
         uses: actions/upload-artifact@v4

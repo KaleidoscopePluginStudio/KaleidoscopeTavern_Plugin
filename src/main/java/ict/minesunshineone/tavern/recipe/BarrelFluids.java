@@ -40,4 +40,20 @@ public final class BarrelFluids extends RetainingSectionParser {
     public Container filled(String item) { return containers.stream().filter(value -> value.filled.equals(item)).findFirst().orElse(null); }
     public Container empty(String item, String fluid, int amount) { return containers.stream().filter(value -> value.empty.equals(item) && value.fluid.equals(fluid) && value.amount <= amount).findFirst().orElse(null); }
     public boolean container(String item) { return containers.stream().anyMatch(value -> value.empty.equals(item) || value.filled.equals(item)); }
+    public List<Container> all() { return containers; }
+    public Container byFluid(String fluid) { return containers.stream().filter(value -> value.fluid.equals(fluid)).findFirst().orElse(null); }
+    public String iconForFluid(String fluid) {
+        Container match = byFluid(fluid);
+        if (match != null) return match.filled();
+        return switch (fluid) {
+            case "minecraft:water" -> "minecraft:water_bucket";
+            case "minecraft:lava" -> "minecraft:lava_bucket";
+            case "minecraft:milk" -> "minecraft:milk_bucket";
+            default -> "minecraft:bucket";
+        };
+    }
+    public String emptyForFluid(String fluid) {
+        Container match = byFluid(fluid);
+        return match != null ? match.empty() : "minecraft:bucket";
+    }
 }

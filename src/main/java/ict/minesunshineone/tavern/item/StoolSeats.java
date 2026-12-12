@@ -48,5 +48,5 @@ public final class StoolSeats implements Listener,AutoCloseable {
         entity.remove();
     }
     @EventHandler(priority=EventPriority.MONITOR) public void removed(EntityRemoveEvent event){var tracked=active.remove(event.getEntity().getUniqueId());if(tracked!=null)tracked.retired.run();}
-    @Override public void close(){closed=true;for(var tracked:List.copyOf(active.values())){tracked.retired.run();remove(tracked.entity);}active.clear();}
+    @Override public void close(){closed=true;HandlerList.unregisterAll(this);for(var tracked:List.copyOf(active.values())){tracked.retired.run();remove(tracked.entity);}active.clear();}
 }
