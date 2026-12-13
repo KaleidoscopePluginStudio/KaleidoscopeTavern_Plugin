@@ -1,5 +1,7 @@
 package ict.minesunshineone.tavern.item;
 
+import static ict.minesunshineone.tavern.item.TavernHudSupport.isChinese;
+
 import ict.minesunshineone.tavern.block.behavior.BarrelBehavior;
 import ict.minesunshineone.tavern.block.entity.BarCabinetController;
 import ict.minesunshineone.tavern.block.entity.BarrelController;
@@ -10,16 +12,15 @@ import ict.minesunshineone.tavern.block.entity.PressingTubController;
 import ict.minesunshineone.tavern.block.entity.ShakerController;
 import ict.minesunshineone.tavern.block.entity.TapController;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
-import net.kaleidoscope.lib.effect.EffectHud;
-import net.kaleidoscope.lib.hud.BlockHudProvider;
+import java.util.function.ObjIntConsumer;
 import net.kaleidoscope.lib.hud.BlockHudAccess;
+import net.kaleidoscope.lib.hud.BlockHudProvider;
 import net.kaleidoscope.lib.hud.BlockHudSnapshot;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
 import net.momirealms.craftengine.core.block.entity.BlockEntity;
+import net.momirealms.craftengine.core.block.entity.BlockEntityController;
 import net.momirealms.craftengine.core.util.Direction;
 import net.momirealms.craftengine.core.util.Key;
 import net.momirealms.craftengine.core.world.BlockPos;
@@ -54,48 +55,48 @@ public final class TavernBlockHud implements BlockHudProvider {
         if (player == null || block == null || !this.plugin.isEnabled()) {
             return null;
         }
-        World world = block.getWorld();
         BlockHudAccess access = BlockHudAccess.target(player, block);
         if (access == null) return null;
-        BlockPos pos = new BlockPos(block.getX(), block.getY(), block.getZ());
         BlockEntity entity = access.entity();
         if (entity == null) {
             ImmutableBlockState state = CraftEngineBlocks.getCustomBlockState(block);
-            if (state != null && state.behavior().getFirst(BarrelBehavior.class) != null) {
-                BarrelController barrel = resolveBarrelRoot(player, world, pos, state);
-                if (barrel != null) {
-                    return buildBarrel(player, barrel);
-                }
-            }
-            return null;
-        }
-
-        BarrelController barrel = entity.controller.get(BarrelController.class, 0);
-        if (barrel != null) {
-            return buildBarrel(player, barrel);
-        }
-        if (entity.controller.get(BarrelPartController.class, 0) != null) {
-            BarrelController root = resolveBarrelRoot(player, world, pos, entity.blockState);
+            if (!BarrelBehavior.isBarrel(state)) return null;
+            BlockPos pos = new BlockPos(block.getX(), block.getY(), block.getZ());
+            BarrelController root = resolveBarrelRoot(player, block.getWorld(), pos, state);
             return root == null ? null : buildBarrel(player, root);
         }
-        PressingTubController tub = entity.controller.get(PressingTubController.class, 0);
-        if (tub != null) {
+
+        BlockEntityController controller = hudController(entity.controller);
+        if (controller instanceof BarrelController barrel) {
+            return buildBarrel(player, barrel);
+        }
+        if (controller instanceof BarrelPartController part) {
+            World world = block.getWorld();
+            ImmutableBlockState state = entity.blockState;
+            if (state == null) return null;
+            // Prefer the block property just like BarrelBehavior.origin. For older parts use
+            // the controller already in hand, falling back to the world search only if needed.
+            var property = state.<Integer>getProperty("part");
+            int index = property == null ? part.part() : state.get(property, 0);
+            BlockPos origin = index >= 0 && !BarrelBehavior.root(state)
+                    ? BarrelBehavior.originFromPart(entity.pos, index)
+                    : BarrelBehavior.origin(world, entity.pos, state);
+            BarrelController root = barrelAt(player, world, origin);
+            return root == null ? null : buildBarrel(player, root);
+        }
+        if (controller instanceof PressingTubController tub) {
             return buildPressingTub(player, tub);
         }
-        ShakerController shaker = entity.controller.get(ShakerController.class, 0);
-        if (shaker != null) {
+        if (controller instanceof ShakerController shaker) {
             return buildShaker(player, shaker);
         }
-        TapController tap = entity.controller.get(TapController.class, 0);
-        if (tap != null) {
-            return buildTap(player, world, entity, tap);
+        if (controller instanceof TapController tap) {
+            return buildTap(player, block.getWorld(), entity, tap);
         }
-        BarCabinetController barCabinet = entity.controller.get(BarCabinetController.class, 0);
-        if (barCabinet != null) {
+        if (controller instanceof BarCabinetController barCabinet) {
             return buildStorage(player, entity.blockState, "酒柜", barCabinet.storedItems(), barCabinet.capacity());
         }
-        BottleStorageController bottleStorage = entity.controller.get(BottleStorageController.class, 0);
-        if (bottleStorage != null) {
+        if (controller instanceof BottleStorageController bottleStorage) {
             String fallback = switch (bottleStorage.kind()) {
                 case CELLAR -> "窖藏酒柜";
                 case TILTED -> "倾斜酒架";
@@ -104,53 +105,77 @@ public final class TavernBlockHud implements BlockHudProvider {
             };
             return buildStorage(player, entity.blockState, fallback, bottleStorage.storedItems(), bottleStorage.capacity());
         }
-        GlasswareHolderController glasswareHolder = entity.controller.get(GlasswareHolderController.class, 0);
-        if (glasswareHolder != null) {
+        if (controller instanceof GlasswareHolderController glasswareHolder) {
             return buildStorage(player, entity.blockState, "酒杯架", glasswareHolder.storedItems(), glasswareHolder.capacity());
         }
         return null;
     }
 
-    private static BarrelController resolveBarrelRoot(Player player, World world, BlockPos pos, ImmutableBlockState state) {
-        if (state == null) {
-            return null;
+    // CE getAt indexes physical slots, whereas get(type, 0) rescans a composite for each type.
+    // Keep the original type priority and first match within a type, regardless of slot order.
+    static BlockEntityController hudController(BlockEntityController controllers) {
+        BlockEntityController best = null;
+        int priority = Integer.MAX_VALUE;
+        for (int i = 0; ; i++) {
+            BlockEntityController candidate = controllers.getAt(BlockEntityController.class, i);
+            if (candidate == null) return best;
+            if (candidate == controllers || candidate instanceof BarrelController) return candidate;
+            int rank = switch (candidate) {
+                case BarrelPartController ignored -> 1;
+                case PressingTubController ignored -> 2;
+                case ShakerController ignored -> 3;
+                case TapController ignored -> 4;
+                case BarCabinetController ignored -> 5;
+                case BottleStorageController ignored -> 6;
+                case GlasswareHolderController ignored -> 7;
+                default -> Integer.MAX_VALUE;
+            };
+            if (rank < priority) {
+                best = candidate;
+                priority = rank;
+            }
         }
-        BlockPos root = BarrelBehavior.origin(world, pos, state);
+    }
+
+    private static BarrelController resolveBarrelRoot(Player player, World world, BlockPos pos, ImmutableBlockState state) {
+        return state == null ? null : barrelAt(player, world, BarrelBehavior.origin(world, pos, state));
+    }
+
+    private static BarrelController barrelAt(Player player, World world, BlockPos root) {
         BlockEntity rootEntity = BlockHudAccess.secondary(player, world, root);
         return rootEntity == null || !BarrelBehavior.root(rootEntity.blockState) ? null
                 : rootEntity.controller.get(BarrelController.class, 0);
     }
 
+    private static int barrelSummary(BlockHudSnapshot.Builder builder, Player player, BarrelController barrel) {
+        if (!barrel.isBrewing()) {
+            builder.subtitle(BlockHudSnapshot.tr("message.kaleidoscope_tavern.barrel.not_brewing", "酿造尚未开始！"));
+            return 0;
+        }
+        int quality = Math.max(1, Math.min(6, barrel.quality()));
+        builder.subtitle(BlockHudSnapshot.tr("message.kaleidoscope_tavern.barrel.brew_level." + quality, tierFallback(quality)));
+        List<ItemStack> results = barrel.results();
+        if (!results.isEmpty()) builder.item(player, results.getFirst());
+        return quality;
+    }
+
     private BlockHudSnapshot buildBarrel(Player player, BarrelController barrel) {
-        boolean zh = isChinese(player);
         BlockHudSnapshot.Builder builder = BlockHudSnapshot.builder(
                         BlockHudSnapshot.tr("block.kaleidoscope_tavern.barrel", "酒桶"))
                 .accentColor(BARREL_ACCENT);
 
-        if (barrel.isBrewing()) {
-            int quality = Math.max(1, Math.min(6, barrel.quality()));
-            String tierText = BlockHudSnapshot.tr("message.kaleidoscope_tavern.barrel.brew_level." + quality, tierFallback(quality));
-            builder.subtitle(tierText);
-            List<ItemStack> results = barrel.results();
-            if (!results.isEmpty()) {
-                ItemStack out = results.getFirst();
-                builder.item(player, out, out.getAmount());
-            }
+        int quality = barrelSummary(builder, player, barrel);
+        if (quality > 0) {
             if (quality >= 6) {
-                builder.bar(
-                        BlockHudSnapshot.tr("jade.plugin_kaleidoscope_tavern.barrel.max_level", "最大品质"),
-                        1.0f,
-                        GOLD_COLOR,
-                        "Lv.6 / 6");
-                builder.line(
-                        BlockHudSnapshot.tr("jade.plugin_kaleidoscope_tavern.barrel.max_level", "最大品质"),
-                        GOLD_COLOR);
+                String maxLevel = BlockHudSnapshot.tr("jade.plugin_kaleidoscope_tavern.barrel.max_level", "最大品质");
+                builder.bar(maxLevel, 1.0f, GOLD_COLOR, "Lv.6 / 6");
+                builder.line(maxLevel, GOLD_COLOR);
             } else {
                 int stageTotal = Math.max(1, barrel.unitTime() * quality);
                 int remaining = Math.max(0, barrel.remainingTicks());
                 float progress = 1.0f - Math.min(1.0f, (float) remaining / stageTotal);
                 builder.bar(
-                        (zh ? "酿造品质 Lv." : "Level ") + quality + " / 6",
+                        (isChinese(player) ? "酿造品质 Lv." : "Level ") + quality + " / 6",
                         progress,
                         BARREL_ACCENT,
                         DrinkTooltipText.duration(remaining));
@@ -158,21 +183,11 @@ public final class TavernBlockHud implements BlockHudProvider {
             return builder.build();
         }
 
-        builder.subtitle(BlockHudSnapshot.tr("message.kaleidoscope_tavern.barrel.not_brewing", "酿造尚未开始！"));
-        int fluidAmount = barrel.fluidAmount();
-        String fluidId = barrel.fluid();
-        String fluidLabel = fluidAmount > 0 && !fluidId.isEmpty()
-                ? fluidLabel(fluidId)
-                : (zh ? "液体" : "Fluid");
-        builder.bar(
-                fluidLabel,
-                (float) fluidAmount / BarrelController.CAPACITY,
-                fluidAmount > 0 ? fluidColor(fluidId) : BARREL_ACCENT,
-                fluidAmount + " / " + BarrelController.CAPACITY + " mB");
-
-        for (ItemStack input : barrel.contents()) {
-            builder.item(player, input, input.getAmount());
-        }
+        boolean zh = isChinese(player);
+        int amount = barrel.fluidAmount();
+        TavernHudSupport.fluid(amount > 0 ? barrel.fluid() : "", zh ? "液体" : "Fluid", BARREL_ACCENT)
+                .bar(builder, amount, BarrelController.CAPACITY);
+        TavernHudSupport.items(builder, player, barrel.contents());
 
         String lidState = barrel.isOpen()
                 ? (zh ? "开盖 · 可投料" : "Open · Ready for ingredients")
@@ -183,23 +198,16 @@ public final class TavernBlockHud implements BlockHudProvider {
 
     private BlockHudSnapshot buildPressingTub(Player player, PressingTubController tub) {
         boolean zh = isChinese(player);
-        String fluidId = tub.fluid();
         int fluidAmount = tub.fluidAmount();
-        int accent = fluidAmount > 0 ? fluidColor(fluidId) : 0xFF9C5BD4;
-
+        var fluid = TavernHudSupport.fluid(fluidAmount > 0 ? tub.fluid() : "", zh ? "压榨进度" : "Pressing",
+                fluidAmount > 0 ? BARREL_ACCENT : 0xFF9C5BD4);
         BlockHudSnapshot.Builder builder = BlockHudSnapshot.builder(
                         BlockHudSnapshot.tr("block.kaleidoscope_tavern.pressing_tub", "果盆"))
-                .accentColor(accent);
+                .accentColor(fluid.color());
 
         List<ItemStack> inputs = tub.contents();
-        for (ItemStack item : inputs) {
-            builder.item(player, item, item.getAmount());
-        }
-
-        String barLabel = fluidAmount > 0 && !fluidId.isEmpty()
-                ? fluidLabel(fluidId)
-                : (zh ? "压榨进度" : "Pressing");
-        builder.bar(barLabel, fluidAmount / 1000.0f, accent, fluidAmount + " / 1000 mB");
+        TavernHudSupport.items(builder, player, inputs);
+        fluid.bar(builder, fluidAmount, 1000);
 
         if (fluidAmount >= 1000) {
             builder.line(zh ? "已满 · 空桶右键取汁" : "Full · Collect with empty bucket", READY_COLOR);
@@ -222,7 +230,7 @@ public final class TavernBlockHud implements BlockHudProvider {
         ItemStack pending = shaker.pendingResult();
         if (pending != null && !pending.isEmpty()) {
             builder.subtitle(zh ? "已调制 · 拿起倒入空酒杯" : "Mixed · Pick up to pour");
-            builder.item(player, pending, pending.getAmount());
+            builder.item(player, pending);
             return builder.build();
         }
 
@@ -232,7 +240,7 @@ public final class TavernBlockHud implements BlockHudProvider {
             if (color >= 0) {
                 builder.spriteItem(RHOMBUS_SPRITE, 0xFF000000 | (color & 0xFFFFFF), 0);
             } else {
-                builder.gridItem(player, ingredient, ingredient.getAmount());
+                builder.gridItem(player, ingredient);
             }
         }
 
@@ -263,45 +271,29 @@ public final class TavernBlockHud implements BlockHudProvider {
             barrel = resolveBarrelRoot(player, world, source, attached);
             if (barrel == null || !entity.isValid() || state != entity.blockState || tap.attachedBarrel() != barrel) return null;
         }
-        boolean zh = isChinese(player);
         BlockHudSnapshot.Builder builder = BlockHudSnapshot.builder(
                         BlockHudSnapshot.tr("block.kaleidoscope_tavern.tap", "龙头"))
                 .accentColor(TAP_ACCENT);
 
-        if (barrel != null) {
-            if (barrel.isBrewing()) {
-                int quality = Math.max(1, Math.min(6, barrel.quality()));
-                builder.subtitle(BlockHudSnapshot.tr("message.kaleidoscope_tavern.barrel.brew_level." + quality, tierFallback(quality)));
-                List<ItemStack> results = barrel.results();
-                if (!results.isEmpty()) {
-                    ItemStack out = results.getFirst();
-                    builder.item(player, out, out.getAmount());
-                }
-            } else {
-                builder.subtitle(BlockHudSnapshot.tr("message.kaleidoscope_tavern.barrel.not_brewing", "酿造尚未开始！"));
-            }
-        }
-
-        for (ItemStack pending : tap.results()) {
-            builder.item(player, pending, pending.getAmount());
-        }
+        if (barrel != null) barrelSummary(builder, player, barrel);
+        List<ItemStack> pending = tap.results();
+        TavernHudSupport.items(builder, player, pending);
 
         if (tap.isOpen()) {
             int elapsed = Math.max(0, Math.min(TapController.EXTRACTION_TICKS, tap.elapsedTicks()));
             builder.bar(
-                    zh ? "取液中" : "Extracting",
+                    isChinese(player) ? "取液中" : "Extracting",
                     (float) elapsed / TapController.EXTRACTION_TICKS,
                     0xFF56C8E8,
                     elapsed + " / " + TapController.EXTRACTION_TICKS);
-        } else if (barrel == null && tap.results().isEmpty()) {
-            builder.subtitle(zh ? "关闭" : "Closed");
+        } else if (barrel == null && pending.isEmpty()) {
+            builder.subtitle(isChinese(player) ? "关闭" : "Closed");
         }
         return builder.build();
     }
 
     private BlockHudSnapshot buildStorage(Player player, ImmutableBlockState state, String fallbackName,
                                           List<ItemStack> stored, int capacity) {
-        boolean zh = isChinese(player);
         Key id = state.owner().value().id();
         String title = BlockHudSnapshot.tr("block." + id.namespace() + "." + id.value(), fallbackName);
         BlockHudSnapshot.Builder builder = BlockHudSnapshot.builder(title)
@@ -309,72 +301,30 @@ public final class TavernBlockHud implements BlockHudProvider {
                 .bottomCounter(stored.size() + " / " + capacity);
 
         if (stored.isEmpty()) {
-            builder.subtitle(zh ? "空" : "Empty");
-            return builder.build();
-        }
-
-        List<ItemStack> merged = aggregateItems(stored);
-        for (ItemStack stack : merged) {
-            builder.item(player, stack, stack.getAmount());
+            builder.subtitle(isChinese(player) ? "空" : "Empty");
+        } else if (stored.size() == 1) {
+            builder.item(player, stored.getFirst());
+        } else {
+            aggregateItems(stored, (item, count) -> builder.item(player, item, count));
         }
         return builder.build();
     }
 
-    private static List<ItemStack> aggregateItems(List<ItemStack> items) {
-        List<ItemStack> merged = new ArrayList<>();
-        for (ItemStack item : items) {
-            if (item == null || item.isEmpty()) {
-                continue;
-            }
-            boolean found = false;
-            for (ItemStack existing : merged) {
-                if (existing.isSimilar(item)) {
-                    existing.setAmount(existing.getAmount() + item.getAmount());
-                    found = true;
-                    break;
-                }
-            }
-            if (!found) {
-                merged.add(item.clone());
-            }
+    // storedItems() already provided a detached snapshot. Only the displayed count changes;
+    // keep the first stack in slot order and never clone or mutate its components or amount.
+    static void aggregateItems(List<ItemStack> stored, ObjIntConsumer<ItemStack> emit) {
+        int size = stored.size();
+        int[] counts = new int[size];
+        for (int i = 0; i < size; i++) {
+            ItemStack item = stored.get(i);
+            if (item == null || item.isEmpty()) continue;
+            int first = 0;
+            while (first < i && (counts[first] == 0 || !stored.get(first).isSimilar(item))) first++;
+            counts[first] += item.getAmount();
         }
-        return merged;
-    }
-
-    private static String fluidLabel(String fluidId) {
-        if (fluidId == null || fluidId.isEmpty()) {
-            return "";
+        for (int i = 0; i < size; i++) {
+            if (counts[i] > 0) emit.accept(stored.get(i), counts[i]);
         }
-        return switch (fluidId) {
-            case "minecraft:water" -> BlockHudSnapshot.tr("block.minecraft.water", "水");
-            case "minecraft:lava" -> BlockHudSnapshot.tr("block.minecraft.lava", "熔岩");
-            case "minecraft:milk" -> BlockHudSnapshot.tr("item.minecraft.milk_bucket", "奶");
-            default -> {
-                int colon = fluidId.indexOf(':');
-                String ns = colon >= 0 ? fluidId.substring(0, colon) : "minecraft";
-                String path = colon >= 0 ? fluidId.substring(colon + 1) : fluidId;
-                yield BlockHudSnapshot.tr("block." + ns + "." + path, EffectHud.humanize(path));
-            }
-        };
-    }
-
-    private static int fluidColor(String fluidId) {
-        if (fluidId == null || fluidId.isEmpty()) {
-            return BARREL_ACCENT;
-        }
-        return switch (fluidId) {
-            case "kaleidoscope_tavern:grape_juice" -> 0xFF9B4FD6;
-            case "kaleidoscope_tavern:ice_grape_juice" -> 0xFF5CA8E8;
-            case "kaleidoscope_tavern:gold_grape_juice" -> 0xFFE8B838;
-            case "kaleidoscope_tavern:green_grape_juice" -> 0xFF6CC452;
-            case "kaleidoscope_tavern:sweet_berries_juice" -> 0xFFD43B4A;
-            case "kaleidoscope_tavern:glow_berries_juice" -> 0xFFF2B63D;
-            case "kaleidoscope_tavern:watermelon_juice" -> 0xFFE85A6A;
-            case "minecraft:water" -> 0xFF3F76E4;
-            case "minecraft:lava" -> 0xFFE05A2B;
-            case "minecraft:milk" -> 0xFFF4F4F0;
-            default -> BARREL_ACCENT;
-        };
     }
 
     private static String tierFallback(int quality) {
@@ -386,10 +336,5 @@ public final class TavernBlockHud implements BlockHudProvider {
             case 5 -> "精酿";
             default -> "典藏";
         };
-    }
-
-    private static boolean isChinese(Player player) {
-        Locale locale = player == null ? null : player.locale();
-        return locale == null || "zh".equalsIgnoreCase(locale.getLanguage());
     }
 }

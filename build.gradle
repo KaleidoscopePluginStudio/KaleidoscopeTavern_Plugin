@@ -94,7 +94,7 @@ sourceSets.named('test') {
     runtimeClasspath += sourceSets.main.compileClasspath
 }
 tasks.named('test') { failOnNoDiscoveredTests = false }
-['block.entity.BarrelFermentationTest', 'block.entity.SofaRuntimeTest', 'block.entity.render.BoardTextElementTest', 'item.DrinkLoreTest'].each { entry ->
+['block.entity.BarrelFermentationTest', 'block.entity.SofaRuntimeTest', 'block.entity.render.BoardTextElementTest', 'item.DrinkLoreTest', 'item.TavernBlockHudTest'].each { entry ->
     def contract = tasks.register('verify' + entry.tokenize('.').last(), JavaExec) {
         classpath = sourceSets.test.runtimeClasspath
         mainClass.set('ict.minesunshineone.tavern.' + entry)
