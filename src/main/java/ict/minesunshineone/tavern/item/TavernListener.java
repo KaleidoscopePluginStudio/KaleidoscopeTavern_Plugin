@@ -15,7 +15,7 @@ public final class TavernListener {
 
     public void consume(LivingEntity player, ItemStack item) {
         String id = Items.id(item);
-        if(player instanceof Player actor&&(id.startsWith(plugin.namespace()+":")||DrinkData.isDrink(id))){
+        if(player instanceof Player actor&&(plugin.isTrackedConsumableNamespace(id)||DrinkData.isDrink(id))){
             boolean creative=actor.getGameMode()==GameMode.CREATIVE;
             // Creative never triggers vanilla USE_REMAINDER / using_converts_to; on 1.21.1, custom CE containers
             // cannot live in vanilla food.using_converts_to so survival also receives them here.

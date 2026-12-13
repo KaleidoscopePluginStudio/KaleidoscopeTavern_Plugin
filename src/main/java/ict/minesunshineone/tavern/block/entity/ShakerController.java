@@ -1,4 +1,5 @@
 package ict.minesunshineone.tavern.block.entity;
+import ict.minesunshineone.tavern.TavernIds;
 
 import net.kaleidoscope.lib.block.WorkstationController;
 import net.kaleidoscope.lib.plugin.AddonPlugin;
@@ -27,8 +28,53 @@ import java.util.*;
 /** A placed shaker is a three-slot filling vessel; shaking is performed while held. */
 public final class ShakerController extends WorkstationController {
     private static final java.util.concurrent.atomic.AtomicInteger ACTIVE = new java.util.concurrent.atomic.AtomicInteger();
+    private static final java.util.concurrent.ConcurrentHashMap<UUID, java.util.concurrent.ConcurrentHashMap<Long, java.util.concurrent.atomic.AtomicInteger>> CHUNK_COUNTS = new java.util.concurrent.ConcurrentHashMap<>();
     public static boolean hasActive() { return ACTIVE.get() > 0; }
+    public static boolean hasInWorld(org.bukkit.World world) {
+        if (ACTIVE.get() <= 0 || world == null) return false;
+        var chunks = CHUNK_COUNTS.get(world.getUID());
+        return chunks != null && !chunks.isEmpty();
+    }
+    public static boolean hasInRange(org.bukkit.World world, int minChunkX, int maxChunkX, int minChunkZ, int maxChunkZ) {
+        if (ACTIVE.get() <= 0 || world == null) return false;
+        var chunks = CHUNK_COUNTS.get(world.getUID());
+        if (chunks == null || chunks.isEmpty()) return false;
+        for (int cx = minChunkX; cx <= maxChunkX; cx++) {
+            for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
+                if (chunks.containsKey(chunkKey(cx, cz))) return true;
+            }
+        }
+        return false;
+    }
+    private static long chunkKey(int cx, int cz) { return ((long) cx << 32) | (cz & 0xffffffffL); }
     private boolean tracked;
+    private UUID trackedWorld;
+    private long trackedChunk;
+    private void track() {
+        if (tracked || blockEntity.world == null) return;
+        tracked = true;
+        ACTIVE.incrementAndGet();
+        trackedWorld = ((org.bukkit.World) blockEntity.world.world().platformWorld()).getUID();
+        trackedChunk = chunkKey(blockEntity.pos.x() >> 4, blockEntity.pos.z() >> 4);
+        CHUNK_COUNTS.computeIfAbsent(trackedWorld, k -> new java.util.concurrent.ConcurrentHashMap<>())
+                .computeIfAbsent(trackedChunk, k -> new java.util.concurrent.atomic.AtomicInteger())
+                .incrementAndGet();
+    }
+    private void untrack() {
+        if (!tracked) return;
+        tracked = false;
+        ACTIVE.decrementAndGet();
+        UUID worldId = trackedWorld;
+        long chunk = trackedChunk;
+        trackedWorld = null;
+        if (worldId != null) {
+            var chunks = CHUNK_COUNTS.get(worldId);
+            if (chunks != null) {
+                chunks.computeIfPresent(chunk, (k, v) -> v.decrementAndGet() <= 0 ? null : v);
+                if (chunks.isEmpty()) CHUNK_COUNTS.remove(worldId, chunks);
+            }
+        }
+    }
     private boolean suppressDrops;
     private final ShakerElement model;
     private long animationStart=Long.MIN_VALUE;
@@ -44,8 +90,9 @@ public final class ShakerController extends WorkstationController {
         if(ingredientHint==null||hintGeneration!=generation){ingredientHint=ict.minesunshineone.tavern.item.ShakerOverlay.ingredients(inputs,tavern().cocktailIngredients());hintGeneration=generation;}
         return ingredientHint;
     }
-    @Override public void onLoad(){if(!tracked){tracked=true;ACTIVE.incrementAndGet();}ingredientHint=null;animationStart=Long.MIN_VALUE;model.display.activate();model.reset();tick();}
-    @Override public void onUnload(){if(tracked){tracked=false;ACTIVE.decrementAndGet();}ingredientHint=null;model.display.deactivate();animationStart=Long.MIN_VALUE;}
+    public ItemStack pendingResult() { return pending == null ? null : pending.clone(); }
+    @Override public void onLoad(){track();ingredientHint=null;animationStart=Long.MIN_VALUE;model.display.activate();model.reset();tick();}
+    @Override public void onUnload(){untrack();ingredientHint=null;model.display.deactivate();animationStart=Long.MIN_VALUE;}
     private Location location() { return new Location((org.bukkit.World) blockEntity.world.world().platformWorld(), blockEntity.pos.x(), blockEntity.pos.y(), blockEntity.pos.z()); }
     private KaleidoscopeTavernPlugin tavern() { return (KaleidoscopeTavernPlugin) plugin; }
     @Override public void loadCustomDataFromItem(Item item) {
@@ -58,7 +105,7 @@ public final class ShakerController extends WorkstationController {
         var ingredient = tavern().cocktailIngredients().get(Items.id(item));
         if (pending != null || inputs.size() >= 3 || ingredient == null || DrinkData.quality(item) < ingredient.minimumQuality()) return null;
         var added=item.asOne();var next = new ArrayList<>(inputs); next.add(added);
-        var packed = Items.create("kaleidoscope_tavern:shaker", 1);
+        var packed = Items.create(TavernIds.SHAKER, 1);
         if (packed == null) return null;
         ShakerData.write(packed, next, null, tavern().cocktailIngredients());
         return added;
@@ -133,7 +180,7 @@ public final class ShakerController extends WorkstationController {
         }finally{if(removed){inputs.clear();outputs.clear();pending=null;}else suppressDrops=false;}
     }
     private ItemStack packed() {
-        ItemStack shaker = Items.create("kaleidoscope_tavern:shaker", 1);
+        ItemStack shaker = Items.create(TavernIds.SHAKER, 1);
         if (shaker != null) ShakerData.write(shaker, inputs, pending, tavern().cocktailIngredients());
         return shaker;
     }
@@ -154,7 +201,7 @@ public final class ShakerController extends WorkstationController {
             location.getWorld().dropItem(location, shaker);
             for (ItemStack extra : outputs) location.getWorld().dropItem(location, extra);
             inputs.clear(); outputs.clear(); pending = null;
-        } finally { if(tracked){tracked=false;ACTIVE.decrementAndGet();} model.display.deactivate(); }
+        } finally { untrack(); model.display.deactivate(); }
     }
     @Override protected void saveProcess(CompoundTag data) { data.putBoolean("shaker_native", true); }
     @Override protected void loadProcess(CompoundTag data) {
@@ -165,13 +212,13 @@ public final class ShakerController extends WorkstationController {
         var iterator = inputs.iterator();
         while (iterator.hasNext()) {
             var item = iterator.next();
-            if (Items.id(item).equals("kaleidoscope_tavern:empty_glassware")) { outputs.add(item); iterator.remove(); }
+            if (Items.id(item).equals(TavernIds.EMPTY_GLASSWARE)) { outputs.add(item); iterator.remove(); }
         }
         while (inputs.size() > 3) outputs.add(inputs.removeLast());
         legacyContainers();
         if (pending == null) for (int index = 0; index < outputs.size(); index++) {
             var item = outputs.get(index);
-            if (!Items.id(item).equals("kaleidoscope_tavern:empty_bottle") && !Items.id(item).equals("kaleidoscope_tavern:empty_glassware")) {
+            if (!Items.id(item).equals(TavernIds.EMPTY_BOTTLE) && !Items.id(item).equals(TavernIds.EMPTY_GLASSWARE)) {
                 pending = outputs.remove(index); break;
             }
         }

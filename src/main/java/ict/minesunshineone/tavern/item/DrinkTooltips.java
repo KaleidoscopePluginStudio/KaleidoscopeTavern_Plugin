@@ -6,11 +6,14 @@ import ict.minesunshineone.tavern.block.behavior.DrinkBehavior;
 import ict.minesunshineone.tavern.effect.TavernEffects;
 import ict.minesunshineone.tavern.item.DrinkTooltipText.DrinkStyle;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
+import net.kaleidoscope.lib.effect.EffectCategory;
 import net.kaleidoscope.lib.effect.EffectProfiles.Effect;
+import net.kaleidoscope.lib.effect.EffectService;
 import net.kaleidoscope.lib.effect.EffectTooltipText.Bonus;
 import net.kaleidoscope.lib.scheduler.SafeScheduler;
 import net.kyori.adventure.translation.Translatable;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
+import net.momirealms.craftengine.bukkit.api.CraftEngineItems;
 import net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent;
 import net.momirealms.craftengine.core.item.Item;
 import net.momirealms.craftengine.core.item.ItemBuildContext;
@@ -49,13 +52,18 @@ public final class DrinkTooltips implements NetworkItemProcessor, Listener, Auto
     // Both caches are bounded and belong to a single reload generation. Never cache the item's custom lore.
     private static final class Snapshot {
         final Map<String, Definition> definitions;
+        final Set<Key> relevantCustomIds;
+        final Set<Key> sneakPlaceableIds;
         final Function<Effect, DrinkLore.Details> details;
         final Set<String> vanillaBottles;
         final Map<OriginKey, List<JsonElement>> origins = cache(128);
         final Map<Cocktail, DrinkLore> cocktails = cache(64);
 
-        Snapshot(Map<String, Definition> definitions, Function<Effect, DrinkLore.Details> details, Set<String> vanillaBottles) {
+        Snapshot(Map<String, Definition> definitions, Set<Key> relevantCustomIds, Set<Key> sneakPlaceableIds,
+                 Function<Effect, DrinkLore.Details> details, Set<String> vanillaBottles) {
             this.definitions = Map.copyOf(definitions);
+            this.relevantCustomIds = Set.copyOf(relevantCustomIds);
+            this.sneakPlaceableIds = Set.copyOf(sneakPlaceableIds);
             this.details = details;
             this.vanillaBottles = Set.copyOf(vanillaBottles);
         }
@@ -146,13 +154,27 @@ public final class DrinkTooltips implements NetworkItemProcessor, Listener, Auto
             }
             result.put(id, new Definition(bottled, style, List.copyOf(levels), profiles.effects(id, 4)));
         }
+        var sneakPlaceableIds = new HashSet<Key>();
+        for (var customItem : CraftEngineItems.loadedItems().values()) {
+            var behavior = customItem.behavior();
+            if (behavior != null) {
+                DrinkItemBehavior drink = behavior.getFirst(DrinkItemBehavior.class);
+                if (drink != null && drink.isDrinkable()) {
+                    sneakPlaceableIds.add(customItem.id());
+                }
+            }
+        }
+        var relevantCustomIds = new HashSet<Key>(sneakPlaceableIds);
+        for (String id : result.keySet()) {
+            relevantCustomIds.add(Key.of(id));
+        }
         var vanillaBottles = new HashSet<String>();
         for (String key : VANILLA_BOTTLE_KEYS) {
             if (plugin.getConfig().getBoolean("vanilla-bottle-placement." + key, true)) {
                 vanillaBottles.add(key);
             }
         }
-        if (!closed) snapshot = new Snapshot(result, details, vanillaBottles);
+        if (!closed) snapshot = new Snapshot(result, relevantCustomIds, sneakPlaceableIds, details, vanillaBottles);
     }
 
     private static DrinkStyle resolveStyle(String id, boolean bottled, boolean cocktail, boolean inBarrel,
@@ -210,7 +232,10 @@ public final class DrinkTooltips implements NetworkItemProcessor, Listener, Auto
             if (levels != null) return levels.get(levels.size() == 1 ? 0 : effect.amplifier());
             var bonuses = new ArrayList<Bonus>();
             TavernEffects.addTooltipBonuses(effect.id(), effect.amplifier(), bonuses);
-            return new DrinkLore.Details(false, tavern.instant(effect.id()), List.copyOf(bonuses));
+            var def = EffectService.instance().definition(effect.id());
+            boolean harmful = def != null && def.category() == EffectCategory.HARMFUL;
+            boolean instant = tavern.instant(effect.id()) || (def != null && def.instant());
+            return new DrinkLore.Details(harmful, instant, List.copyOf(bonuses));
         };
     }
 
@@ -222,19 +247,20 @@ public final class DrinkTooltips implements NetworkItemProcessor, Listener, Auto
         var view = snapshot;
         if (closed || view == null || shouldSkip(context.source())) return false;
         var item = context.item();
-        String id = item.id().asString();
+        Key itemKey = item.id();
         try {
             if (!item.isCustomItem()) {
-                if (!isVanillaBottleEnabled(view, id, item)) return false;
+                if (!isVanillaBottleEnabled(view, itemKey.asString(), item)) return false;
                 var json = DrinkLore.appendSneakPlaceable(item.loreJson().orElseGet(JsonArray::new));
                 if (json == null || closed || snapshot != view) return false;
                 if (networkData != null) networkData.saveComponent(DataComponentKeys.LORE);
                 context.setItem(item.copy().loreJson(json));
                 return true;
             }
+            if (!view.relevantCustomIds.contains(itemKey)) return false;
+            String id = itemKey.asString();
             var definition = view.definitions.get(id);
-            DrinkItemBehavior drink = item.getBehavior().map(behavior -> behavior.getFirst(DrinkItemBehavior.class)).orElse(null);
-            boolean sneakPlaceable = drink != null && drink.isDrinkable();
+            boolean sneakPlaceable = view.sneakPlaceableIds.contains(itemKey);
             if (definition == null && !sneakPlaceable) return false;
             JsonArray current = item.loreJson().orElseGet(JsonArray::new);
             JsonArray json = null;

@@ -1,4 +1,5 @@
 package ict.minesunshineone.tavern.item;
+import ict.minesunshineone.tavern.TavernIds;
 
 import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
 import com.destroystokyo.paper.event.player.PlayerLaunchProjectileEvent;
@@ -59,7 +60,7 @@ public final class MolotovManager implements Listener, AutoCloseable {
     }
     public Launch launch(LivingEntity player, ItemStack original, java.util.function.BooleanSupplier unchanged) {
         if (closed) return new Launch(false, false);
-        if (!Items.id(original).equals("kaleidoscope_tavern:molotov")) throw new IllegalArgumentException("A molotov launch requires its original item");
+        if (!Items.id(original).equals(TavernIds.MOLOTOV)) throw new IllegalArgumentException("A molotov launch requires its original item");
         if (!Bukkit.isOwnedByCurrentRegion(player)) throw new IllegalStateException("Launch molotovs on the shooter's entity scheduler");
         Location location = player.getEyeLocation().subtract(0, .1, 0);
         Snowball projectile = create(location, original, player instanceof Player ? player.getUniqueId() : null, player);
@@ -76,14 +77,14 @@ public final class MolotovManager implements Listener, AutoCloseable {
         return new Launch(true, consume);
     }
     public void stationary(Location location, ProjectileSource actor) {
-        ItemStack original = Items.create("kaleidoscope_tavern:molotov", 1);
+        ItemStack original = Items.create(TavernIds.MOLOTOV, 1);
         Snowball projectile = original == null ? null : create(location, original, actor instanceof Player player ? player.getUniqueId() : null, null);
         if (projectile == null) return;
         if (closed || !ensureBody(projectile)) { discard(projectile); return; }
         track(projectile);
     }
     public boolean launchFromBlock(Location location,ItemStack original,org.bukkit.util.Vector velocity,java.util.function.BooleanSupplier unchanged) {
-        if(closed||!Bukkit.isOwnedByCurrentRegion(location)||!unchanged.getAsBoolean()||!Items.id(original).equals("kaleidoscope_tavern:molotov"))return false;
+        if(closed||!Bukkit.isOwnedByCurrentRegion(location)||!unchanged.getAsBoolean()||!Items.id(original).equals(TavernIds.MOLOTOV))return false;
         Snowball projectile=create(location,original,null,null,velocity);
         if(projectile==null)return false;
         if(closed||!unchanged.getAsBoolean()||!ensureBody(projectile)||!unchanged.getAsBoolean()){discard(projectile);return false;}
@@ -231,7 +232,7 @@ public final class MolotovManager implements Listener, AutoCloseable {
                 ItemStack returned = null;
                 try { if (stored != null && stored.length > 0 && stored.length <= 2_097_152) returned = ItemStack.deserializeBytes(stored).asOne(); }
                 catch (RuntimeException error) { plugin.getLogger().warning("Invalid saved molotov stack during disable; returning the default item."); }
-                if (returned == null || !Items.id(returned).equals("kaleidoscope_tavern:molotov")) returned = Items.create("kaleidoscope_tavern:molotov", 1);
+                if (returned == null || !Items.id(returned).equals(TavernIds.MOLOTOV)) returned = Items.create(TavernIds.MOLOTOV, 1);
                 Location location = flight.projectile.getLocation();
                 discard(flight.projectile);
                 if (returned != null) location.getWorld().dropItem(location, returned);

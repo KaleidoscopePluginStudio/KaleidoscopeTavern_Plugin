@@ -1,5 +1,7 @@
 package ict.minesunshineone.tavern.item;
+import ict.minesunshineone.tavern.TavernIds;
 
+import net.kaleidoscope.lib.hud.ClientEnhancedHandshake;
 import net.kaleidoscope.lib.item.Items;
 import net.kaleidoscope.lib.util.PreparedPlayerOutput;
 import net.kaleidoscope.lib.scheduler.SafeScheduler;
@@ -30,10 +32,13 @@ import java.util.concurrent.*;
 /** One lease per held shaker; contents are decoded again only when native CustomData changes. */
 public final class ShakerListener implements Listener,AutoCloseable {
     private static final NamespacedKey TOKEN=new NamespacedKey("kaleidoscope_tavern","shaker_use_token");
+    private static final String SHAKER_USE_CHANNEL="shaker_use/v1";
+    private static final int SHAKER_MAX_TICKS=111;
+    private static final byte[] EMPTY_PAYLOAD=new byte[0];
     private static final class Use {
         final Player actor;final UUID id,world;final EquipmentSlot hand;final int slot;final Object stack;final String token;
         final ShakerData.Stamp stamp;final List<ItemStack> ingredients;final boolean legacy;
-        volatile ScheduledTask task;Object data;boolean settling,shown,reported;
+        volatile ScheduledTask task;Object data;boolean settling,shown,enhancedSent,reported;
         Use(Player actor,EquipmentSlot hand,Object stack,ItemStack item,String token){this.actor=actor;id=actor.getUniqueId();world=actor.getWorld().getUID();this.hand=hand;slot=hand==EquipmentSlot.HAND?actor.getInventory().getHeldItemSlot():40;this.stack=stack;this.token=token;stamp=ShakerData.stamp(item);ingredients=ShakerData.ingredients(item);legacy=ShakerData.legacy(item);}
     }
     private final KaleidoscopeTavernPlugin plugin;
@@ -73,7 +78,7 @@ public final class ShakerListener implements Listener,AutoCloseable {
     }
     @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
     public void drops(BlockBreakEvent event){
-        var block=event.getBlock();var state=CraftEngineBlocks.getCustomBlockState(block);if(state==null||!state.owner().value().id().asString().equals("kaleidoscope_tavern:shaker"))return;
+        var block=event.getBlock();var state=CraftEngineBlocks.getCustomBlockState(block);if(state==null||!state.owner().value().id().asString().equals(TavernIds.SHAKER))return;
         var entity=BukkitAdaptor.adapt(block.getWorld()).storageWorld().getBlockEntityAtIfLoaded(new BlockPos(block.getX(),block.getY(),block.getZ()));var controller=entity==null?null:entity.controller.get(ShakerController.class,0);
         if(controller!=null)controller.suppressDrops(!event.isDropItems()||event.getPlayer().getGameMode()==GameMode.CREATIVE);
     }
@@ -91,7 +96,7 @@ public final class ShakerListener implements Listener,AutoCloseable {
             if(ingredients.size()!=3){event.setUseItemInHand(Event.Result.DENY);if(!ingredients.isEmpty())player.sendActionBar(Component.translatable("message.kaleidoscope_tavern.shaker.amount_too_low"));return;}
             Key useComponent=VersionHelper.isOrAbove1_21_2?DataComponentKeys.CONSUMABLE:DataComponentKeys.FOOD;
             var repaired=ShakerData.repairUse(held);if(repaired!=null)TavernDataComponents.copyExactComponent(repaired,held,useComponent);
-            if(!TavernDataComponents.hasConsumable(held)){var template=Items.create("kaleidoscope_tavern:shaker",1);if(template==null||!TavernDataComponents.copyExactComponent(template,held,useComponent)){event.setUseItemInHand(Event.Result.DENY);return;}}
+            if(!TavernDataComponents.hasConsumable(held)){var template=Items.create(TavernIds.SHAKER,1);if(template==null||!TavernDataComponents.copyExactComponent(template,held,useComponent)){event.setUseItemInHand(Event.Result.DENY);return;}}
             String lease=UUID.randomUUID().toString();held.editMeta(meta->meta.getPersistentDataContainer().set(TOKEN,PersistentDataType.STRING,lease));var use=new Use(player,event.getHand(),ItemStackUtils.unwrap(held),held,lease);use.data=data(held);
             Use replaced=null;boolean accepted;synchronized(uses){accepted=enabled();if(accepted){replaced=uses.put(use.id,use);ItemCompatBridge.INSTANCE.setShakerTickActive(true);}}if(!accepted){repair(player,use);return;}if(replaced!=null)retire(replaced);
             use.task=player.getScheduler().runAtFixedRate(plugin,task->tick(use),()->retire(use),1,1);if(use.task==null)retire(use);else if(!enabled()||uses.get(use.id)!=use)use.task.cancel();
@@ -100,9 +105,28 @@ public final class ShakerListener implements Listener,AutoCloseable {
     private void tick(Use use){
         if(uses.get(use.id)!=use){retire(use);return;}
         try{
-            if(!current(use)){stop(use);return;}int ticks=use.actor.getActiveItemUsedTime();
-            use.actor.sendActionBar(Component.text(Character.toString(0xe000+Math.clamp(ticks,0,111))).font(net.kyori.adventure.key.Key.key("kaleidoscope_tavern:shaker_hud")));use.shown=true;
+            if(!current(use)){stop(use);return;}int ticks=Math.max(0,use.actor.getActiveItemUsedTime());
+            if(ClientEnhancedHandshake.instance().isEnhanced(use.actor)){
+                if(use.shown){use.actor.sendActionBar(Component.empty());use.shown=false;}
+                ClientEnhancedHandshake.instance().sendPayload(use.actor,SHAKER_USE_CHANNEL,encodeShakerUse(ticks,SHAKER_MAX_TICKS));
+                use.enhancedSent=true;
+            }else{
+                use.actor.sendActionBar(Component.text(Character.toString(0xe000+Math.clamp(ticks,0,111))).font(net.kyori.adventure.key.Key.key("kaleidoscope_tavern:shaker_hud")));use.shown=true;
+            }
         }catch(RuntimeException error){if(!use.reported){use.reported=true;plugin.getLogger().log(java.util.logging.Level.SEVERE,"Shaker use aborted; original contents retained",error);}stop(use);}
+    }
+    private static byte[] encodeShakerUse(int ticksUsing,int maxTicks){
+        byte[] out=new byte[9];
+        out[0]=1;
+        out[1]=(byte)((ticksUsing>>>24)&0xFF);
+        out[2]=(byte)((ticksUsing>>>16)&0xFF);
+        out[3]=(byte)((ticksUsing>>>8)&0xFF);
+        out[4]=(byte)(ticksUsing&0xFF);
+        out[5]=(byte)((maxTicks>>>24)&0xFF);
+        out[6]=(byte)((maxTicks>>>16)&0xFF);
+        out[7]=(byte)((maxTicks>>>8)&0xFF);
+        out[8]=(byte)(maxTicks&0xFF);
+        return out;
     }
     private void nativeTick(Player actor,Object stack){
         if(!enabled()||!Bukkit.isOwnedByCurrentRegion(actor))return;var use=uses.get(actor.getUniqueId());if(use==null||use.actor!=actor||use.stack!=stack)return;
@@ -153,6 +177,7 @@ public final class ShakerListener implements Listener,AutoCloseable {
     private void repair(Player player,Use use){
         if(!Bukkit.isOwnedByCurrentRegion(player))return;for(int slot=0;slot<player.getInventory().getSize();slot++){var item=player.getInventory().getItem(slot);if(use.token.equals(token(item)))item.editMeta(meta->meta.getPersistentDataContainer().remove(TOKEN));}
         if(use.shown&&plugin.activation()==activation&&Bukkit.getPluginManager().getPlugin(plugin.getName())==plugin&&!uses.containsKey(use.id))player.sendActionBar(Component.empty());
+        if(use.enhancedSent&&!uses.containsKey(use.id)&&player.isOnline()){ClientEnhancedHandshake.instance().sendPayload(player,SHAKER_USE_CHANNEL,EMPTY_PAYLOAD);use.enhancedSent=false;}
     }
     private void stop(Use use){retire(use);if(Bukkit.isOwnedByCurrentRegion(use.actor))repair(use.actor,use);else SafeScheduler.runEntity(Bukkit.getPluginManager().getPlugin("CraftEngine"),use.actor,()->repair(use.actor,use));}
     @Override public void close(){List<Use> retiring;synchronized(uses){if(closed)return;closed=true;retiring=List.copyOf(uses.values());ItemCompatBridge.INSTANCE.setShakerTickActive(false);}HandlerList.unregisterAll(this);for(var use:retiring)stop(use);}

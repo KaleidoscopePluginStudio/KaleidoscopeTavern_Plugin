@@ -9,8 +9,8 @@ import net.momirealms.craftengine.libraries.antigrieflib.Flag;
 import net.momirealms.craftengine.bukkit.util.*;
 import net.momirealms.craftengine.bukkit.world.BukkitContainer;
 import net.momirealms.craftengine.core.block.*;
+import net.kaleidoscope.lib.scheduler.SafeScheduler;
 import net.momirealms.craftengine.core.block.entity.*;
-import net.momirealms.craftengine.core.block.entity.tick.BlockEntityTicker;
 import net.momirealms.craftengine.core.block.entity.render.element.BlockEntityElement;
 import net.momirealms.craftengine.core.item.Item;
 import net.momirealms.craftengine.core.plugin.CraftEngine;
@@ -29,19 +29,22 @@ import java.util.*;
 
 /** Two complete stacks, source side selection and one exclusive irregular item. */
 public final class BarCabinetController extends BlockEntityController {
+    private static final Set<BarCabinetController> LOADED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static final int[] ALL_SLOTS = {0, 1};
+    private static final int[] EMPTY_SLOTS = new int[0];
     private final KaleidoscopeTavernPlugin plugin;
     private final Key profile;
     private final boolean comparator;
     private final ItemStack[] items={ItemStack.empty(),ItemStack.empty()};
     private final int[] epochs={0,0};
-    private record Removed(ItemStack item,boolean wide,int epoch) { }
+    private record Removed(ItemStack item,boolean wide,int epoch,long tick) { }
     private final Removed[] removed=new Removed[2];
-    private record Admission(Key id,CabinetItems.Kind kind,int epoch) { }
+    private record Admission(Key id,CabinetItems.Kind kind,int epoch,long tick) { }
     private final Admission[] admitted=new Admission[2];
     private final Object container;
     private final Inventory inventory;
     private final BarCabinetContents contents;
-    private boolean wide,dirty=true,busy,destroyed,transientDirty;
+    private boolean wide,dirty=true,busy,destroyed;
     private int lastSignal=-1;
     private long version=-1,contentVersion=-1;
     private long revision;
@@ -55,9 +58,16 @@ public final class BarCabinetController extends BlockEntityController {
     public boolean owned(){return !busy&&valid();}
     public Object container(){return owned()?container:null;}
     public int signal(){return BarCabinetRules.signal(!items[0].isEmpty(),!items[1].isEmpty(),wide);}
+    public int capacity(){return wide?1:2;}
+    public List<ItemStack> storedItems(){
+        List<ItemStack> result=new ArrayList<>(2);
+        for(ItemStack item:items)if(!item.isEmpty())result.add(copy(item));
+        return result;
+    }
     private static ItemStack copy(ItemStack item){return item.isEmpty()?ItemStack.empty():ItemStackUtils.ensureCraftItemStack(item.clone());}
-    private void changed(){dirty=true;revision++;if(items[0].isEmpty())wide=false;if(blockEntity.world!=null)blockEntity.world.blockEntityChanged(blockEntity.pos);}
+    private void changed(){dirty=true;revision++;if(items[0].isEmpty())wide=false;if(blockEntity.world!=null)blockEntity.world.blockEntityChanged(blockEntity.pos);if(!busy)sync();}
     private void slot(int slot,ItemStack value){items[slot]=copy(value);epochs[slot]++;removed[slot]=null;admitted[slot]=null;changed();}
+    private void slot(int slot,ItemStack value,boolean nextWide){items[slot]=copy(value);wide=nextWide;epochs[slot]++;removed[slot]=null;admitted[slot]=null;changed();}
     public boolean interact(Player player,boolean clickedLeft) {
         if(busy)return true;if(!owned()||!Bukkit.isOwnedByCurrentRegion(player)||player.getWorld()!=world())return false;
         long palette=plugin.cabinetItems().version();ItemStack held=copy(player.getInventory().getItemInMainHand());boolean insert=!held.isEmpty();
@@ -84,11 +94,32 @@ public final class BarCabinetController extends BlockEntityController {
         }
         return true;
     }
-    @Override public <C extends BlockEntityController> BlockEntityTicker<C> createBlockEntityTicker(CEWorld world,ImmutableBlockState state) {
-        return createTickerHelper((BlockEntityTicker<BarCabinetController>)(level,pos,block,controller)->controller.tick());
+    public static void refreshAll() {
+        for (BarCabinetController controller : LOADED) {
+            controller.scheduleRefresh();
+        }
     }
-    private void tick() {
-        if(transientDirty){Arrays.fill(removed,null);Arrays.fill(admitted,null);transientDirty=false;}
+    private void scheduleRefresh() {
+        if (destroyed || blockEntity.world == null || !blockEntity.isValid()) {
+            LOADED.remove(this);
+            return;
+        }
+        org.bukkit.World w = world();
+        int cx = blockEntity.pos.x() >> 4;
+        int cz = blockEntity.pos.z() >> 4;
+        if (w.isChunkLoaded(cx, cz) && Bukkit.isOwnedByCurrentRegion(w, cx, cz)) {
+            dirty = true;
+            sync();
+        } else {
+            SafeScheduler.runRegion(plugin, w, cx, cz, () -> {
+                if (!destroyed && blockEntity.isValid()) {
+                    dirty = true;
+                    sync();
+                }
+            });
+        }
+    }
+    private void sync() {
         if(!dirty&&version==plugin.cabinetItems().version()&&contentVersion==plugin.contentGeneration())return;
         if(!owned()||CraftEngine.instance().isReloading())return;
         if(version!=plugin.cabinetItems().version()||contentVersion!=plugin.contentGeneration()){version=plugin.cabinetItems().version();contentVersion=plugin.contentGeneration();contents.invalidate();}
@@ -99,13 +130,23 @@ public final class BarCabinetController extends BlockEntityController {
     }
     @Override public boolean hasElement(){return true;}
     @Override public void gatherElements(java.util.function.Consumer<BlockEntityElement> consumer){consumer.accept(contents.display);}
-    @Override public void preBlockStateChange(ImmutableBlockState state){dirty=true;}
-    @Override public void onLoad(){contents.display.activate();dirty=true;tick();}
-    @Override public void onUnload(){contents.display.deactivate();Arrays.fill(removed,null);Arrays.fill(admitted,null);transientDirty=false;}
+    @Override public void preBlockStateChange(ImmutableBlockState state){
+        dirty=true;
+        if(state!=null&&!busy&&!destroyed&&plugin.cabinetItems().active()&&blockEntity.world!=null&&blockEntity.isValid()&&!CraftEngine.instance().isReloading()) {
+            int cx=blockEntity.pos.x()>>4,cz=blockEntity.pos.z()>>4;
+            if(world().isChunkLoaded(cx,cz)&&Bukkit.isOwnedByCurrentRegion(world(),cx,cz)) {
+                contents.rebuild(items,wide,state.get(state.<Direction>getProperty("facing")));
+                dirty=false;
+            }
+        }
+    }
+    @Override public void onLoad(){LOADED.add(this);contents.display.activate();dirty=true;sync();}
+    @Override public void onUnload(){LOADED.remove(this);contents.display.deactivate();Arrays.fill(removed,null);Arrays.fill(admitted,null);}
     @Override public void onRemove() {
         destroyed=true;
+        LOADED.remove(this);
         contents.display.deactivate();
-        ItemStack[] drops={copy(items[0]),copy(items[1])};Arrays.fill(items,ItemStack.empty());wide=false;Arrays.fill(removed,null);Arrays.fill(admitted,null);transientDirty=false;
+        ItemStack[] drops={copy(items[0]),copy(items[1])};Arrays.fill(items,ItemStack.empty());wide=false;Arrays.fill(removed,null);Arrays.fill(admitted,null);
         if(blockEntity.world!=null&&GameRuleCompat.blockDrops(world()))for(ItemStack drop:drops)if(!drop.isEmpty())world().dropItem(location(),drop);
     }
     @Override public void saveCustomData(CompoundTag tag) {
@@ -122,14 +163,14 @@ public final class BarCabinetController extends BlockEntityController {
             String encoded=data.getString("slot"+index,"");
             restored[index]=encoded.isEmpty()?ItemStack.empty():copy(net.kaleidoscope.lib.item.Items.decodeBytes(encoded));
         }
-        System.arraycopy(restored,0,items,0,2);for(int index=0;index<2;index++){epochs[index]++;removed[index]=null;admitted[index]=null;}transientDirty=false;
-        wide=data.getBoolean("wide",false)&&!items[0].isEmpty();dirty=true;
+        System.arraycopy(restored,0,items,0,2);for(int index=0;index<2;index++){epochs[index]++;removed[index]=null;admitted[index]=null;}
+        wide=data.getBoolean("wide",false)&&!items[0].isEmpty();dirty=true;if(LOADED.contains(this))sync();
     }
     private boolean accepts(int index,ItemStack stack) {
         if(!owned()||index<0||index>1||stack.isEmpty())return false;
         var kind=plugin.cabinetItems().kind(profile,stack);
         boolean accepts=kind!=CabinetItems.Kind.NONE&&BarCabinetRules.acceptsSlot(index,kind==CabinetItems.Kind.IRREGULAR,wide,!items[0].isEmpty(),!items[1].isEmpty());
-        if(accepts){admitted[index]=new Admission(ItemStackUtils.wrap(stack).id(),kind,epochs[index]);transientDirty=true;}
+        if(accepts){admitted[index]=new Admission(ItemStackUtils.wrap(stack).id(),kind,epochs[index],world().getGameTime());}
         return accepts;
     }
     private final class Container implements BukkitContainer,WorldlyContainer,InventoryHolder {
@@ -139,24 +180,27 @@ public final class BarCabinetController extends BlockEntityController {
         @Override public Item removeItem(int index,int amount) {
             if(!owned()||index<0||index>1||amount<=0||items[index].isEmpty())return Item.empty();
             ItemStack before=copy(items[index]);boolean wasWide=wide;int count=Math.min(amount,before.getAmount());ItemStack result=before.asQuantity(count);
-            slot(index,before.asQuantity(before.getAmount()-count));removed[index]=new Removed(before,wasWide,epochs[index]);transientDirty=true;return ItemStackUtils.wrap(result);
+            items[index]=copy(before.asQuantity(before.getAmount()-count));epochs[index]++;admitted[index]=null;
+            removed[index]=new Removed(before,wasWide,epochs[index],world().getGameTime());
+            changed();
+            return ItemStackUtils.wrap(result);
         }
         @Override public Item removeItemNoUpdate(int index){return removeItem(index,Integer.MAX_VALUE);}
         @Override public void setItem(int index,Item value) {
             if(!owned()||index<0||index>1)return;
-            ItemStack stack=value.isEmpty()?ItemStack.empty():copy((ItemStack)value.platformItem());var rollback=removed[index];
-            if(rollback!=null&&rollback.epoch==epochs[index]&&stack.equals(rollback.item)) {
-                slot(index,stack);wide=rollback.wide&&!items[0].isEmpty();return;
+            ItemStack stack=value.isEmpty()?ItemStack.empty():copy((ItemStack)value.platformItem());long now=world().getGameTime();var rollback=removed[index];
+            if(rollback!=null&&rollback.tick==now&&rollback.epoch==epochs[index]&&stack.equals(rollback.item)) {
+                slot(index,stack,rollback.wide&&!(index==0&&stack.isEmpty())&&!(index!=0&&items[0].isEmpty()));return;
             }
             if(stack.isEmpty()){slot(index,stack);return;}
             if(stack.getAmount()>1)throw new IllegalArgumentException("Cabinet slots hold one item");
             var kind=plugin.cabinetItems().kind(profile,stack);Key id=ItemStackUtils.wrap(stack).id();var admission=admitted[index];
             // A validated hopper insertion must survive a CE reload beginning before its setter.
-            if(kind==CabinetItems.Kind.NONE&&admission!=null&&admission.epoch==epochs[index]&&admission.id.equals(id))kind=admission.kind;
+            if(kind==CabinetItems.Kind.NONE&&admission!=null&&admission.tick==now&&admission.epoch==epochs[index]&&admission.id.equals(id))kind=admission.kind;
             if(kind==CabinetItems.Kind.NONE&&!items[index].isEmpty()&&ItemStackUtils.wrap(items[index]).id().equals(id))kind=wide&&index==0?CabinetItems.Kind.IRREGULAR:CabinetItems.Kind.NORMAL;
             boolean irregular=kind==CabinetItems.Kind.IRREGULAR;
             if(kind==CabinetItems.Kind.NONE||!BarCabinetRules.acceptsSlot(index,irregular,index!=0&&wide,index!=0&&!items[0].isEmpty(),index!=1&&!items[1].isEmpty()))throw new IllegalArgumentException("Invalid cabinet slot replacement");
-            slot(index,stack);wide=irregular||index!=0&&wide;
+            slot(index,stack,irregular||index!=0&&wide);
         }
         @Override public int maxStackSize(){return 1;}
         @Override public void setMaxStackSize(int size){ }
@@ -165,7 +209,7 @@ public final class BarCabinetController extends BlockEntityController {
         @Override public void clearContent(){if(owned()){slot(0,ItemStack.empty());slot(1,ItemStack.empty());}}
         @Override public List<Item> contents(){return List.of(getItem(0),getItem(1));}
         @Override public WorldPosition position(){return blockEntity.world==null?null:new WorldPosition(blockEntity.world.world(),blockEntity.pos.x(),blockEntity.pos.y(),blockEntity.pos.z());}
-        @Override public int[] getSlotsForFace(Direction side){return owned()?new int[]{0,1}:new int[0];}
+        @Override public int[] getSlotsForFace(Direction side){return owned()?ALL_SLOTS:EMPTY_SLOTS;}
         @Override public boolean canPlaceItem(int index,Item item){return accepts(index,item.isEmpty()?ItemStack.empty():(ItemStack)item.platformItem());}
         @Override public boolean canPlaceItemThroughFace(int index,Item item,Direction side){return canPlaceItem(index,item);}
         @Override public boolean canTakeItemThroughFace(int index,Item item,Direction side){return owned()&&index>=0&&index<2&&items[index].getAmount()==1;}

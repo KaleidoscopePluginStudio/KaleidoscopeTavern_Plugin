@@ -1,4 +1,5 @@
 package ict.minesunshineone.tavern.block.dispenser;
+import ict.minesunshineone.tavern.TavernIds;
 
 import io.papermc.paper.event.block.BlockPreDispenseEvent;
 import net.kaleidoscope.lib.item.Items;
@@ -31,7 +32,7 @@ import java.util.function.BooleanSupplier;
 
 /** Source bottle items place one intact bottle instead of ejecting their paper carrier. */
 public final class BottleDispenser implements Listener,AutoCloseable {
-    private static final Set<String> PLAIN_BOTTLES=Set.of("kaleidoscope_tavern:empty_bottle","kaleidoscope_tavern:molotov");
+    private static final Set<String> PLAIN_BOTTLES=Set.of(TavernIds.EMPTY_BOTTLE,TavernIds.MOLOTOV);
     private final KaleidoscopeTavernPlugin plugin;
     private final long activation;
     private final Set<Inventory> busy=ConcurrentHashMap.newKeySet();

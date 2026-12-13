@@ -4,30 +4,47 @@ import ict.minesunshineone.tavern.block.behavior.BarrelBehavior;
 import net.kaleidoscope.lib.plugin.AddonPlugin;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
-import net.momirealms.craftengine.core.block.entity.*;
-import net.momirealms.craftengine.core.block.entity.tick.BlockEntityTicker;
-import net.momirealms.craftengine.core.world.CEWorld;
+import net.momirealms.craftengine.core.block.entity.BlockEntity;
+import net.momirealms.craftengine.core.block.entity.BlockEntityController;
+import net.momirealms.craftengine.core.world.BlockPos;
+import org.bukkit.World;
 
-/** Structural parts never own inventory or emit loot. */
+/** Structural barrel parts never own inventory, emit loot, or register a per-tick ticker. */
 public final class BarrelPartController extends BlockEntityController {
     private final AddonPlugin plugin;
-    private int checks;
-    public BarrelPartController(BlockEntity entity, AddonPlugin plugin) { super(entity); this.plugin = plugin; }
-    @Override public void onRemove() {
-        BarrelBehavior behavior = blockEntity.blockState.behavior().getFirst(BarrelBehavior.class);
-        if (behavior != null) behavior.removeOthers((org.bukkit.World) blockEntity.world.world().platformWorld(), blockEntity.pos, blockEntity.blockState, true);
+
+    public BarrelPartController(BlockEntity entity, AddonPlugin plugin) {
+        super(entity);
+        this.plugin = plugin;
     }
-    private void tick() {
-        if (++checks % 97 != 0 || !plugin.isEnabled()) return;
-        var world = (org.bukkit.World) blockEntity.world.world().platformWorld();
-        var root = BarrelBehavior.origin(blockEntity.pos, blockEntity.blockState);
-        if (!BarrelBehavior.owned(world, root)) return;
-        var state = CraftEngineBlocks.getCustomBlockState(world.getBlockAt(root.x(), root.y(), root.z()));
-        if (state == null || !state.owner().value().id().equals(blockEntity.blockState.owner().value().id()) || !BarrelBehavior.root(state) || !state.get(state.<Boolean>getProperty("formed"), false)) {
-            CraftEngineBlocks.remove(world.getBlockAt(blockEntity.pos.x(), blockEntity.pos.y(), blockEntity.pos.z()), null, false, false, false);
+
+    @Override
+    public void onLoad() {
+        if (!this.plugin.isEnabled() || this.blockEntity.world == null) {
+            return;
+        }
+        World world = (World) this.blockEntity.world.world().platformWorld();
+        BlockPos root = BarrelBehavior.origin(this.blockEntity.pos, this.blockEntity.blockState);
+        if (!BarrelBehavior.owned(world, root)) {
+            return;
+        }
+        ImmutableBlockState rootState = CraftEngineBlocks.getCustomBlockState(world.getBlockAt(root.x(), root.y(), root.z()));
+        if (!BarrelBehavior.root(rootState)) {
+            CraftEngineBlocks.remove(
+                    world.getBlockAt(this.blockEntity.pos.x(), this.blockEntity.pos.y(), this.blockEntity.pos.z()),
+                    null, false, false, false);
         }
     }
-    @Override public <C extends BlockEntityController> BlockEntityTicker<C> createBlockEntityTicker(CEWorld world, ImmutableBlockState state) {
-        return createTickerHelper((BlockEntityTicker<BarrelPartController>) (level, pos, block, controller) -> controller.tick());
+
+    @Override
+    public void onRemove() {
+        BarrelBehavior behavior = this.blockEntity.blockState.behavior().getFirst(BarrelBehavior.class);
+        if (behavior != null) {
+            behavior.removeOthers(
+                    (World) this.blockEntity.world.world().platformWorld(),
+                    this.blockEntity.pos,
+                    this.blockEntity.blockState,
+                    true);
+        }
     }
 }

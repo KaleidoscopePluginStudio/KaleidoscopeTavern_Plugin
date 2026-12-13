@@ -4,9 +4,9 @@ import java.util.*;
 import java.util.function.*;
 
 /** Source order: one chance draw per level, then raw reroll; only the first stack of each new item type survives. */
-final class LuckRolls {
+public final class LuckRolls {
     private LuckRolls() { }
-    static <T,K> List<T> bonus(Set<K> original,Set<Object> visiting,int amplifier,float chance,DoubleSupplier random,
+    public static <T,K> List<T> bonus(Set<K> original,Set<Object> visiting,int amplifier,float chance,DoubleSupplier random,
                               Consumer<Consumer<T>> roll,Function<T,K> itemType) {
         if (amplifier<0 || !Float.isFinite(chance) || chance<0 || chance>1) throw new IllegalArgumentException("Invalid luck loot rule");
         Set<K> seen=new HashSet<>(original); List<T> extra=new ArrayList<>();

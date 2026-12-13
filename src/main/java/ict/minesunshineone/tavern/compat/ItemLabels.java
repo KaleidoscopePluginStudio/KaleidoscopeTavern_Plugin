@@ -1,5 +1,6 @@
 package ict.minesunshineone.tavern.compat;
 
+import ict.minesunshineone.tavern.api.ItemLabelRule;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import ict.minesunshineone.tavern.recipe.StringLightRules;
 import io.papermc.paper.event.player.PlayerInventorySlotChangeEvent;
@@ -26,11 +27,44 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.security.*;
 import java.util.*;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Predicate;
 import java.util.zip.ZipInputStream;
 
 /** Missing labels/use components are repaired without replacing quality, contents or renamed items. */
 public final class ItemLabels implements Listener, AutoCloseable {
     private static final Set<String> JUICE = Set.of("grape_bucket","ice_grape_bucket","gold_grape_bucket","green_grape_bucket","sweet_berries_bucket","glow_berries_bucket");
+    private static final List<String> EXTRA_PREFIXES = new CopyOnWriteArrayList<>();
+    private static final List<ItemLabelRule> EXTRA_RULES = new CopyOnWriteArrayList<>();
+
+    public record MigrationOptions(Predicate<String> ownedId, Predicate<String> loreRepairId, List<String> cocktailIngredientPaths) {
+        public static final MigrationOptions DEFAULT = new MigrationOptions(
+                ItemLabels::owned,
+                ItemLabels::extraLoreRepair,
+                List.of("configuration/recipe/cocktail_ingredients.yml"));
+    }
+
+    public static AutoCloseable registerOwnedNamespace(String prefix) {
+        Objects.requireNonNull(prefix, "prefix");
+        String normalized = prefix.endsWith(":") || prefix.endsWith("/") ? prefix : prefix + ":";
+        EXTRA_PREFIXES.add(normalized);
+        PROFILES.clear();
+        return () -> {
+            EXTRA_PREFIXES.remove(normalized);
+            PROFILES.clear();
+        };
+    }
+
+    public static AutoCloseable registerExtraRule(ItemLabelRule rule) {
+        Objects.requireNonNull(rule, "rule");
+        EXTRA_RULES.add(rule);
+        PROFILES.clear();
+        return () -> {
+            EXTRA_RULES.remove(rule);
+            PROFILES.clear();
+        };
+    }
+
     private record TemplateProfile(
             ItemStack template,
             boolean hasItemName,
@@ -39,6 +73,7 @@ public final class ItemLabels implements Listener, AutoCloseable {
             List<Component> lore,
             boolean light,
             boolean juice,
+            boolean extraLore,
             boolean drinkTemplate,
             Object exactConsumable,
             String expectedSound,
@@ -51,9 +86,28 @@ public final class ItemLabels implements Listener, AutoCloseable {
     private final long activation;
     public ItemLabels(KaleidoscopeTavernPlugin plugin){this.plugin=plugin;activation=plugin.activation();}
     private boolean active(){return plugin.isEnabled()&&plugin.activation()==activation;}
-    private static boolean owned(String id){return id.startsWith("kaleidoscope_tavern:")||id.startsWith("show:kaleidoscope_tavern/");}
+    private static boolean owned(String id){
+        if(id.startsWith("kaleidoscope_tavern:")||id.startsWith("show:kaleidoscope_tavern/"))return true;
+        for(String prefix:EXTRA_PREFIXES)if(id.startsWith(prefix))return true;
+        return false;
+    }
     private static boolean juice(String id){return id.startsWith("kaleidoscope_tavern:")&&JUICE.contains(id.substring(id.indexOf(':')+1));}
-    private static boolean candidate(ItemStack item){return item!=null&&!item.isEmpty()&&item.getType()==Material.PAPER;}
+    private static boolean extraLoreRepair(String id){
+        for(ItemLabelRule rule:EXTRA_RULES)if(rule.repairsLore(id))return true;
+        return false;
+    }
+    private static boolean candidate(ItemStack item){
+        if(item==null||item.isEmpty())return false;
+        Material type=item.getType();
+        if(type==Material.PAPER)return true;
+        for(ItemLabelRule rule:EXTRA_RULES)if(rule.extraMaterial()==type)return true;
+        return false;
+    }
+    private static boolean allowedMaterialForId(Material type, String id){
+        if(type==Material.PAPER)return true;
+        for(ItemLabelRule rule:EXTRA_RULES)if(rule.extraMaterial()==type&&rule.repairsLore(id))return true;
+        return false;
+    }
     private static Object exactConsumable(ItemStack stack){
         if(!VersionHelper.isOrAbove1_21_2||stack==null||stack.isEmpty())return null;
         Item wrapped=DataComponentCompat.wrap(stack);
@@ -69,19 +123,20 @@ public final class ItemLabels implements Listener, AutoCloseable {
             List<Component> lore=hasLore?List.copyOf(Objects.requireNonNull(templateMeta.lore())):List.of();
             boolean light=StringLightRules.light(id);
             boolean bucket=juice(id);
+            boolean extraLore=extraLoreRepair(id);
             Object exact=exactConsumable(template);
             Map<String,Object> expected=TavernDataComponents.consumableMap(template);
             boolean drink=expected!=null&&"drink".equals(TavernDataComponents.consumableAnimation(expected))&&TavernDataComponents.consumableSeconds(expected)==1.6f;
             String expectedSound=drink?TavernDataComponents.consumableSound(expected):null;
             Object expectedSoundRaw=drink?expected.get("sound"):null;
             boolean expectedParticles=!drink||TavernDataComponents.consumableHasParticles(expected);
-            return new TemplateProfile(template,hasName,name,hasLore,lore,light,bucket,drink,exact,expectedSound,expectedSoundRaw,expectedParticles,template.getMaxStackSize());
+            return new TemplateProfile(template,hasName,name,hasLore,lore,light,bucket,extraLore,drink,exact,expectedSound,expectedSoundRaw,expectedParticles,template.getMaxStackSize());
         });
     }
     private static boolean needsRepair(ItemStack item,TemplateProfile profile){
         var meta=item.hasItemMeta()?item.getItemMeta():null;
         if(profile.hasItemName&&(meta==null||(!meta.hasItemName()&&!meta.hasDisplayName())))return true;
-        if(profile.juice&&profile.hasLore&&(meta==null||!meta.hasLore()))return true;
+        if((profile.juice||profile.extraLore)&&profile.hasLore&&(meta==null||!meta.hasLore()))return true;
         if(profile.light&&VersionHelper.isOrAbove1_21_2&&!TavernDataComponents.hasEquippable(item))return true;
         if(profile.juice){
             if(!TavernDataComponents.hasConsumable(item))return true;
@@ -97,13 +152,13 @@ public final class ItemLabels implements Listener, AutoCloseable {
     static ItemStack prepare(ItemStack original){
         if(!candidate(original))return null;
         var definition=CraftEngineItems.byItemStack(original);if(definition==null)return null;
-        String id=definition.id().asString();if(!owned(id))return null;
+        String id=definition.id().asString();if(!owned(id)||!allowedMaterialForId(original.getType(),id))return null;
         TemplateProfile profile=profile(id,definition::buildBukkitItem);
         if(!needsRepair(original,profile))return null;
         ItemStack template=profile.template;
         ItemStack result=original.clone();var meta=result.getItemMeta();boolean changed=false;
         if(profile.hasItemName&&!meta.hasItemName()&&!meta.hasDisplayName()){meta.itemName(profile.itemName);changed=true;}
-        if(profile.juice&&profile.hasLore&&!meta.hasLore()){meta.lore(profile.lore);changed=true;}
+        if((profile.juice||profile.extraLore)&&profile.hasLore&&!meta.hasLore()){meta.lore(profile.lore);changed=true;}
         if(changed)result.setItemMeta(meta);
         if(profile.light&&VersionHelper.isOrAbove1_21_2&&!TavernDataComponents.hasEquippable(original)){
             if(TavernDataComponents.copyExactComponent(template,result,DataComponentKeys.EQUIPPABLE))changed=true;
@@ -146,18 +201,24 @@ public final class ItemLabels implements Listener, AutoCloseable {
     @EventHandler public void reload(net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent event){PROFILES.clear();for(Player player:Bukkit.getOnlinePlayers())SafeScheduler.runEntity(plugin,player,()->scan(player));}
     @EventHandler(priority=EventPriority.MONITOR) public void changed(PlayerInventorySlotChangeEvent event){
         if(!active())return;var item=event.getNewItemStack();if(!candidate(item))return;var definition=CraftEngineItems.byItemStack(item);if(definition==null)return;
-        String id=definition.id().asString();if(!owned(id)||!needsRepair(item,profile(id,definition::buildBukkitItem)))return;
+        String id=definition.id().asString();if(!owned(id)||!allowedMaterialForId(item.getType(),id)||!needsRepair(item,profile(id,definition::buildBukkitItem)))return;
         int slot=event.getSlot();SafeScheduler.runEntity(plugin,event.getPlayer(),()->slot(event.getPlayer(),slot));
     }
     public static int migrate(Path pack,InputStream source)throws IOException{
-        if(source==null)throw new IOException("Missing item label templates");Path root=pack.toRealPath();int count=0;var cocktailTemplates=new HashMap<String,byte[]>();var legacyCocktailItems=legacyCocktailItems(root);
+        return migrate(pack, source, MigrationOptions.DEFAULT);
+    }
+    public static int migrate(Path pack,InputStream source,MigrationOptions options)throws IOException{
+        if(source==null)throw new IOException("Missing item label templates");
+        MigrationOptions activeOptions = options == null ? MigrationOptions.DEFAULT : options;
+        Set<String> cocktailPaths = Set.copyOf(activeOptions.cocktailIngredientPaths());
+        Path root=pack.toRealPath();int count=0;var cocktailTemplates=new HashMap<String,byte[]>();var legacyCocktailItems=legacyCocktailItems(root, activeOptions.cocktailIngredientPaths());
         try(var zip=new ZipInputStream(source)){java.util.zip.ZipEntry entry;while((entry=zip.getNextEntry())!=null){
             String name=entry.getName();
             if(name.equals("migrations/cocktail-ingredients.json")){byte[] bytes=zip.readNBytes(8_388_609);if(bytes.length>8_388_608)throw new IOException("Oversized cocktail migration");cocktailTemplates.put(name,bytes);continue;}
             if(entry.isDirectory()||!name.startsWith("configuration/")||!name.endsWith(".yml"))continue;
             Path file=root.resolve(name).normalize();if(!file.startsWith(root))throw new IOException("Item label path escapes pack");if(!Files.isRegularFile(file))continue;file=file.toRealPath();if(!file.startsWith(root))throw new IOException("Item label file points outside pack");
             byte[] template=zip.readNBytes(8_388_609);if(template.length>8_388_608)throw new IOException("Oversized label template");
-            if(name.equals("configuration/recipe/cocktail_ingredients.yml")){cocktailTemplates.put(name,template);continue;}
+            if(cocktailPaths.contains(name)){cocktailTemplates.put(name,template);continue;}
             if(name.equals("configuration/recipe/pressing_tub.yml")){
                 var yaml=yaml();Node defaults=load(yaml,new String(template,StandardCharsets.UTF_8));String section="kaleidoscope_tavern:pressing_recipes",recipe="kaleidoscope_tavern:pressing_tub/grape_bucket";
                 Node replacement=child(child(child(defaults,section),recipe),"ingredients");
@@ -176,10 +237,19 @@ public final class ItemLabels implements Listener, AutoCloseable {
             int previousCount=count;
             boolean changed=false, componentsChanged=false;
             for(NodeTuple entryNode:items.getValue()){
-                if(!(entryNode.getKeyNode() instanceof ScalarNode key))continue;String id=key.getValue();if(!owned(id))continue;
+                if(!(entryNode.getKeyNode() instanceof ScalarNode key))continue;String id=key.getValue();if(!activeOptions.ownedId().test(id))continue;
                 Node section=child(installed,id),data=child(section,"data"),label=child(child(entryNode.getValueNode(),"data"),"item_name");if(!(section instanceof MappingNode item)||data!=null&&!(data instanceof MappingNode)||!(label instanceof ScalarNode expected))continue;
                 Node old=child(data,"item_name");boolean placeholder=id.endsWith("_sandwich_board")&&old instanceof ScalarNode value&&Objects.equals(value.getValue(),"<!i><white>"+id.substring(id.indexOf(':')+1));
                 if(old==null||placeholder){var nextData=data==null?new MappingNode(Tag.MAP,new ArrayList<>(),DumperOptions.FlowStyle.BLOCK):copy((MappingNode)data);var nextItem=copy(item);put(nextData,"item_name",new ScalarNode(Tag.STR,expected.getValue(),null,null,DumperOptions.ScalarStyle.PLAIN));put(nextItem,"data",nextData);put((MappingNode)installed,id,nextItem);changed=true;count++;}
+                Node hint=child(child(entryNode.getValueNode(),"data"),"lore");
+                if(activeOptions.loreRepairId().test(id)&&child(child(installed,id),"data") instanceof MappingNode currentData&&child(currentData,"lore")==null&&hint!=null){
+                    var nextData=copy(currentData);
+                    put(nextData,"lore",hint);
+                    var nextItem=copy((MappingNode)child(installed,id));
+                    put(nextItem,"data",nextData);
+                    put((MappingNode)installed,id,nextItem);
+                    changed=true;count++;
+                }
                 if(child(child(entryNode.getValueNode(),"settings"),"tags") instanceof SequenceNode sourceTags){
                     var required=sourceTags.getValue().stream().filter(node->node instanceof ScalarNode tag&&(legacyCocktailItems.contains(id)&&tag.getValue().startsWith("kaleidoscope_tavern:cocktail_ingredient")||id.equals("kaleidoscope_tavern:grape")&&(tag.getValue().equals("c:fruits/grapes")||tag.getValue().equals("forge:fruits/grapes")))).toList();if(!required.isEmpty()){
                     var currentItem=(MappingNode)child(installed,id);Node oldSettings=child(currentItem,"settings");if(oldSettings!=null&&!(oldSettings instanceof MappingNode))throw new IOException("Invalid ingredient settings; original retained");
@@ -203,9 +273,9 @@ public final class ItemLabels implements Listener, AutoCloseable {
             }
         }}return count+migrateCocktailTraits(root,cocktailTemplates);
     }
-    private static Set<String> legacyCocktailItems(Path root)throws IOException{
+    private static Set<String> legacyCocktailItems(Path root, List<String> paths)throws IOException{
         var legacy=new HashSet<String>();
-        for(String relative:List.of("configuration/recipe/cocktail_ingredients.yml")){
+        for(String relative:paths){
             Path file=root.resolve(relative);if(!Files.isRegularFile(file))continue;file=file.toRealPath();if(!file.startsWith(root))throw new IOException("Cocktail configuration escaped pack");
             Node section=child(load(yaml(),Files.readString(file,StandardCharsets.UTF_8)),"kaleidoscope_tavern:cocktail_ingredients");if(!(section instanceof MappingNode entries))continue;
             for(NodeTuple pair:entries.getValue())if(pair.getKeyNode() instanceof ScalarNode id&&child(pair.getValueNode(),"metadata_only")==null&&child(pair.getValueNode(),"color") instanceof ScalarNode){

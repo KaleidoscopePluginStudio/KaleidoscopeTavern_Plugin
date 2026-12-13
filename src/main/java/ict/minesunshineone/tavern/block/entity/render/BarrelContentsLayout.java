@@ -4,7 +4,19 @@ package ict.minesunshineone.tavern.block.entity.render;
 public final class BarrelContentsLayout {
     private BarrelContentsLayout() { }
     public record Pose(float x, float y, float z, float yRotation, float zRotation) { }
-    public static int copies(int amount) { return amount <= 0 ? 0 : amount / 2 + 1; }
+    /** Capped to <=3 copies per slot (<=12 total across 4 barrel slots) to prevent client display storms. */
+    public static int copies(int amount) {
+        if (amount <= 0) {
+            return 0;
+        }
+        if (amount <= 4) {
+            return 1;
+        }
+        if (amount <= 10) {
+            return 2;
+        }
+        return 3;
+    }
     public static float random(long posSeed, int index, int channel) {
         long h = posSeed ^ ((long) index * 0x9e3779b97f4a7c15L) ^ ((long) channel * 0x6c62272e07bb0142L);
         h = (h ^ (h >>> 30)) * 0xbf58476d1ce4e5b9L;

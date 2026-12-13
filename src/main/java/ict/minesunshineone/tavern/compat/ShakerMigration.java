@@ -1,4 +1,5 @@
 package ict.minesunshineone.tavern.compat;
+import ict.minesunshineone.tavern.TavernIds;
 
 import net.kaleidoscope.lib.plugin.ContentInstaller;
 import org.bukkit.configuration.ConfigurationSection;
@@ -12,7 +13,7 @@ import java.util.zip.ZipInputStream;
 
 /** Add missing native-use fields and replace only this port's known old shaker bindings/drop table. */
 public final class ShakerMigration {
-    private static final String ID="kaleidoscope_tavern:shaker",ITEMS="configuration/item/items.yml",BLOCKS="configuration/appliance/workstations.yml",RECIPES="configuration/recipe/workstations.yml";
+    private static final String ID=TavernIds.SHAKER,ITEMS="configuration/item/items.yml",BLOCKS="configuration/appliance/workstations.yml",RECIPES="configuration/recipe/workstations.yml";
     // Exact shipped Tavern-only selectors; intentionally exclude newer cross-addon tag members.
     static final Map<String,String> STOCK_LITERAL_GROUPS=Map.ofEntries(
             Map.entry("#kaleidoscope_tavern:cocktail_ingredient_blue","kaleidoscope_tavern:ice_wine|kaleidoscope_tavern:mother_snow|kaleidoscope_tavern:polaris_sweet_white|kaleidoscope_tavern:sherry"),
@@ -39,7 +40,7 @@ public final class ShakerMigration {
                 var oldLore=List.of("<!i><gray>放置：三份优质酒和一个空酒杯","<!i><gray>手持：从副手装酒，右键摇酒后倒出");
                 if(!current.contains(item+".data.lore")||current.getStringList(item+".data.lore").equals(oldLore)){current.set(item+".data.lore",plain(fresh.get(item+".data.lore")));count++;}
             }
-            for(String id:List.of(ID,"kaleidoscope_tavern:molotov")){
+            for(String id:List.of(ID,TavernIds.MOLOTOV)){
                 String path="items."+id+".events";var events=current.getList(path);var defaults=fresh.getMapList(path);if(events==null)continue;var repaired=new ArrayList<Object>();boolean changed=false;
                 for(Object value:events){Object event=plain(value);if(event instanceof Map<?,?> map&&!map.containsKey("on")&&"consume".equals(map.get("true"))&&defaults.stream().anyMatch(expected->consumeFunctions(plain(expected.get("functions")),map.get("functions")))){
                     var fixed=new LinkedHashMap<String,Object>();map.forEach((key,entry)->fixed.put(key.toString(),entry));fixed.remove("true");fixed.put("on","consume");repaired.add(fixed);changed=true;count++;
@@ -73,12 +74,12 @@ public final class ShakerMigration {
                 String path="kaleidoscope_tavern:recipes."+id;
                 Object configured=plain(current.get(path));
                 // Check the entire old recipe, not just its selector text: retain operator changes.
-                var four=new ArrayList<>(defaults);four.add("kaleidoscope_tavern:empty_glassware");
+                var four=new ArrayList<>(defaults);four.add(TavernIds.EMPTY_GLASSWARE);
                 boolean replace=oldRecipe(recipe,four,configured);
                 if(!replace&&defaults.size()==3&&defaults.stream().allMatch(STOCK_LITERAL_GROUPS::containsKey)){
                     var frozen=new ArrayList<>(defaults.stream().map(STOCK_LITERAL_GROUPS::get).toList());
                     replace=oldRecipe(recipe,frozen,configured);
-                    if(!replace){frozen.add("kaleidoscope_tavern:empty_glassware");replace=oldRecipe(recipe,frozen,configured);}
+                    if(!replace){frozen.add(TavernIds.EMPTY_GLASSWARE);replace=oldRecipe(recipe,frozen,configured);}
                 }
                 if(replace){current.set(path+".ingredients",defaults);count++;}
             }

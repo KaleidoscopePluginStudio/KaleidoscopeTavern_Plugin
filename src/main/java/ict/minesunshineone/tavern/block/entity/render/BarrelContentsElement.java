@@ -19,7 +19,14 @@ public final class BarrelContentsElement {
     private Item fluid;
     private int amount;
     private boolean visible;
-    public BarrelContentsElement(Plugin plugin, BlockPos pos) { display = new ItemDisplaySlots(plugin, pos, 37); seed = pos.asLong(); }
+    public BarrelContentsElement(Plugin plugin, BlockPos pos) {
+        display = ItemDisplaySlots.builder(plugin, pos, 13)
+                .interpolationTicks(5)
+                .viewRange(0.45f)
+                .cullingBounds(3.2f, 3.2f)
+                .build();
+        seed = pos.asLong();
+    }
     public boolean rebuild(List<ItemStack> inputs, String fluidId, int amount, boolean visible) {
         this.visible = visible;
         List<Ingredient> next = new ArrayList<>();

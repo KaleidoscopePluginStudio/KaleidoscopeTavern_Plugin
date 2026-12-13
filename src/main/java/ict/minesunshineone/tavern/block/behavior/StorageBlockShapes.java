@@ -1,4 +1,5 @@
 package ict.minesunshineone.tavern.block.behavior;
+import ict.minesunshineone.tavern.TavernIds;
 
 import net.kaleidoscope.lib.block.ShapeStateCache;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
@@ -13,12 +14,26 @@ import net.momirealms.craftengine.proxy.minecraft.world.phys.AABBProxy;
 import net.momirealms.craftengine.proxy.minecraft.world.phys.shapes.ShapesProxy;
 import org.bukkit.event.*;
 import java.util.*;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Predicate;
 
 public final class StorageBlockShapes implements Listener,AutoCloseable {
     private final Predicate<String> fixedGlass;
+    private final List<Predicate<String>> extraFixedGlass = new CopyOnWriteArrayList<>();
     public StorageBlockShapes(){this(id->false);}
     public StorageBlockShapes(Predicate<String> fixedGlass){this.fixedGlass=Objects.requireNonNull(fixedGlass);}
+    public AutoCloseable registerFixedGlassPredicate(Predicate<String> predicate) {
+        Objects.requireNonNull(predicate, "predicate");
+        this.extraFixedGlass.add(predicate);
+        return () -> this.extraFixedGlass.remove(predicate);
+    }
+    private boolean isFixedGlass(String id) {
+        if (this.fixedGlass.test(id)) return true;
+        for (Predicate<String> extra : this.extraFixedGlass) {
+            if (extra.test(id)) return true;
+        }
+        return false;
+    }
     private record Shape(Object box,Map<Direction,Object> directional,Object collisionOverride) implements BlockShape {
         Shape(Object box,Map<Direction,Object> directional){this(box,directional,null);}
         private Object shape(Object state) {
@@ -57,8 +72,8 @@ public final class StorageBlockShapes implements Listener,AutoCloseable {
         try{for(var definition:CraftEngineBlocks.loadedBlocks().values()) {
             var id=definition.id().asString();
             var behavior=definition.defaultState().behavior();
-            boolean sourceGlass=this.fixedGlass.test(id)&&behavior.getFirst(DrinkBehavior.class)!=null;
-            boolean isShaker=id.equals("kaleidoscope_tavern:shaker")&&behavior.getFirst(net.kaleidoscope.lib.block.WorkstationBehavior.class)!=null;
+            boolean sourceGlass=isFixedGlass(id)&&behavior.getFirst(DrinkBehavior.class)!=null;
+            boolean isShaker=id.equals(TavernIds.SHAKER)&&behavior.getFirst(net.kaleidoscope.lib.block.WorkstationBehavior.class)!=null;
             if(!sourceGlass&&!isShaker&&behavior.getFirst(StringLightsBehavior.class)==null&&behavior.getFirst(BarCabinetBehavior.class)==null&&
                     behavior.getFirst(GlasswareHolderBehavior.class)==null&&behavior.getFirst(BottleRackBehavior.class)==null)continue;
             for(var state:definition.variantProvider().states()) {

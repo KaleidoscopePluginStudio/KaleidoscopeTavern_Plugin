@@ -9379,7 +9379,7 @@ blocks:
     states:
       properties:
         axis:
-          type: axis
+          type: string
           values:
             - x
             - z
@@ -9595,26 +9595,6 @@ blocks:
           auto_state: higher_tripwire
           model:
             path: kaleidoscope_tavern:block/deco/bell_pendant_lamp/top
-        facing=south,half=lower:
-          auto_state: higher_tripwire
-          model:
-            path: kaleidoscope_tavern:block/deco/bell_pendant_lamp/bottom
-            y: 180
-        facing=south,half=upper:
-          auto_state: higher_tripwire
-          model:
-            path: kaleidoscope_tavern:block/deco/bell_pendant_lamp/top
-            y: 180
-        facing=west,half=lower:
-          auto_state: higher_tripwire
-          model:
-            path: kaleidoscope_tavern:block/deco/bell_pendant_lamp/bottom
-            y: 270
-        facing=west,half=upper:
-          auto_state: higher_tripwire
-          model:
-            path: kaleidoscope_tavern:block/deco/bell_pendant_lamp/top
-            y: 270
       variants:
         facing=east,half=lower:
           appearance: facing=east,half=lower
@@ -9633,19 +9613,19 @@ blocks:
           settings:
             luminance: 0
         facing=south,half=lower:
-          appearance: facing=south,half=lower
+          appearance: facing=north,half=lower
           settings:
             luminance: 13
         facing=south,half=upper:
-          appearance: facing=south,half=upper
+          appearance: facing=north,half=upper
           settings:
             luminance: 0
         facing=west,half=lower:
-          appearance: facing=west,half=lower
+          appearance: facing=east,half=lower
           settings:
             luminance: 13
         facing=west,half=upper:
-          appearance: facing=west,half=upper
+          appearance: facing=east,half=upper
           settings:
             luminance: 0
     loot:
@@ -9708,26 +9688,6 @@ blocks:
           auto_state: higher_tripwire
           model:
             path: kaleidoscope_tavern:block/deco/yellow_pendant_lamp/top
-        facing=south,half=lower:
-          auto_state: higher_tripwire
-          model:
-            path: kaleidoscope_tavern:block/deco/yellow_pendant_lamp/bottom
-            y: 180
-        facing=south,half=upper:
-          auto_state: higher_tripwire
-          model:
-            path: kaleidoscope_tavern:block/deco/yellow_pendant_lamp/top
-            y: 180
-        facing=west,half=lower:
-          auto_state: higher_tripwire
-          model:
-            path: kaleidoscope_tavern:block/deco/yellow_pendant_lamp/bottom
-            y: 270
-        facing=west,half=upper:
-          auto_state: higher_tripwire
-          model:
-            path: kaleidoscope_tavern:block/deco/yellow_pendant_lamp/top
-            y: 270
       variants:
         facing=east,half=lower:
           appearance: facing=east,half=lower
@@ -9746,19 +9706,19 @@ blocks:
           settings:
             luminance: 0
         facing=south,half=lower:
-          appearance: facing=south,half=lower
+          appearance: facing=north,half=lower
           settings:
             luminance: 13
         facing=south,half=upper:
-          appearance: facing=south,half=upper
+          appearance: facing=north,half=upper
           settings:
             luminance: 0
         facing=west,half=lower:
-          appearance: facing=west,half=lower
+          appearance: facing=east,half=lower
           settings:
             luminance: 13
         facing=west,half=upper:
-          appearance: facing=west,half=upper
+          appearance: facing=east,half=upper
           settings:
             luminance: 0
     loot:
@@ -9821,26 +9781,6 @@ blocks:
           auto_state: higher_tripwire
           model:
             path: kaleidoscope_tavern:block/deco/blue_pendant_lamp/top
-        facing=south,half=lower:
-          auto_state: higher_tripwire
-          model:
-            path: kaleidoscope_tavern:block/deco/blue_pendant_lamp/bottom
-            y: 180
-        facing=south,half=upper:
-          auto_state: higher_tripwire
-          model:
-            path: kaleidoscope_tavern:block/deco/blue_pendant_lamp/top
-            y: 180
-        facing=west,half=lower:
-          auto_state: higher_tripwire
-          model:
-            path: kaleidoscope_tavern:block/deco/blue_pendant_lamp/bottom
-            y: 270
-        facing=west,half=upper:
-          auto_state: higher_tripwire
-          model:
-            path: kaleidoscope_tavern:block/deco/blue_pendant_lamp/top
-            y: 270
       variants:
         facing=east,half=lower:
           appearance: facing=east,half=lower
@@ -9859,19 +9799,19 @@ blocks:
           settings:
             luminance: 0
         facing=south,half=lower:
-          appearance: facing=south,half=lower
+          appearance: facing=north,half=lower
           settings:
             luminance: 13
         facing=south,half=upper:
-          appearance: facing=south,half=upper
+          appearance: facing=north,half=upper
           settings:
             luminance: 0
         facing=west,half=lower:
-          appearance: facing=west,half=lower
+          appearance: facing=east,half=lower
           settings:
             luminance: 13
         facing=west,half=upper:
-          appearance: facing=west,half=upper
+          appearance: facing=east,half=upper
           settings:
             luminance: 0
     loot:

@@ -19,11 +19,6 @@ blocks:
           entries:
             - type: item
               item: kaleidoscope_tavern:barrel
-              conditions:
-                - type: match_block_property
-                  properties:
-                    layer: 0
-                    index: 4
     states:
       properties:
         facing:
@@ -32,25 +27,7 @@ blocks:
         open:
           type: boolean
           default: true
-        formed:
-          type: boolean
-          default: false
-        layer:
-          type: int
-          min: 0
-          max: 2
-          default: 0
-        index:
-          type: int
-          min: 0
-          max: 8
-          default: 4
       appearances:
-        legacy:
-          state: minecraft:barrier
-          transparent: true
-          entity_renderer:
-            item: kaleidoscope_tavern:barrel
         # The composite uses ItemDisplay NONE: yaw 180 puts its outlet on the north tap face.
         north_false:
           state: minecraft:barrier
@@ -100,79 +77,101 @@ blocks:
           entity_renderer:
             item: show:kaleidoscope_tavern/barrel_open
             yaw: 90
+      variants:
+        facing=north,open=false:
+          appearance: north_false
+        facing=north,open=true:
+          appearance: north_true
+        facing=east,open=false:
+          appearance: east_false
+        facing=east,open=true:
+          appearance: east_true
+        facing=south,open=false:
+          appearance: south_false
+        facing=south,open=true:
+          appearance: south_true
+        facing=west,open=false:
+          appearance: west_false
+        facing=west,open=true:
+          appearance: west_true
+  kaleidoscope_tavern:barrel_part:
+    settings:
+      hardness: 1.5
+      resistance: 6
+      push_reaction: immoveable
+      item: kaleidoscope_tavern:barrel
+      sounds:
+        break: minecraft:block.wood.break
+        step: minecraft:block.wood.step
+        place: minecraft:block.wood.place
+        hit: minecraft:block.wood.hit
+        fall: minecraft:block.wood.fall
+    behavior:
+      type: kaleidoscope_tavern:barrel
+    loot: {}
+    states:
+      properties:
+        part:
+          type: int
+          min: 0
+          max: 25
+          default: 0
+      appearances:
         part:
           state: minecraft:barrier
           transparent: true
       variants:
-        formed=false:
-          appearance: legacy
-        formed=true,layer=0,index=4,facing=north,open=false:
-          appearance: north_false
-        formed=true,layer=0,index=4,facing=north,open=true:
-          appearance: north_true
-        formed=true,layer=0,index=4,facing=east,open=false:
-          appearance: east_false
-        formed=true,layer=0,index=4,facing=east,open=true:
-          appearance: east_true
-        formed=true,layer=0,index=4,facing=south,open=false:
-          appearance: south_false
-        formed=true,layer=0,index=4,facing=south,open=true:
-          appearance: south_true
-        formed=true,layer=0,index=4,facing=west,open=false:
-          appearance: west_false
-        formed=true,layer=0,index=4,facing=west,open=true:
-          appearance: west_true
-        formed=true,layer=0,index=0:
+        part=0:
           appearance: part
-        formed=true,layer=0,index=1:
+        part=1:
           appearance: part
-        formed=true,layer=0,index=2:
+        part=2:
           appearance: part
-        formed=true,layer=0,index=3:
+        part=3:
           appearance: part
-        formed=true,layer=0,index=5:
+        part=4:
           appearance: part
-        formed=true,layer=0,index=6:
+        part=5:
           appearance: part
-        formed=true,layer=0,index=7:
+        part=6:
           appearance: part
-        formed=true,layer=0,index=8:
+        part=7:
           appearance: part
-        formed=true,layer=1,index=0:
+        part=8:
           appearance: part
-        formed=true,layer=1,index=1:
+        part=9:
           appearance: part
-        formed=true,layer=1,index=2:
+        part=10:
           appearance: part
-        formed=true,layer=1,index=3:
+        part=11:
           appearance: part
-        formed=true,layer=1,index=4:
+        part=12:
           appearance: part
-        formed=true,layer=1,index=5:
+        part=13:
           appearance: part
-        formed=true,layer=1,index=6:
+        part=14:
           appearance: part
-        formed=true,layer=1,index=7:
+        part=15:
           appearance: part
-        formed=true,layer=1,index=8:
+        part=16:
           appearance: part
-        formed=true,layer=2,index=0:
+        part=17:
           appearance: part
-        formed=true,layer=2,index=1:
+        part=18:
           appearance: part
-        formed=true,layer=2,index=2:
+        part=19:
           appearance: part
-        formed=true,layer=2,index=3:
+        part=20:
           appearance: part
-        formed=true,layer=2,index=4:
+        part=21:
           appearance: part
-        formed=true,layer=2,index=5:
+        part=22:
           appearance: part
-        formed=true,layer=2,index=6:
+        part=23:
           appearance: part
-        formed=true,layer=2,index=7:
+        part=24:
           appearance: part
-        formed=true,layer=2,index=8:
+        part=25:
           appearance: part
   kaleidoscope_tavern:pressing_tub:
     settings:

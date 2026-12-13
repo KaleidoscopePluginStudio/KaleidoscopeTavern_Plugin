@@ -1,4 +1,5 @@
 package ict.minesunshineone.tavern.item;
+import ict.minesunshineone.tavern.TavernIds;
 
 import net.kaleidoscope.lib.item.Items;
 import ict.minesunshineone.tavern.recipe.CocktailIngredients;
@@ -22,12 +23,12 @@ public final class ShakerData {
     }
     private ShakerData() { }
     private static NamespacedKey key(String key) { return new NamespacedKey("kaleidoscope_tavern", key); }
-    public static boolean shaker(ItemStack item) { return Items.id(item).equals("kaleidoscope_tavern:shaker"); }
+    public static boolean shaker(ItemStack item) { return Items.id(item).equals(TavernIds.SHAKER); }
     public static ItemStack repairUse(ItemStack item){
         if(item==null||item.isEmpty()||!shaker(item))return null;
         Map<String,Object> current=TavernDataComponents.consumableMap(item);
         if(current==null||!"drink".equals(TavernDataComponents.consumableAnimation(current))||TavernDataComponents.consumableSeconds(current)!=3600f||TavernDataComponents.consumableHasParticles(current)||!TavernDataComponents.consumableEffectsEmpty(current)||!"minecraft:intentionally_empty".equals(TavernDataComponents.consumableSound(current)))return null;
-        ItemStack template=Items.create("kaleidoscope_tavern:shaker",1);
+        ItemStack template=Items.create(TavernIds.SHAKER,1);
         Map<String,Object> next=template==null?null:TavernDataComponents.consumableMap(template);
         if(next==null||!"none".equals(TavernDataComponents.consumableAnimation(next)))return null;
         ItemStack fixed=item.clone();

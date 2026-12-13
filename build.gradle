@@ -1,4 +1,7 @@
-plugins { id 'java' }
+plugins {
+    id 'java'
+    id 'maven-publish'
+}
 
 group = 'ict.minesunshineone'
 version = providers.gradleProperty('version').orElse('26.12.9').get()
@@ -100,6 +103,17 @@ tasks.named('test') { failOnNoDiscoveredTests = false }
     tasks.named('check') { dependsOn contract }
 }
 
+sourceSets.named('test') {
+    java.srcDir('tests')
+}
+def verifyItemLabelsMigration = tasks.register('verifyItemLabelsMigration', JavaExec) {
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass.set('ict.minesunshineone.tavern.compat.ItemLabelsMigrationTest')
+    args layout.projectDirectory.dir('pack').asFile.absolutePath
+    javaLauncher.set(javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) })
+}
+tasks.named('check') { dependsOn verifyItemLabelsMigration }
+
 tasks.named('compileCompatJava') {
     doFirst {
         if (!serverDir.isPresent() || !new File(serverHome, 'plugins/CraftEngine/libs').isDirectory()
@@ -140,4 +154,15 @@ jar {
     preserveFileTimestamps = false
     reproducibleFileOrder = true
     manifest { attributes('paperweight-mappings-namespace': 'mojang') }
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+            groupId = project.group
+            artifactId = 'kaleidoscope-tavern'
+            version = project.version
+        }
+    }
 }

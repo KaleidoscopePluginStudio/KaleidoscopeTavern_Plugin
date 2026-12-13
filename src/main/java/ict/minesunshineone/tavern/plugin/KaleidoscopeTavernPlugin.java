@@ -1,5 +1,11 @@
 package ict.minesunshineone.tavern.plugin;
+import ict.minesunshineone.tavern.TavernIds;
 
+import ict.minesunshineone.tavern.api.BarrelUseHandler;
+import ict.minesunshineone.tavern.api.DrinkShatterHandler;
+import ict.minesunshineone.tavern.api.DrinkWaterPolicy;
+import ict.minesunshineone.tavern.api.StoolVariantExtension;
+import ict.minesunshineone.tavern.api.TapSink;
 import ict.minesunshineone.tavern.item.DrinkTooltips;
 
 import net.kaleidoscope.lib.plugin.AddonPlugin;
@@ -36,8 +42,21 @@ import net.momirealms.craftengine.core.item.behavior.ItemBehaviors;
 import net.momirealms.craftengine.core.block.entity.BlockEntity;
 
 public class KaleidoscopeTavernPlugin extends AddonPlugin {
+    private static volatile KaleidoscopeTavernPlugin instance;
     private final java.util.Set<ict.minesunshineone.tavern.block.behavior.ConnectionLifecycle> connectionUpdates=java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private final java.util.List<TapSink> tapSinks = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private final java.util.List<BarrelUseHandler> barrelUseHandlers = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private final java.util.List<java.util.function.Function<Key, String>> bottlePopSoundProviders = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private final java.util.List<DrinkWaterPolicy> drinkWaterPolicies = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private final java.util.List<DrinkShatterHandler> drinkShatterHandlers = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private final java.util.List<net.kaleidoscope.lib.effect.EffectProfiles.LegacySecondProfile> extraLegacySecondProfiles = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private final java.util.List<String> extraConsumableNamespaces = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private final java.util.List<net.kaleidoscope.lib.recipe.RecipeHub.Station> extraRecipeStations = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private final java.util.List<Runnable> extraShapeUnloadHooks = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private final java.util.List<java.util.function.Consumer<org.bukkit.command.CommandSender>> extraStatusProviders = new java.util.concurrent.CopyOnWriteArrayList<>();
+    public static KaleidoscopeTavernPlugin instance() { return instance; }
     private ict.minesunshineone.tavern.compat.ItemLabels itemLabels;
+    private net.kaleidoscope.lib.recipe.SourceRecipeDiscovery recipeDiscovery;
     private TavernEffects effects;
     private ict.minesunshineone.tavern.block.entity.Chalkboards chalkboards;
     private ict.minesunshineone.tavern.block.entity.TextBoards textBoards;
@@ -82,12 +101,147 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
     public BarrelRecipes barrelRecipes() { return barrelRecipes; }
     public BarrelFluids barrelFluids() { return barrelFluids; }
     public TavernEffects effects() { return effects; }
-    public boolean tryBarrelUse(org.bukkit.entity.Player player, BarrelController controller, org.bukkit.Location at) { return false; }
-    public String bottlePopSound(Key profile) { return "kaleidoscope_tavern:block.holder.pop"; }
-    public boolean retainDrinkWater(String itemId, boolean waterlogged, boolean manualPickup) { return waterlogged; }
+    public ict.minesunshineone.tavern.item.StoolSeats stoolSeats() { return stoolSeats; }
+    public ict.minesunshineone.tavern.block.behavior.StorageBlockShapes storageBlockShapes() { return cabinetNative; }
+    public DrinkTooltips drinkTooltips() { return drinkTooltips; }
+    public ict.minesunshineone.tavern.compat.ItemLabels itemLabels() { return itemLabels; }
+
+    public java.util.List<TapSink> tapSinks() { return tapSinks; }
+
+    public AutoCloseable registerTapSink(TapSink sink) {
+        java.util.Objects.requireNonNull(sink, "sink");
+        tapSinks.add(sink);
+        return () -> tapSinks.remove(sink);
+    }
+
+    public AutoCloseable registerBarrelUseHandler(BarrelUseHandler handler) {
+        java.util.Objects.requireNonNull(handler, "handler");
+        barrelUseHandlers.add(handler);
+        return () -> barrelUseHandlers.remove(handler);
+    }
+
+    public AutoCloseable registerBottlePopSound(java.util.function.Function<Key, String> provider) {
+        java.util.Objects.requireNonNull(provider, "provider");
+        bottlePopSoundProviders.add(provider);
+        return () -> bottlePopSoundProviders.remove(provider);
+    }
+
+    public AutoCloseable registerDrinkWaterPolicy(DrinkWaterPolicy policy) {
+        java.util.Objects.requireNonNull(policy, "policy");
+        drinkWaterPolicies.add(policy);
+        return () -> drinkWaterPolicies.remove(policy);
+    }
+
+    public AutoCloseable registerDrinkShatterHandler(DrinkShatterHandler handler) {
+        java.util.Objects.requireNonNull(handler, "handler");
+        drinkShatterHandlers.add(handler);
+        return () -> drinkShatterHandlers.remove(handler);
+    }
+
+    public AutoCloseable registerStoolVariant(StoolVariantExtension extension) {
+        return ict.minesunshineone.tavern.block.behavior.StoolBehavior.registerVariant(extension);
+    }
+
+    public AutoCloseable registerLegacySecondProfile(net.kaleidoscope.lib.effect.EffectProfiles.LegacySecondProfile profile) {
+        java.util.Objects.requireNonNull(profile, "profile");
+        extraLegacySecondProfiles.add(profile);
+        return () -> extraLegacySecondProfiles.remove(profile);
+    }
+
+    public AutoCloseable registerConsumableNamespace(String namespace) {
+        java.util.Objects.requireNonNull(namespace, "namespace");
+        String prefix = namespace.endsWith(":") ? namespace : namespace + ":";
+        extraConsumableNamespaces.add(prefix);
+        return () -> extraConsumableNamespaces.remove(prefix);
+    }
+
+    public boolean isTrackedConsumableNamespace(String itemId) {
+        if (itemId == null) return false;
+        if (itemId.startsWith(namespace() + ":")) return true;
+        for (String prefix : extraConsumableNamespaces) {
+            if (itemId.startsWith(prefix)) return true;
+        }
+        return false;
+    }
+
+    public AutoCloseable registerExtraRecipeStation(net.kaleidoscope.lib.recipe.RecipeHub.Station station) {
+        java.util.Objects.requireNonNull(station, "station");
+        extraRecipeStations.add(station);
+        if (isEnabled()) {
+            registerTavernRecipeHub();
+        }
+        return () -> {
+            extraRecipeStations.remove(station);
+            if (isEnabled()) {
+                registerTavernRecipeHub();
+            }
+        };
+    }
+
+    public void refreshRecipeHub() {
+        if (isEnabled()) {
+            registerTavernRecipeHub();
+        }
+    }
+
+    public void refreshTooltips() {
+        if (drinkTooltips != null) {
+            drinkTooltips.reloadConfig();
+        }
+    }
+
+    public AutoCloseable registerShapeUnloadHook(Runnable hook) {
+        java.util.Objects.requireNonNull(hook, "hook");
+        extraShapeUnloadHooks.add(hook);
+        return () -> extraShapeUnloadHooks.remove(hook);
+    }
+
+    public AutoCloseable registerAdditionalStatusProvider(java.util.function.Consumer<org.bukkit.command.CommandSender> provider) {
+        java.util.Objects.requireNonNull(provider, "provider");
+        extraStatusProviders.add(provider);
+        return () -> extraStatusProviders.remove(provider);
+    }
+
+    /** Pluggable shaker ingredient rhombus color lookup (-1 for non-colored item icons). */
+    public int resolveShakerIngredientColor(org.bukkit.inventory.ItemStack item) {
+        if (item == null || item.isEmpty() || cocktailIngredients == null) return -1;
+        var definition = cocktailIngredients.get(net.kaleidoscope.lib.item.Items.id(item));
+        return definition == null ? -1 : definition.color();
+    }
+
+    public boolean tryBarrelUse(org.bukkit.entity.Player player, BarrelController controller, org.bukkit.Location at) {
+        for (BarrelUseHandler handler : barrelUseHandlers) {
+            if (handler.onBarrelUse(player, controller, at)) return true;
+        }
+        return false;
+    }
+
+    public String bottlePopSound(Key profile) {
+        for (var provider : bottlePopSoundProviders) {
+            String sound = provider.apply(profile);
+            if (sound != null && !sound.isEmpty()) return sound;
+        }
+        return "kaleidoscope_tavern:block.holder.pop";
+    }
+
+    public boolean retainDrinkWater(String itemId, boolean waterlogged, boolean manualPickup) {
+        for (DrinkWaterPolicy policy : drinkWaterPolicies) {
+            Boolean decision = policy.retainWater(itemId, waterlogged, manualPickup);
+            if (decision != null) return decision;
+        }
+        return waterlogged;
+    }
+
+    public boolean handleDrinkShatter(org.bukkit.block.Block block, net.momirealms.craftengine.core.world.BlockPos pos, String itemId) {
+        for (DrinkShatterHandler handler : drinkShatterHandlers) {
+            if (handler.onShatter(block, pos, itemId)) return true;
+        }
+        return false;
+    }
     public String namespace() { return "kaleidoscope_tavern"; }
     public String commandName() { return "kt"; }
     @Override protected boolean useManagedContentInstaller() { return true; }
+    @Override protected int requiredLibApiLevel() { return 2; }
     protected String recipeHubTitle() { return "森罗酒馆"; }
     protected java.util.List<String> recipeHubDescription() {
         return java.util.List.of("酒桶酿造、压榨桶踩踏、调酒器摇制与龙头采集");
@@ -97,6 +251,7 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
         var stations = new java.util.ArrayList<net.kaleidoscope.lib.recipe.RecipeHub.Station>();
         ict.minesunshineone.tavern.recipe.TavernRecipeHub.registerBaseStations(this, stations);
         registerExtraRecipeStations(stations);
+        stations.addAll(extraRecipeStations);
         registerRecipeHub(recipeHubTitle(), "kaleidoscope_tavern:barrel", recipeHubDescription(), stations);
     }
     protected final void openRecipeCommand(org.bukkit.command.CommandSender sender, String[] args) {
@@ -134,9 +289,18 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
     }
     private ict.minesunshineone.tavern.compat.SourceDrinkEffectProfiles sourceDrinkEffects;
     @Override protected net.kaleidoscope.lib.effect.EffectProfiles.LegacySecondProfile legacySecondProfiles() {
-        return sourceDrinkEffects::matches;
+        return (path, item, profile) -> {
+            if (sourceDrinkEffects != null && sourceDrinkEffects.matches(path, item, profile)) {
+                return true;
+            }
+            for (var extra : extraLegacySecondProfiles) {
+                if (extra.matches(path, item, profile)) return true;
+            }
+            return false;
+        };
     }
     @Override public void onLoad() {
+        instance = this;
         checkDuplicatePluginJars();
         super.onLoad();
         try {
@@ -175,6 +339,7 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
         sender.sendMessage("CE酒桶配方=" + barrelRecipes.all().size() + ", 压汁桶配方=" + pressingRecipes.all().size() + ", 已加载饮品/容器方块=" + drinks);
         if (grapeWorldgen != null) sender.sendMessage("葡萄自然生成配置=" + grapeWorldgen.profileCount() + ", 原生树记录=" + grapeWorldgen.boundTreeCount() + ", 就绪=" + grapeWorldgen.generationReady());
         if (cabinetNative != null) sender.sendMessage("灯串原生轮廓绑定="+cabinetNative.lightStates()+"状态；持续挖掘就绪="+(lightMining!=null&&lightMining.ready()));
+        for (var provider : extraStatusProviders) provider.accept(sender);
     }
     @Override protected java.util.List<String> additionalRecipeDescriptions(String station) {
         var descriptions = new java.util.ArrayList<String>();
@@ -203,7 +368,8 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
         try{int count=applyConsumptionGuards(content,java.util.Set.of(namespace()),namespace());if(count>0)getLogger().info("Protected "+count+" Tavern consumables with CE provider guards; original files backed up.");}
         catch(java.io.IOException error){throw new IllegalStateException("Cannot migrate Tavern consumption guards; original configuration retained",error);}
         super.onEnable();
-        getServer().getPluginManager().registerEvents(new ict.minesunshineone.tavern.recipe.TavernRecipeDiscovery(this),this);
+        recipeDiscovery = new net.kaleidoscope.lib.recipe.SourceRecipeDiscovery(this, namespace());
+        getServer().getPluginManager().registerEvents(recipeDiscovery, this);
         itemLabels=new ict.minesunshineone.tavern.compat.ItemLabels(this);itemLabels.start();
         chalkboards=new ict.minesunshineone.tavern.block.entity.Chalkboards(this);
         textBoards=new ict.minesunshineone.tavern.block.entity.TextBoards(this);
@@ -232,7 +398,12 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
         BlockBehaviors.register(Key.of("kaleidoscope_tavern:table"),(block,section)->{var table=new ict.minesunshineone.tavern.block.behavior.TableBehavior(block,this);connectionUpdates.add(table);return table;});
         getServer().getPluginManager().registerEvents(new org.bukkit.event.Listener(){
             @org.bukkit.event.EventHandler(priority=org.bukkit.event.EventPriority.MONITOR)
-            public void reload(net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent event){connectionUpdates.removeIf(behavior->{behavior.clearPending(true);return !behavior.currentDefinition();});}
+            public void reload(net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent event){
+                connectionUpdates.removeIf(behavior->{behavior.clearPending(true);return !behavior.currentDefinition();});
+                ict.minesunshineone.tavern.block.entity.BottleStorageController.refreshAll();
+                ict.minesunshineone.tavern.block.entity.GlasswareHolderController.refreshAll();
+                ict.minesunshineone.tavern.block.entity.BarCabinetController.refreshAll();
+            }
         },this);
         BlockBehaviors.register(Key.of("kaleidoscope_tavern:pendant_lamp"),ict.minesunshineone.tavern.block.behavior.PendantLampBehavior::new);
         BlockBehaviors.register(Key.of("kaleidoscope_tavern:incense"),(block,section)->new ict.minesunshineone.tavern.block.behavior.IncenseBehavior(block,this,section));
@@ -247,7 +418,7 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
         getServer().getPluginManager().registerEvents(paintingShapes, this);
         paintingClientShapes = new ict.minesunshineone.tavern.block.PaintingClientShapes(this);
         getServer().getPluginManager().registerEvents(paintingClientShapes, this);
-        shapeUnload=new net.kaleidoscope.lib.block.NativeShapeUnload(()->{if(lightMining!=null)lightMining.suspend();},cabinetNative::close,stoolNative::close,grapeShapes::close,paintingShapes::close);
+        shapeUnload=new net.kaleidoscope.lib.block.NativeShapeUnload(()->{if(lightMining!=null)lightMining.suspend();for(Runnable hook:extraShapeUnloadHooks)hook.run();},cabinetNative::close,stoolNative::close,grapeShapes::close,paintingShapes::close);
         grapeWorldgen = new ict.minesunshineone.tavern.worldgen.WildVineWorldgen(this);
         registerManagedParser(grapeWorldgen);
         getServer().getPluginManager().registerEvents(grapeWorldgen, this);
@@ -267,7 +438,7 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
         BlockBehaviors.register(Key.of("kaleidoscope_tavern:pressing_tub"), (block, section) -> new PressingTubBehavior(block, this));
         BlockBehaviors.register(Key.of("kaleidoscope_tavern:tap"), (block, section) -> new TapBehavior(block, this));
         ItemBehaviors.register(Key.of("kaleidoscope_tavern:drink"), (pack, path, id, section) -> new DrinkItemBehavior(section.getNonNullIdentifier("block"), section.getBoolean("drinkable", true)));
-        ItemBehaviors.register(Key.of("kaleidoscope_tavern:shaker"), (pack, path, id, section) -> new ShakerItemBehavior(section.getNonNullIdentifier("block"), this));
+        ItemBehaviors.register(Key.of(TavernIds.SHAKER), (pack, path, id, section) -> new ShakerItemBehavior(section.getNonNullIdentifier("block"), this));
         getServer().getPluginManager().registerEvents(new BarrelEvents(), this);
         getServer().getPluginManager().registerEvents(new DrinkEvents(this), this);
         getServer().getPluginManager().registerEvents(new VanillaBottleListener(this), this);
@@ -292,6 +463,7 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
         foodReturns = new net.kaleidoscope.lib.util.DeferredItemReturns(this,getDataFolder().toPath().resolve("pending-food-containers-v1.tsv"));
         getServer().getPluginManager().registerEvents(shakerListener, this);
         shakerOverlay=new ict.minesunshineone.tavern.item.ShakerOverlay(this);shakerOverlay.start();
+        net.kaleidoscope.lib.hud.BlockHudService.instance().register(this, new ict.minesunshineone.tavern.item.TavernBlockHud(this));
         TavernListener listener = new TavernListener(this);
         registerConsumption(listener::consume);
         npcDrinks=new ict.minesunshineone.tavern.item.NpcDrinkConsumption(this, shakerListener::nativeUseTick);npcDrinks.install();
@@ -362,7 +534,7 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
         return false;
     }
 
-    private static int applyConsumptionGuards(java.nio.file.Path content, java.util.Set<String> namespaces, String ownerNamespace) throws java.io.IOException {
+    public static int applyConsumptionGuards(java.nio.file.Path content, java.util.Set<String> namespaces, String ownerNamespace) throws java.io.IOException {
         java.nio.file.Path root = content.toRealPath();
         java.nio.file.Path configDir = root.resolve("configuration");
         java.util.Map<java.nio.file.Path, byte[]> beforeByFile = new java.util.LinkedHashMap<>();
@@ -405,10 +577,13 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
     @Override public void onDisable() {
         try (var unload=shapeUnload;var nativeCabinets=cabinetNative;var nativeStools=stoolNative;var nativePaintings=paintingShapes;var seats=stoolSeats;var rackParticles=circularRackParticles;
              var clientPaintings=paintingClientShapes;var effectSystems=effects;var npcDrinkBridge=npcDrinks;var shaker=shakerListener;var bottleActions=bottleDispenser;var pressingActions=pressingTubDispenser;var shakerHud=shakerOverlay;var projectiles=molotovs;var vines=grapeShapes;var worldgen=grapeWorldgen;
-             var items=cabinetItems;var labels=itemLabels;var worn=wornLights;var chalk=chalkboards;var tips=drinkTooltips;var mining=lightMining;var incense=incenseParticles;var text=textBoards) {
+             var items=cabinetItems;var labels=itemLabels;var discovery=recipeDiscovery;var worn=wornLights;var chalk=chalkboards;var tips=drinkTooltips;var mining=lightMining;var incense=incenseParticles;var text=textBoards) {
             try{connectionUpdates.forEach(behavior->behavior.clearPending(false));}finally{connectionUpdates.clear();}
             ict.minesunshineone.tavern.compat.ItemLabels.clearTemplates();
             // Every scope must close even when an earlier native reset fails.
-        } finally {super.onDisable();}
+        } finally {
+            if (instance == this) instance = null;
+            super.onDisable();
+        }
     }
 }

@@ -1,4 +1,5 @@
 package ict.minesunshineone.tavern.block.behavior;
+import ict.minesunshineone.tavern.TavernIds;
 
 import net.kaleidoscope.lib.effect.EffectProfiles.Effect;
 import ict.minesunshineone.tavern.block.entity.DrinkController;
@@ -50,12 +51,14 @@ public final class DrinkEvents implements Listener {
                 ||storage.getBlockEntityAtIfLoaded(pos,false)!=entity||!controller.matches(state,before))return;
         var contents = controller.shatter();
         if(contents==null)return;
-        if (controller.itemId().equals("kaleidoscope_tavern:molotov") && plugin.molotovs() != null)
+        if (controller.itemId().equals(TavernIds.MOLOTOV) && plugin.molotovs() != null)
             plugin.molotovs().stationary(block.getLocation().add(.5, .5, .5), shooter);
         if (behavior.bottled) contents.stream().max(Comparator.comparingInt(DrinkData::quality)).filter(item -> DrinkData.quality(item) > 0)
                 .ifPresent(item -> DrinkSplash.spawn(plugin, block.getLocation(), item, DrinkData.quality(item), shooter));
-        block.getWorld().playSound(block.getLocation(), "minecraft:block.glass.break", 1, 1);
-        block.getWorld().spawnParticle(Particle.BLOCK, block.getLocation().add(0.5, 0.5, 0.5), 24, 0.2, 0.3, 0.2, Material.GLASS.createBlockData());
+        if (!plugin.handleDrinkShatter(block, pos, controller.itemId())) {
+            block.getWorld().playSound(block.getLocation(), "minecraft:block.glass.break", 1, 1);
+            block.getWorld().spawnParticle(Particle.BLOCK, block.getLocation().add(0.5, 0.5, 0.5), 24, 0.2, 0.3, 0.2, Material.GLASS.createBlockData());
+        }
     }
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void splash(PotionSplashEvent event) {
@@ -64,8 +67,13 @@ public final class DrinkEvents implements Listener {
         try { effects = DrinkSplash.effects(event.getPotion()); }
         catch (RuntimeException error) { plugin.getLogger().warning("Invalid persisted drink splash data: " + error.getMessage()); return; }
         if (effects.isEmpty()) return;
+        java.util.function.Predicate<String> isInstant = id -> {
+            if (plugin.effects().instant(id)) return true;
+            var def = net.kaleidoscope.lib.effect.EffectService.instance().definition(id);
+            return def != null && def.instant();
+        };
         for (LivingEntity target : event.getAffectedEntities()) {
-            List<Effect> scaled = scaledEffects(effects, event.getIntensity(target), plugin.effects()::instant);
+            List<Effect> scaled = scaledEffects(effects, event.getIntensity(target), isInstant);
             if (!scaled.isEmpty()) target.getScheduler().run(plugin, task -> plugin.effectProfiles().applyEffects(target, scaled, plugin.effects()), null);
         }
     }
