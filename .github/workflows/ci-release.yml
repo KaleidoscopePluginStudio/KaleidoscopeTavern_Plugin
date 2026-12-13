@@ -103,7 +103,7 @@ jobs:
         run: |
           VER="${{ steps.meta.outputs.version }}"
           chmod +x gradlew
-          ./gradlew :lib:publishToMavenLocal :plugin:publishToMavenLocal \
+          ./gradlew :lib:publishToMavenLocal \
             -PserverDir="${{ runner.temp }}/ci-server" \
             -Pversion="${VER}" \
             -PlibVersion="${VER}" \
@@ -118,7 +118,6 @@ jobs:
             -PserverDir="${{ runner.temp }}/ci-server" \
             -Pversion="${VER}" \
             -PkaleidoscopeLibVersion="${VER}" \
-            -PkaleidoscopeCookeryVersion="${VER}" \
             -PincludeResourcePack=true \
             --no-daemon --no-configuration-cache
           cp "build/libs/KaleidoscopeTavernPlugin-${VER}.jar" "dist-release/KaleidoscopeTavernPlugin-${VER}.jar"
@@ -127,7 +126,6 @@ jobs:
             -PserverDir="${{ runner.temp }}/ci-server" \
             -Pversion="${VER}" \
             -PkaleidoscopeLibVersion="${VER}" \
-            -PkaleidoscopeCookeryVersion="${VER}" \
             -PincludeResourcePack=false \
             --no-daemon --no-configuration-cache
           cp "build/libs/KaleidoscopeTavernPlugin-${VER}.jar" "dist-release/KaleidoscopeTavernPlugin-${VER}-slim.jar"

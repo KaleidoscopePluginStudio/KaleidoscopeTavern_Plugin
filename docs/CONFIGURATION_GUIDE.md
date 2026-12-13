@@ -136,7 +136,7 @@ CraftEngine 玩法配置与资产统一释放至 `plugins/CraftEngine/resources/
 
 ```yaml
 namespace: kaleidoscope_tavern
-version: 26.12.12
+version: 26.12.14
 ```
 
 ```
