@@ -5,6 +5,8 @@ import ict.minesunshineone.tavern.block.entity.SofaNeighborhood;
 import ict.minesunshineone.tavern.block.entity.SofaRules;
 import ict.minesunshineone.tavern.item.StoolSeats;
 import java.util.HashSet;
+import net.kaleidoscope.lib.block.BlockControllers;
+import net.kaleidoscope.lib.block.StructureNeighbors;
 import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.util.BlockStateUtils;
 import net.momirealms.craftengine.bukkit.util.DirectionUtils;
@@ -53,7 +55,7 @@ public final class SofaBehavior extends StoolBehavior {
     @Override public ImmutableBlockState updateStateForPlacement(BlockPlaceContext context, ImmutableBlockState state) {
         var next = super.updateStateForPlacement(context, state);
         if (next == null || !stateManaged) return next;
-        var facing = next.get(next.<Direction>getProperty("facing"));
+        var facing = StructureNeighbors.facing(next);
         String connection = SofaNeighborhood.initialConnection(seats, context.getLevel().storageWorld(),
                 context.getClickedPos(), facing);
         return connection == null ? next : next.with(next.<String>getProperty("connection"), connection);
@@ -66,12 +68,10 @@ public final class SofaBehavior extends StoolBehavior {
         if (stateManaged || !seats.active() || !LevelProxy.CLASS.isInstance(args[0])) return;
         var world = LevelProxy.INSTANCE.getWorld(args[0]);
         var pos = LocationUtils.fromBlockPos(args[1]);
-        int x = pos.x() >> 4, z = pos.z() >> 4;
-        if (world == null || !Bukkit.isOwnedByCurrentRegion(world, x, z) || !world.isChunkLoaded(x, z)) return;
+        if (!BlockControllers.owned(world, pos)) return;
         var level = BukkitAdaptor.adapt(world).storageWorld();
-        var chunk = level == null ? null : level.getChunkAtIfLoaded(pos);
         var state = BlockStateUtils.getOptionalCustomBlockState(args[2]).orElse(null);
-        if (chunk == null || !chunk.isActivated() || state == null || state.owner().value() != blockDefinition
+        if (!BlockControllers.activated(level, pos) || state == null || state.owner().value() != blockDefinition
                 || level.getBlockStateAtIfLoaded(pos) != state) return;
         Direction looking = Direction.NORTH; // CE's default for a context without a player
         if (args[3] != null) {

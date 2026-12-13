@@ -1,4 +1,5 @@
 package ict.minesunshineone.tavern.item;
+import net.kaleidoscope.lib.block.BlockControllers;
 import ict.minesunshineone.tavern.TavernIds;
 
 import net.kaleidoscope.lib.hud.ClientEnhancedHandshake;
@@ -8,7 +9,6 @@ import net.kaleidoscope.lib.scheduler.SafeScheduler;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import ict.minesunshineone.tavern.recipe.MixologyRules;
 import ict.minesunshineone.tavern.block.entity.ShakerController;
-import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.util.ItemStackUtils;
 import net.momirealms.craftengine.core.item.component.DataComponentKeys;
@@ -79,7 +79,8 @@ public final class ShakerListener implements Listener,AutoCloseable {
     @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
     public void drops(BlockBreakEvent event){
         var block=event.getBlock();var state=CraftEngineBlocks.getCustomBlockState(block);if(state==null||!state.owner().value().id().asString().equals(TavernIds.SHAKER))return;
-        var entity=BukkitAdaptor.adapt(block.getWorld()).storageWorld().getBlockEntityAtIfLoaded(new BlockPos(block.getX(),block.getY(),block.getZ()));var controller=entity==null?null:entity.controller.get(ShakerController.class,0);
+        var controller = BlockControllers.existing(block.getWorld(),
+                new BlockPos(block.getX(), block.getY(), block.getZ()), ShakerController.class);
         if(controller!=null)controller.suppressDrops(!event.isDropItems()||event.getPlayer().getGameMode()==GameMode.CREATIVE);
     }
     @EventHandler(priority=EventPriority.HIGHEST)

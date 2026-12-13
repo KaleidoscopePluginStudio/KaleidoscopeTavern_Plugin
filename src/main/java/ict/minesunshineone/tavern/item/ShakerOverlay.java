@@ -1,5 +1,7 @@
 package ict.minesunshineone.tavern.item;
 
+import net.kaleidoscope.lib.hud.BlockHudAccess;
+import net.kaleidoscope.lib.block.BlockControllers;
 import ict.minesunshineone.tavern.effect.TavernAttributes;
 import net.kaleidoscope.lib.hud.ClientEnhancedHandshake;
 import net.kaleidoscope.lib.item.Items;
@@ -10,7 +12,6 @@ import ict.minesunshineone.tavern.recipe.CocktailIngredients;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.*;
-import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.core.plugin.CraftEngine;
 import net.momirealms.craftengine.core.world.BlockPos;
 import org.bukkit.*;
@@ -68,10 +69,14 @@ public final class ShakerOverlay implements Listener,AutoCloseable {
         var eye=player.getEyeLocation();var direction=eye.getDirection();var end=eye.clone().add(direction.clone().multiply(range));var world=player.getWorld();
         int minX=(int)Math.floor(Math.min(eye.getX(),end.getX())-1)>>4,maxX=(int)Math.floor(Math.max(eye.getX(),end.getX())+1)>>4,minZ=(int)Math.floor(Math.min(eye.getZ(),end.getZ())-1)>>4,maxZ=(int)Math.floor(Math.max(eye.getZ(),end.getZ())+1)>>4;
         if(!ShakerController.hasInRange(world,minX,maxX,minZ,maxZ))return null;
-        for(int x=minX;x<=maxX;x++)for(int z=minZ;z<=maxZ;z++)if(!world.isChunkLoaded(x,z)||!Bukkit.isOwnedByCurrentRegion(world,x,z))return null;
-        var hit=world.rayTraceBlocks(eye,direction,blocks,FluidCollisionMode.NEVER,false);if(hit==null||hit.getHitBlock()==null)return null;
-        var block=hit.getHitBlock();var storage=BukkitAdaptor.adapt(world).storageWorld();var entity=storage==null?null:storage.getBlockEntityAtIfLoaded(new BlockPos(block.getX(),block.getY(),block.getZ()));
-        var shaker=entity==null||!entity.isValid()?null:entity.controller.get(ShakerController.class,0);if(shaker==null)return null;
+        if (!BlockHudAccess.ownedSearchArea(world, Math.min(eye.getX(), end.getX()) - 1,
+                Math.min(eye.getZ(), end.getZ()) - 1, Math.max(eye.getX(), end.getX()) + 1,
+                Math.max(eye.getZ(), end.getZ()) + 1)) return null;
+        var hit = world.rayTraceBlocks(eye, direction, blocks, FluidCollisionMode.NEVER, false);
+        if (hit == null || hit.getHitBlock() == null) return null;
+        var block = hit.getHitBlock();
+        var shaker = BlockControllers.existing(world, new BlockPos(block.getX(), block.getY(), block.getZ()), ShakerController.class);
+        if (shaker == null || !BlockHudAccess.canView(player, block.getLocation())) return null;
         Object vehicle=ItemCompatBridge.INSTANCE.rootVehicle(player);
         var obstruction=entities<=0?null:world.rayTraceEntities(eye,direction,entities,0,actor->actor!=player&&selectable(actor,vehicle));
         if(obstruction!=null&&obstruction.getHitPosition().distanceSquared(eye.toVector())<hit.getHitPosition().distanceSquared(eye.toVector()))return null;

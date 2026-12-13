@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'ict.minesunshineone'
-version = providers.gradleProperty('version').orElse('26.12.12').get()
+version = providers.gradleProperty('version').orElse('26.12.14').get()
 
 repositories {
     mavenLocal()
@@ -14,7 +14,7 @@ repositories {
 }
 
 def craftEngineVersion = providers.gradleProperty('craftEngineVersion').orElse('26.11').get()
-def kaleidoscopeLibVersion = providers.gradleProperty('kaleidoscopeLibVersion').orElse('26.12.12').get()
+def kaleidoscopeLibVersion = providers.gradleProperty('kaleidoscopeLibVersion').orElse('26.12.14').get()
 def includeResourcePack = providers.gradleProperty('includeResourcePack').map { it.toBoolean() }.orElse(false).get()
 def serverDir = providers.gradleProperty('serverDir').orElse(providers.environmentVariable('KALEIDOSCOPE_SERVER_DIR'))
 def serverHome = file(serverDir.orElse('local-server').get())
@@ -94,7 +94,7 @@ sourceSets.named('test') {
     runtimeClasspath += sourceSets.main.compileClasspath
 }
 tasks.named('test') { failOnNoDiscoveredTests = false }
-['block.entity.BarrelFermentationTest', 'block.entity.SofaRuntimeTest', 'block.entity.render.BoardTextElementTest', 'item.DrinkLoreTest'].each { entry ->
+['block.entity.BarrelFermentationTest', 'block.entity.SofaRuntimeTest', 'block.entity.render.BoardTextElementTest', 'item.DrinkLoreTest', 'item.TavernBlockHudTest'].each { entry ->
     def contract = tasks.register('verify' + entry.tokenize('.').last(), JavaExec) {
         classpath = sourceSets.test.runtimeClasspath
         mainClass.set('ict.minesunshineone.tavern.' + entry)

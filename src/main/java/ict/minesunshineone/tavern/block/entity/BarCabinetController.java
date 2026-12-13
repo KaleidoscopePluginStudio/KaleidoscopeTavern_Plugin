@@ -1,5 +1,6 @@
 package ict.minesunshineone.tavern.block.entity;
 
+import net.kaleidoscope.lib.item.Items;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import ict.minesunshineone.tavern.recipe.CabinetItems;
 import ict.minesunshineone.tavern.block.entity.render.BarCabinetContents;
@@ -166,11 +167,11 @@ public final class BarCabinetController extends BlockEntityController {
         System.arraycopy(restored,0,items,0,2);for(int index=0;index<2;index++){epochs[index]++;removed[index]=null;admitted[index]=null;}
         wide=data.getBoolean("wide",false)&&!items[0].isEmpty();dirty=true;if(LOADED.contains(this))sync();
     }
-    private boolean accepts(int index,ItemStack stack) {
+    private boolean accepts(int index,Item stack) {
         if(!owned()||index<0||index>1||stack.isEmpty())return false;
-        var kind=plugin.cabinetItems().kind(profile,stack);
+        var kind=plugin.cabinetItems().classify(profile,stack);
         boolean accepts=kind!=CabinetItems.Kind.NONE&&BarCabinetRules.acceptsSlot(index,kind==CabinetItems.Kind.IRREGULAR,wide,!items[0].isEmpty(),!items[1].isEmpty());
-        if(accepts){admitted[index]=new Admission(ItemStackUtils.wrap(stack).id(),kind,epochs[index],world().getGameTime());}
+        if(accepts){admitted[index]=new Admission(stack.id(),kind,epochs[index],world().getGameTime());}
         return accepts;
     }
     private final class Container implements BukkitContainer,WorldlyContainer,InventoryHolder {
@@ -194,10 +195,10 @@ public final class BarCabinetController extends BlockEntityController {
             }
             if(stack.isEmpty()){slot(index,stack);return;}
             if(stack.getAmount()>1)throw new IllegalArgumentException("Cabinet slots hold one item");
-            var kind=plugin.cabinetItems().kind(profile,stack);Key id=ItemStackUtils.wrap(stack).id();var admission=admitted[index];
+            var kind=plugin.cabinetItems().classify(profile,value);Key id=value.id();var admission=admitted[index];
             // A validated hopper insertion must survive a CE reload beginning before its setter.
             if(kind==CabinetItems.Kind.NONE&&admission!=null&&admission.tick==now&&admission.epoch==epochs[index]&&admission.id.equals(id))kind=admission.kind;
-            if(kind==CabinetItems.Kind.NONE&&!items[index].isEmpty()&&ItemStackUtils.wrap(items[index]).id().equals(id))kind=wide&&index==0?CabinetItems.Kind.IRREGULAR:CabinetItems.Kind.NORMAL;
+            if(kind==CabinetItems.Kind.NONE&&!items[index].isEmpty()&&Items.key(items[index]).equals(id))kind=wide&&index==0?CabinetItems.Kind.IRREGULAR:CabinetItems.Kind.NORMAL;
             boolean irregular=kind==CabinetItems.Kind.IRREGULAR;
             if(kind==CabinetItems.Kind.NONE||!BarCabinetRules.acceptsSlot(index,irregular,index!=0&&wide,index!=0&&!items[0].isEmpty(),index!=1&&!items[1].isEmpty()))throw new IllegalArgumentException("Invalid cabinet slot replacement");
             slot(index,stack,irregular||index!=0&&wide);
@@ -210,7 +211,7 @@ public final class BarCabinetController extends BlockEntityController {
         @Override public List<Item> contents(){return List.of(getItem(0),getItem(1));}
         @Override public WorldPosition position(){return blockEntity.world==null?null:new WorldPosition(blockEntity.world.world(),blockEntity.pos.x(),blockEntity.pos.y(),blockEntity.pos.z());}
         @Override public int[] getSlotsForFace(Direction side){return owned()?ALL_SLOTS:EMPTY_SLOTS;}
-        @Override public boolean canPlaceItem(int index,Item item){return accepts(index,item.isEmpty()?ItemStack.empty():(ItemStack)item.platformItem());}
+        @Override public boolean canPlaceItem(int index,Item item){return accepts(index,item);}
         @Override public boolean canPlaceItemThroughFace(int index,Item item,Direction side){return canPlaceItem(index,item);}
         @Override public boolean canTakeItemThroughFace(int index,Item item,Direction side){return owned()&&index>=0&&index<2&&items[index].getAmount()==1;}
         @Override public void onOpen(HumanEntity player){ }

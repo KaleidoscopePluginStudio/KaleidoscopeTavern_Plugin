@@ -16,5 +16,5 @@ public final class BoardAnchorPart extends BlockEntityController {
     @Override public void saveCustomData(CompoundTag data){if(owner!=null)data.putString("board_owner",owner.toString());data.putBoolean("board_upper",upper);}
     @Override public void loadCustomData(CompoundTag data){String value=data.getString("board_owner","");owner=value.isEmpty()?null:UUID.fromString(value);upper=data.getBoolean("board_upper",false);}
     @Override public void onLoad(){if(owner!=null)BoardAnchors.partLoaded(owner);}
-    @Override public void onRemove(){if(owner!=null)BoardAnchors.removed(owner);}
+    @Override public void onRemove(){if(owner!=null)BoardAnchors.removed(owner,upper);}
 }

@@ -246,7 +246,7 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
         return java.util.List.of("barrel", "barrel_part", "pressing_tub", "bar_cabinet", "grape_crop");
     }
 
-    @Override protected int requiredLibApiLevel() { return 3; }
+    @Override protected int requiredLibApiLevel() { return 5; }
     protected String recipeHubTitle() { return "森罗酒馆"; }
     protected java.util.List<String> recipeHubDescription() {
         return java.util.List.of("酒桶酿造、压榨桶踩踏、调酒器摇制与龙头采集");
@@ -258,39 +258,6 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
         registerExtraRecipeStations(stations);
         stations.addAll(extraRecipeStations);
         registerRecipeHub(recipeHubTitle(), "kaleidoscope_tavern:barrel", recipeHubDescription(), stations);
-    }
-    protected final void openRecipeCommand(org.bukkit.command.CommandSender sender, String[] args) {
-        if (!sender.hasPermission(namespace() + ".recipe.browse")) {
-            sender.sendMessage("没有配方浏览权限");
-            return;
-        }
-        if (!(sender instanceof org.bukkit.entity.Player player)) {
-            sender.sendMessage("该命令仅限玩家使用");
-            return;
-        }
-        String station = args.length > 0 ? args[0].toLowerCase(java.util.Locale.ROOT) : "";
-        Runnable open = () -> {
-            if (!isEnabled()) return;
-            if (!station.isEmpty() && net.kaleidoscope.lib.recipe.RecipeHub.hasStation(namespace(), station)) {
-                net.kaleidoscope.lib.recipe.RecipeHub.openStation(player, namespace(), station);
-            } else {
-                net.kaleidoscope.lib.recipe.RecipeHub.openAddon(player, namespace());
-            }
-        };
-        if (org.bukkit.Bukkit.isOwnedByCurrentRegion(player)) {
-            open.run();
-        } else {
-            net.kaleidoscope.lib.scheduler.SafeScheduler.runEntity(this, player, open);
-        }
-    }
-    protected final java.util.List<String> completeRecipeCommand(org.bukkit.command.CommandSender sender, String[] args) {
-        if (!sender.hasPermission(namespace() + ".recipe.browse") || args.length != 1) {
-            return java.util.List.of();
-        }
-        String prefix = args[0].toLowerCase(java.util.Locale.ROOT);
-        var stations = new java.util.ArrayList<String>(additionalStations());
-        if (recipes() != null) recipes().all().forEach(recipe -> stations.add(recipe.station()));
-        return stations.stream().distinct().sorted().filter(id -> id.startsWith(prefix)).toList();
     }
     private ict.minesunshineone.tavern.compat.SourceDrinkEffectProfiles sourceDrinkEffects;
     @Override protected net.kaleidoscope.lib.effect.EffectProfiles.LegacySecondProfile legacySecondProfiles() {
@@ -330,11 +297,7 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
                 @Override public void execute(io.papermc.paper.command.brigadier.CommandSourceStack source,String[] args) {executeCommand(source.getSender(),commandName(),args);}
                 @Override public java.util.Collection<String> suggest(io.papermc.paper.command.brigadier.CommandSourceStack source,String[] args) {return completeCommand(source.getSender(),args);}
             });
-            event.registrar().register(commandName() + "recipe","打开酒馆配方图鉴",java.util.List.of(),new io.papermc.paper.command.brigadier.BasicCommand() {
-                @Override public void execute(io.papermc.paper.command.brigadier.CommandSourceStack source,String[] args) {openRecipeCommand(source.getSender(),args);}
-                @Override public java.util.Collection<String> suggest(io.papermc.paper.command.brigadier.CommandSourceStack source,String[] args) {return completeRecipeCommand(source.getSender(),args);}
-                @Override public String permission() {return namespace() + ".recipe.browse";}
-            });
+            event.registrar().register(commandName() + "recipe","打开酒馆配方图鉴",java.util.List.of(),recipeBrowserCommand());
         });
     }
     @Override protected java.util.Set<String> additionalStations() { return java.util.Set.of("barrel", "pressing_tub", "tap"); }

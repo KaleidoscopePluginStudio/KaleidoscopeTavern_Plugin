@@ -1,8 +1,8 @@
 package ict.minesunshineone.tavern.block.behavior;
 
+import net.kaleidoscope.lib.block.BlockControllers;
 import ict.minesunshineone.tavern.block.entity.TapController;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
-import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.block.behavior.WaterloggedBlockBehavior;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
 import net.momirealms.craftengine.bukkit.util.LocationUtils;
@@ -28,9 +28,8 @@ public final class TapBehavior extends WaterloggedBlockBehavior implements Entit
     @Override public void initControllerId(int id) { }
     @Override public BlockEntityController createBlockEntityController(BlockEntity entity) { return new TapController(entity, plugin); }
     private TapController controller(World world, BlockPos pos) {
-        if (!plugin.isEnabled() || !Bukkit.isOwnedByCurrentRegion(new Location(world, pos.x(), pos.y(), pos.z()))) return null;
-        var entity = BukkitAdaptor.adapt(world).storageWorld().getBlockEntityAtIfLoaded(pos);
-        return entity == null ? null : entity.controller.get(TapController.class, 0);
+        if (!plugin.isEnabled()) return null;
+        return BlockControllers.interactive(world, pos, TapController.class);
     }
     @Override public ImmutableBlockState updateStateForPlacement(BlockPlaceContext context, ImmutableBlockState state) {
         var next = super.updateStateForPlacement(context, state);

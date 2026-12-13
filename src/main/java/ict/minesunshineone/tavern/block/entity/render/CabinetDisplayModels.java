@@ -1,7 +1,7 @@
 package ict.minesunshineone.tavern.block.entity.render;
 
+import net.kaleidoscope.lib.item.Items;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
-import net.momirealms.craftengine.bukkit.util.ItemStackUtils;
 import net.momirealms.craftengine.core.item.Item;
 import net.momirealms.craftengine.core.util.Key;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
@@ -29,7 +29,7 @@ final class CabinetDisplayModels {
         return model(stack).item;
     }
     List<Part> parts(ItemStack stack){return model(stack).parts;}
-    private Model model(ItemStack stack){return models.computeIfAbsent(ItemStackUtils.wrap(stack).id(),this::resolve);}
+    private Model model(ItemStack stack){return models.computeIfAbsent(Items.key(stack),this::resolve);}
     private static Model single(Item item){return new Model(item,item==null?List.of():List.of(new Part(item,CabinetDisplayPose.identity())));}
     private Model resolve(Key id) {
         Key override=plugin.cabinetItems().display(profile,id);if(override!=null)return single(Item.byId(override));

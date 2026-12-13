@@ -1,26 +1,34 @@
 package ict.minesunshineone.tavern.block.behavior;
 
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
-import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
+import net.momirealms.craftengine.bukkit.api.event.CustomBlockPlaceEvent;
+import net.kaleidoscope.lib.block.BlockControllers;
+import net.kaleidoscope.lib.block.StructureAccess;
 import net.momirealms.craftengine.core.world.BlockPos;
-import net.momirealms.craftengine.libraries.antigrieflib.Flag;
-import org.bukkit.Location;
 import org.bukkit.event.*;
 import org.bukkit.event.block.BlockBreakEvent;
 
 public final class BarrelEvents implements Listener {
+    /** The outer shell is placed after both events. Reject conflicts while CE can still revert the root. */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void placeBarrel(CustomBlockPlaceEvent event) {
+        if (!BarrelBehavior.root(event.blockState())) return;
+        var at = event.location();
+        if (!BlockControllers.owned(at) || !BarrelBehavior.readyForParts(at.getWorld(), BlockControllers.pos(at))) {
+            event.setCancelled(true);
+        }
+    }
+
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void breakBarrel(BlockBreakEvent event) {
         var block = event.getBlock();
         var state = CraftEngineBlocks.getCustomBlockState(block);
         if (!BarrelBehavior.isBarrel(state)) return;
         BlockPos origin = BarrelBehavior.origin(block.getWorld(), new BlockPos(block.getX(), block.getY(), block.getZ()), state);
-        for (int y = 0; y < 3; y++) for (int z = -1; z <= 1; z++) for (int x = -1; x <= 1; x++) {
-            BlockPos pos = origin.offset(x, y, z);
-            if (!BarrelBehavior.owned(block.getWorld(), pos) || !BukkitCraftEngine.instance().antiGriefProvider().test(event.getPlayer(), Flag.BREAK,
-                    new Location(block.getWorld(), pos.x(), pos.y(), pos.z()))) {
-                event.setCancelled(true); event.getPlayer().sendMessage("酒桶结构尚未全部加载，或其中一部分受到保护，暂时无法拆除。"); return;
-            }
+        if (!StructureAccess.canBreak(event.getPlayer(), BarrelBehavior.footprint(block.getWorld(), origin),
+                BlockControllers::owned, (index, live) -> true)) {
+            event.setCancelled(true);
+            if (org.bukkit.Bukkit.isOwnedByCurrentRegion(event.getPlayer())) event.getPlayer().sendMessage("酒桶结构尚未全部加载，或其中一部分受到保护，暂时无法拆除。");
         }
     }
 }

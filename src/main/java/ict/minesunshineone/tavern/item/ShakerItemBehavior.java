@@ -49,7 +49,7 @@ public final class ShakerItemBehavior extends BlockItemBehavior {
                 (Config.simplifyAdventurePlaceCheck()?current.visualBlockState():current.customBlockState()).minecraftState()))return InteractionResult.PASS;
         if(shaker.getAmount()!=1||!ShakerData.shaker(shaker))return InteractionResult.FAIL;
         long activation=plugin.activation(),generation=plugin.contentGeneration();var origin=player.getLocation();var mode=player.getGameMode();int selected=inventory.getHeldItemSlot();var before=PreparedPlayerOutput.snapshot(inventory);
-        var definition = CraftEngineBlocks.byId(Key.of(Items.id(result)));
+        var definition = CraftEngineBlocks.byId(Items.key(result));
         if (definition == null || definition.defaultState().behavior().getFirst(ict.minesunshineone.tavern.block.behavior.DrinkBehavior.class) == null) return InteractionResult.FAIL;
         var entity = context.getLevel().storageWorld().getBlockEntityAtIfLoaded(pos,false);
         DrinkController empty = entity == null ? null : entity.controller.get(DrinkController.class, 0);

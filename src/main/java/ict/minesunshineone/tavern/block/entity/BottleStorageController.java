@@ -239,8 +239,8 @@ public final class BottleStorageController extends BlockEntityController {
         @Override public void setItem(int slot,Item value) {
             if(!owned()||slot<0||slot>=size)return;ItemStack item=value.isEmpty()?ItemStack.empty():copy((ItemStack)value.platformItem());long now=world().getGameTime();var rollback=removed[slot];
             if(rollback!=null&&rollback.tick==now&&rollback.epoch==epochs[slot]&&item.equals(rollback.item)){set(slot,item);return;}if(item.isEmpty()){set(slot,item);return;}
-            if(item.getAmount()>1)throw new IllegalArgumentException("Bottle storage cells hold one item");Key id=ItemStackUtils.wrap(item).id();var admission=admitted[slot];
-            boolean allowed=plugin.cabinetItems().kind(profile,item)!=CabinetItems.Kind.NONE||admission!=null&&admission.tick==now&&admission.epoch==epochs[slot]&&admission.id.equals(id)||!items[slot].isEmpty()&&ItemStackUtils.wrap(items[slot]).id().equals(id);
+            if(item.getAmount()>1)throw new IllegalArgumentException("Bottle storage cells hold one item");Key id=value.id();var admission=admitted[slot];
+            boolean allowed=plugin.cabinetItems().classify(profile,value)!=CabinetItems.Kind.NONE||admission!=null&&admission.tick==now&&admission.epoch==epochs[slot]&&admission.id.equals(id)||!items[slot].isEmpty()&&Items.key(items[slot]).equals(id);
             if(!allowed)throw new IllegalArgumentException("Invalid stored bottle");set(slot,item);
         }
         @Override public int maxStackSize(){return 1;}
@@ -251,7 +251,7 @@ public final class BottleStorageController extends BlockEntityController {
         @Override public List<Item> contents(){var result=new ArrayList<Item>();for(int slot=0;slot<size;slot++)result.add(getItem(slot));return result;}
         @Override public WorldPosition position(){return blockEntity.world==null?null:new WorldPosition(blockEntity.world.world(),blockEntity.pos.x(),blockEntity.pos.y(),blockEntity.pos.z());}
         @Override public int[] getSlotsForFace(Direction side){return owned()?slots:EMPTY_SLOTS;}
-        @Override public boolean canPlaceItem(int slot,Item item){if(!owned()||slot<0||slot>=size||!items[slot].isEmpty()||item.isEmpty()||plugin.cabinetItems().kind(profile,(ItemStack)item.platformItem())==CabinetItems.Kind.NONE)return false;admitted[slot]=new Admission(item.id(),epochs[slot],world().getGameTime());return true;}
+        @Override public boolean canPlaceItem(int slot,Item item){if(!owned()||slot<0||slot>=size||!items[slot].isEmpty()||item.isEmpty()||plugin.cabinetItems().classify(profile,item)==CabinetItems.Kind.NONE)return false;admitted[slot]=new Admission(item.id(),epochs[slot],world().getGameTime());return true;}
         @Override public boolean canPlaceItemThroughFace(int slot,Item item,Direction side){return canPlaceItem(slot,item);}
         @Override public boolean canTakeItemThroughFace(int slot,Item item,Direction side){return owned()&&slot>=0&&slot<size&&items[slot].getAmount()==1;}
         @Override public void onOpen(HumanEntity player){ }

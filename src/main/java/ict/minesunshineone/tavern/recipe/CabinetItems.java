@@ -1,5 +1,7 @@
 package ict.minesunshineone.tavern.recipe;
 
+import java.util.HashSet;
+import java.util.Set;
 import ict.minesunshineone.tavern.block.behavior.DrinkBehavior;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import java.nio.file.Path;
@@ -10,7 +12,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.function.Consumer;
 import net.kaleidoscope.lib.plugin.RetainingSectionParser;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.util.ItemStackUtils;
@@ -20,7 +21,6 @@ import net.momirealms.craftengine.core.item.behavior.FurnitureItem;
 import net.momirealms.craftengine.core.pack.Pack;
 import net.momirealms.craftengine.core.plugin.CraftEngine;
 import net.momirealms.craftengine.core.plugin.config.ConfigSection;
-import net.momirealms.craftengine.core.plugin.config.ResourceException;
 import net.momirealms.craftengine.core.plugin.config.lifecycle.LoadingStage;
 import net.momirealms.craftengine.core.plugin.config.lifecycle.LoadingStages;
 import net.momirealms.craftengine.core.util.Key;
@@ -34,17 +34,33 @@ import org.bukkit.inventory.ItemStack;
 public final class CabinetItems extends RetainingSectionParser implements AutoCloseable {
     public enum Kind { NONE, NORMAL, IRREGULAR }
 
-    private record Selector(Key id, boolean tag) {
-        boolean matches(Item item) {
-            return this.tag ? item.hasPluginTag(this.id) || item.hasVanillaTag(this.id) : item.id().equals(this.id);
+    // Compile literals once; tags remain dynamic so CE and native reloads are both visible.
+    private record Rules(Set<Key> ids, Set<Key> tags) {
+        boolean matches(Item item, Key id) {
+            if (ids.contains(id)) return true;
+            for (Key tag : tags) {
+                if (item.hasPluginTag(tag) || item.hasVanillaTag(tag)) return true;
+            }
+            return false;
+        }
+
+        Rules plus(Rules extra) {
+            if (extra.ids.isEmpty() && extra.tags.isEmpty()) return this;
+            return new Rules(union(ids, extra.ids), union(tags, extra.tags));
+        }
+
+        private static Set<Key> union(Set<Key> left, Set<Key> right) {
+            if (right.isEmpty()) return left;
+            Set<Key> merged = new HashSet<>(left);
+            merged.addAll(right);
+            return Set.copyOf(merged);
         }
     }
 
-    private record Profile(boolean bottlesOnly, boolean normalRequiresBlock, List<Selector> normal,
-                           List<Selector> irregular, List<Selector> blocked, Map<Key, Key> displays) { }
+    private record Profile(boolean bottlesOnly, boolean normalRequiresBlock, Rules normal,
+                           Rules irregular, Rules blocked, Map<Key, Key> displays) { }
 
-    private record Extension(Key target, List<Selector> normal, List<Selector> irregular,
-                             List<Selector> blocked, Map<Key, Key> displays) { }
+    private record Extension(Key target, Rules normal, Rules irregular, Rules blocked, Map<Key, Key> displays) { }
 
     private final KaleidoscopeTavernPlugin plugin;
     private final LoadingStage stage = new LoadingStage("tavern cabinet items");
@@ -56,7 +72,6 @@ public final class CabinetItems extends RetainingSectionParser implements AutoCl
     private volatile Map<Key, Profile> profiles = Map.of();
     private volatile long version;
     private volatile boolean closed;
-    private boolean failed;
 
     public CabinetItems(KaleidoscopeTavernPlugin plugin) {
         this.plugin = plugin;
@@ -125,21 +140,15 @@ public final class CabinetItems extends RetainingSectionParser implements AutoCl
         this.pending.clear();
         this.pendingExtensions.clear();
         clearIdToPath();
-        this.failed = false;
     }
 
-    @Override
-    public void setErrorHandler(Consumer<ResourceException> handler) {
-        super.setErrorHandler(error -> {
-            this.failed = true;
-            handler.accept(error);
-        });
-    }
-
-    private static List<Selector> selectors(List<String> values) {
-        return values.stream()
-                .map(value -> new Selector(Key.of(value.startsWith("#") ? value.substring(1) : value), value.startsWith("#")))
-                .toList();
+    private static Rules selectors(List<String> values) {
+        Set<Key> ids = new HashSet<>(), tags = new HashSet<>();
+        for (String value : values) {
+            if (value.startsWith("#")) tags.add(Key.of(value.substring(1)));
+            else ids.add(Key.of(value));
+        }
+        return new Rules(Set.copyOf(ids), Set.copyOf(tags));
     }
 
     @Override
@@ -172,7 +181,7 @@ public final class CabinetItems extends RetainingSectionParser implements AutoCl
 
     @Override
     public void postProcess() {
-        if (!this.failed) {
+        if (!loadFailed()) {
             this.baseProfiles = Map.copyOf(this.pending);
             this.yamlExtensions = List.copyOf(this.pendingExtensions);
             rebuildMerged();
@@ -201,9 +210,9 @@ public final class CabinetItems extends RetainingSectionParser implements AutoCl
             if (current == null) {
                 continue;
             }
-            List<Selector> normal = concat(current.normal(), ext.normal());
-            List<Selector> irregular = concat(current.irregular(), ext.irregular());
-            List<Selector> blocked = concat(current.blocked(), ext.blocked());
+            Rules normal = current.normal().plus(ext.normal());
+            Rules irregular = current.irregular().plus(ext.irregular());
+            Rules blocked = current.blocked().plus(ext.blocked());
             Map<Key, Key> displays = current.displays();
             if (!ext.displays().isEmpty()) {
                 Map<Key, Key> combined = new HashMap<>(displays);
@@ -216,39 +225,35 @@ public final class CabinetItems extends RetainingSectionParser implements AutoCl
         this.version++;
     }
 
-    private static List<Selector> concat(List<Selector> base, List<Selector> extra) {
-        if (extra.isEmpty()) {
-            return base;
-        }
-        List<Selector> combined = new ArrayList<>(base.size() + extra.size());
-        combined.addAll(base);
-        combined.addAll(extra);
-        return List.copyOf(combined);
+    public Kind kind(Key profileId, ItemStack stack) {
+        if (stack == null || stack.isEmpty()) return Kind.NONE;
+        return classify(profileId, ItemStackUtils.wrap(stack));
     }
 
-    public Kind kind(Key profileId, ItemStack stack) {
+    public Kind classify(Key profileId, Item item) {
         Profile profile = this.profiles.get(profileId);
-        if (profile == null || !active() || CraftEngine.instance().isReloading() || stack == null || stack.isEmpty()) {
+        if (profile == null || !active() || CraftEngine.instance().isReloading() || item == null || item.isEmpty()) {
             return Kind.NONE;
         }
-        Item item = ItemStackUtils.wrap(stack);
-        var behaviors = item.getBehavior().orElse(null);
+        Key id = item.id();
+        var behaviors = CraftEngine.instance().itemManager().getItemBehavior(id).orElse(null);
         var placed = behaviors == null ? null : behaviors.getFirst(BlockItem.class);
-        var block = CraftEngineBlocks.byId(placed == null ? item.id() : placed.block());
+        var block = CraftEngineBlocks.byId(placed == null ? id : placed.block());
         var drink = block == null ? null : block.defaultState().behavior().getFirst(DrinkBehavior.class);
         if (profile.bottlesOnly && (drink == null || !drink.bottled)) {
             return Kind.NONE;
         }
-        if (drink != null && drink.bottled && profile.blocked.stream().anyMatch(rule -> rule.matches(item))) {
+        if (drink != null && drink.bottled && profile.blocked.matches(item, id)) {
             return Kind.NONE;
         }
-        boolean blockLike = stack.getType().isBlock() || placed != null || block != null
-                || (behaviors != null && behaviors.getFirst(FurnitureItem.class) != null);
-        if (blockLike && profile.irregular.stream().anyMatch(rule -> rule.matches(item))) {
+        boolean blockLike = placed != null || block != null
+                || (behaviors != null && behaviors.getFirst(FurnitureItem.class) != null)
+                || ((ItemStack) item.platformItem()).getType().isBlock();
+        if (blockLike && profile.irregular.matches(item, id)) {
             return Kind.IRREGULAR;
         }
         if ((drink != null && drink.bottled)
-                || ((!profile.normalRequiresBlock || blockLike) && profile.normal.stream().anyMatch(rule -> rule.matches(item)))) {
+                || ((!profile.normalRequiresBlock || blockLike) && profile.normal.matches(item, id))) {
             return Kind.NORMAL;
         }
         return Kind.NONE;

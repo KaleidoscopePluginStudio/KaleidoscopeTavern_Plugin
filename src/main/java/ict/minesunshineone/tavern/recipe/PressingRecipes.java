@@ -1,61 +1,47 @@
 package ict.minesunshineone.tavern.recipe;
 
-import net.kaleidoscope.lib.plugin.RetainingSectionParser;
-
-import net.kaleidoscope.lib.plugin.AddonPlugin;
-import net.momirealms.craftengine.core.pack.Pack;
-import net.momirealms.craftengine.core.plugin.config.*;
-import net.momirealms.craftengine.core.plugin.config.lifecycle.*;
-import net.momirealms.craftengine.core.util.Key;
-import java.nio.file.Path;
 import java.util.*;
-import java.util.function.Consumer;
+import net.kaleidoscope.lib.plugin.AddonPlugin;
 import net.kaleidoscope.lib.recipe.IngredientSelectors;
-import org.bukkit.event.*;
-import io.papermc.paper.event.server.ServerResourcesReloadedEvent;
-import net.momirealms.craftengine.core.plugin.CraftEngine;
+import net.kaleidoscope.lib.recipe.ItemRecipeCatalog;
+import net.momirealms.craftengine.core.plugin.config.ConfigSection;
+import net.momirealms.craftengine.core.util.Key;
 
-public final class PressingRecipes extends RetainingSectionParser implements Listener {
+public final class PressingRecipes extends ItemRecipeCatalog<PressingRecipes.Recipe, PressingRecipes.Index> {
     public record Recipe(Set<String> ingredients, String fluid, int amount) {
         public Recipe {
             ingredients = Set.copyOf(ingredients);
             if (ingredients.isEmpty() || amount < 1 || amount > 1000) throw new IllegalArgumentException("Invalid pressing tub recipe");
         }
     }
-    private final AddonPlugin plugin;
-    private final LoadingStage stage = new LoadingStage("tavern pressing tub recipes");
-    private final Map<String, Recipe> pending = new LinkedHashMap<>();
-    private volatile List<Recipe> recipes = List.of();
-    private volatile List<Recipe> sources = List.of();
-    private boolean failed;
-    public PressingRecipes(AddonPlugin plugin) { this.plugin = plugin;plugin.getServer().getPluginManager().registerEvents(this,plugin); }
-    @Override public Key type() { return Key.of("kaleidoscope_tavern:pressing_recipes"); }
-    @Override public String[] sectionId() { return new String[]{type().asString()}; }
-    @Override public LoadingStage loadingStage() { return stage; }
-    @Override public List<LoadingStage> dependencies() { return List.of(LoadingStages.ITEM); }
-    @Override public int count() { return pending.size(); }
-    @Override public void preProcess() { pending.clear(); clearIdToPath(); failed = false; }
-    @Override public void setErrorHandler(Consumer<ResourceException> handler) { super.setErrorHandler(error -> { failed = true; handler.accept(error); }); }
-    @Override protected void parseSection(Pack pack, Path path, Key id, ConfigSection data) {
 
-        Set<String> ingredients = new LinkedHashSet<>();
-        for (String ingredient : data.getStringList("ingredients")) ingredients.addAll(IngredientSelectors.parse(ingredient));
-        pending.put(id.asString(), new Recipe(ingredients, data.getNonNullIdentifier("fluid").asString(), data.getInt("amount", 125)));
+    record Index(List<Recipe> all, Map<String, Recipe> byInput) { }
+
+    public PressingRecipes(AddonPlugin plugin) {
+        super(plugin, "kaleidoscope_tavern:pressing_recipes", "tavern pressing tub recipes", new Index(List.of(), Map.of()));
     }
-    @Override public void postProcess() {
-        if (!failed) {var source=List.copyOf(pending.values());var resolved=resolve(source);sources=source;recipes=resolved;}
-        else plugin.getLogger().warning("CE pressing tub recipe reload failed; retaining previous recipes.");
+
+    @Override
+    protected Recipe read(Key id, ConfigSection data) {
+        return new Recipe(IngredientSelectors.alternatives(data.getStringList("ingredients")),
+                data.getNonNullIdentifier("fluid").asString(), data.getInt("amount", 125));
     }
-    private static List<Recipe> resolve(List<Recipe> source) {
-        var selectors=IngredientSelectors.ce();var result=new ArrayList<Recipe>();
-        for(var recipe:source){var choices=selectors.resolve(recipe.ingredients());if(!choices.isEmpty())result.add(new Recipe(choices,recipe.fluid(),recipe.amount()));}
-        return List.copyOf(result);
+
+    @Override
+    protected Index compile(Map<Key, Recipe> source, IngredientSelectors selectors) {
+        List<Recipe> all = new ArrayList<>();
+        Map<String, Recipe> byInput = new HashMap<>();
+        for (Recipe recipe : source.values()) {
+            var choices = selectors.resolve(recipe.ingredients());
+            if (choices.isEmpty()) continue;
+            Recipe resolved = new Recipe(choices, recipe.fluid(), recipe.amount());
+            all.add(resolved);
+            // Overlapping tags use the first recipe in CE source order, as before.
+            for (String item : choices) byInput.putIfAbsent(item, resolved);
+        }
+        return new Index(List.copyOf(all), Map.copyOf(byInput));
     }
-    @EventHandler(priority=EventPriority.MONITOR)
-    public void nativeReload(ServerResourcesReloadedEvent event) {
-        if(CraftEngine.instance().isReloading())return;
-        try{recipes=resolve(sources);}catch(RuntimeException error){plugin.getLogger().log(java.util.logging.Level.WARNING,"Pressing tags failed to reload; previous recipes retained",error);}
-    }
-    public Recipe match(String ingredient) { return recipes.stream().filter(recipe -> recipe.ingredients.contains(ingredient)).findFirst().orElse(null); }
-    public List<Recipe> all() { return recipes; }
+
+    public Recipe match(String ingredient) { return ingredient == null ? null : index().byInput().get(ingredient); }
+    public List<Recipe> all() { return index().all(); }
 }
