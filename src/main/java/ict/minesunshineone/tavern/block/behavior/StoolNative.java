@@ -1,52 +1,83 @@
 package ict.minesunshineone.tavern.block.behavior;
 
-import net.kaleidoscope.lib.block.ShapeStateCache;
-import ict.minesunshineone.tavern.block.entity.StoolBodyRules;
+import ict.minesunshineone.tavern.block.entity.BoardAnchorPart;
+import ict.minesunshineone.tavern.block.entity.PendantLampRules;
+import ict.minesunshineone.tavern.block.entity.SofaController;
 import ict.minesunshineone.tavern.block.entity.SofaRules;
 import ict.minesunshineone.tavern.block.entity.StepladderRules;
-import ict.minesunshineone.tavern.block.entity.PendantLampRules;
-import net.momirealms.craftengine.core.block.property.type.DoubleBlockHalf;
+import ict.minesunshineone.tavern.block.entity.StoolBodyRules;
+import java.util.*;
+import net.kaleidoscope.lib.block.ShapeStateCache;
+import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent;
 import net.momirealms.craftengine.bukkit.util.BlockStateUtils;
+import net.momirealms.craftengine.bukkit.util.LocationUtils;
 import net.momirealms.craftengine.core.block.*;
+import net.momirealms.craftengine.core.block.property.Property;
+import net.momirealms.craftengine.core.block.property.type.DoubleBlockHalf;
 import net.momirealms.craftengine.core.util.Direction;
+import net.momirealms.craftengine.proxy.minecraft.world.level.LevelProxy;
 import net.momirealms.craftengine.proxy.minecraft.world.level.block.state.BlockBehaviourProxy;
 import net.momirealms.craftengine.proxy.minecraft.world.phys.AABBProxy;
 import net.momirealms.craftengine.proxy.minecraft.world.phys.shapes.ShapesProxy;
+import org.bukkit.Bukkit;
 import org.bukkit.event.*;
-import java.util.*;
 
 public final class StoolNative implements Listener,AutoCloseable {
+    private static <T> T controllerAt(Object level,Object pos,Class<T> type){
+        if(!LevelProxy.CLASS.isInstance(level)||pos==null)return null;
+        var world=LevelProxy.INSTANCE.getWorld(level);var blockPos=LocationUtils.fromBlockPos(pos);
+        if(world==null||!world.isChunkLoaded(blockPos.x()>>4,blockPos.z()>>4)||!Bukkit.isOwnedByCurrentRegion(world,blockPos.x()>>4,blockPos.z()>>4))return null;
+        var storage=BukkitAdaptor.adapt(world).storageWorld();var entity=storage==null?null:storage.getBlockEntityAtIfLoaded(blockPos,false);
+        return entity==null?null:entity.controller.get(type,0);
+    }
     private record Shape(Object box,Map<Direction,Object> rotating,Map<Direction,Map<String,Object>> sofas,Map<Direction,List<Object>> steps,Object table,Object incense) implements BlockShape {
-        private Object shape(Object state) {
+        private Object shape(Object state,Object level,Object pos) {
             var custom=state instanceof DelegatingBlockState value?value.blockState():null;
             var behavior=custom==null?null:custom.behavior().getFirst(StoolBehavior.class);
             if(custom!=null&&custom.behavior().getFirst(TableBehavior.class)!=null)return table;
             if(custom!=null&&custom.behavior().getFirst(IncenseBehavior.class)!=null)return incense;
             var stepladder=custom==null?null:custom.behavior().getFirst(StepladderBehavior.class);
             if(stepladder!=null)return steps.get(custom.<Direction>get(custom.getProperty("facing"))).get(custom.get(stepladder.half)==DoubleBlockHalf.UPPER?1:0);
-            if(custom!=null&&custom.behavior().getFirst(SofaBehavior.class)!=null)return sofas.get(custom.<Direction>get(custom.getProperty("facing"))).get(custom.<String>get(custom.getProperty("connection")));
+            if(custom!=null&&custom.behavior().getFirst(SofaBehavior.class)!=null){
+                Property<Direction> fProp=custom.getProperty("facing");Property<String> cProp=custom.getProperty("connection");
+                if(fProp!=null&&cProp!=null)return sofas.get(custom.get(fProp)).get(custom.get(cProp));
+                SofaController sofa=controllerAt(level,pos,SofaController.class);
+                return sofa!=null?sofas.get(sofa.facing()).get(sofa.connection()):sofas.get(Direction.NORTH).get("single");
+            }
             return behavior!=null&&behavior.body!=null?rotating.get(custom.<Direction>get(custom.getProperty("facing"))):box;
         }
-        @Override public Object getShape(Object block,Object state,Object level,Object pos,Object context){return shape(state);}
-        @Override public Object getCollisionShape(Object block,Object state,Object level,Object pos,Object context){return shape(state);}
-        @Override public Object getSupportShape(Object block,Object state,Object level,Object pos){return shape(state);}
+        @Override public Object getShape(Object block,Object state,Object level,Object pos,Object context){return shape(state,level,pos);}
+        @Override public Object getCollisionShape(Object block,Object state,Object level,Object pos,Object context){return shape(state,level,pos);}
+        @Override public Object getSupportShape(Object block,Object state,Object level,Object pos){return shape(state,level,pos);}
     }
     private record LampShape(Map<Direction,List<Object>> outlines,Object empty) implements BlockShape {
         @Override public Object getShape(Object block,Object raw,Object level,Object pos,Object context){
             var state=raw instanceof DelegatingBlockState value?value.blockState():null;
             var behavior=state==null?null:state.behavior().getFirst(PendantLampBehavior.class);
-            return behavior==null?empty:outlines.get(state.<Direction>get(state.getProperty("facing"))).get(state.get(behavior.half)==DoubleBlockHalf.UPPER?1:0);
+            if(behavior==null)return empty;
+            Property<String> axisProp=state.getProperty("lamp_axis");
+            Direction dir=axisProp!=null?("x".equals(state.get(axisProp))?Direction.EAST:Direction.NORTH):state.<Direction>get(state.getProperty("facing"));
+            return outlines.get(dir).get(state.get(behavior.half)==DoubleBlockHalf.UPPER?1:0);
         }
         @Override public Object getCollisionShape(Object block,Object state,Object level,Object pos,Object context){return empty;}
         @Override public Object getSupportShape(Object block,Object state,Object level,Object pos){return empty;}
     }
     private record BoardShape(Object lower,Object upper) implements BlockShape {
-        private Object shape(Object raw){var state=raw instanceof DelegatingBlockState value?value.blockState():null;return state!=null&&state.get(state.<DoubleBlockHalf>getProperty("half"))==DoubleBlockHalf.UPPER?upper:lower;}
-        @Override public Object getShape(Object block,Object raw,Object level,Object pos,Object context){return shape(raw);}
-        @Override public Object getCollisionShape(Object block,Object raw,Object level,Object pos,Object context){return shape(raw);}
-        @Override public Object getSupportShape(Object block,Object raw,Object level,Object pos){return shape(raw);}
+        private Object shape(Object raw,Object level,Object pos){
+            var state=raw instanceof DelegatingBlockState value?value.blockState():null;
+            if(state!=null){
+                Property<DoubleBlockHalf> halfProp=state.getProperty("half");
+                if(halfProp!=null)return state.get(halfProp)==DoubleBlockHalf.UPPER?upper:lower;
+                BoardAnchorPart part=controllerAt(level,pos,BoardAnchorPart.class);
+                if(part!=null)return part.upper()?upper:lower;
+            }
+            return lower;
+        }
+        @Override public Object getShape(Object block,Object raw,Object level,Object pos,Object context){return shape(raw,level,pos);}
+        @Override public Object getCollisionShape(Object block,Object raw,Object level,Object pos,Object context){return shape(raw,level,pos);}
+        @Override public Object getSupportShape(Object block,Object raw,Object level,Object pos){return shape(raw,level,pos);}
     }
     private record Binding(DelegatingBlock owner,List<Object> states,BlockShape previous,BlockShape installed,boolean collision) { }
     private final Map<DelegatingBlock,Binding> bindings=new IdentityHashMap<>();
@@ -88,6 +119,9 @@ public final class StoolNative implements Listener,AutoCloseable {
                 boolean lamp=state.behavior().getFirst(PendantLampBehavior.class)!=null;BlockShape selected=lamp?lampShape:state.behavior().getFirst(BoardAnchorBehavior.class)!=null?boardShape:shape;
                 if(binding==null){binding=new Binding(owner,new ArrayList<>(),owner.shapeDelegate().value(),selected,BlockBehaviourProxy.INSTANCE.hasCollision(owner));bindings.put(owner,binding);owner.shapeDelegate().bindValue(selected);BlockBehaviourProxy.INSTANCE.setHasCollision(owner,!lamp);}
                 binding.states.add(nativeState);ShapeStateCache.rebuildGeometry(nativeState);
+                boolean dynamicSofa=state.behavior().getFirst(SofaBehavior.class)!=null&&(state.getProperty("facing")==null||state.getProperty("connection")==null);
+                boolean dynamicBoard=state.behavior().getFirst(BoardAnchorBehavior.class)!=null&&state.getProperty("half")==null;
+                if(dynamicSofa||dynamicBoard)BlockBehaviourProxy.BlockStateBaseProxy.INSTANCE.setCache(nativeState,null);
             }
     }
     private static Object box(double x,double y,double z,double maxX,double maxY,double maxZ){return ShapesProxy.INSTANCE.create(AABBProxy.INSTANCE.newInstance(x/16,y/16,z/16,maxX/16,maxY/16,maxZ/16));}

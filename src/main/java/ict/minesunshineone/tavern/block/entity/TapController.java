@@ -1,4 +1,5 @@
 package ict.minesunshineone.tavern.block.entity;
+import ict.minesunshineone.tavern.TavernIds;
 
 import net.kaleidoscope.lib.block.WorkstationController;
 import net.kaleidoscope.lib.plugin.AddonPlugin;
@@ -13,6 +14,7 @@ import net.momirealms.craftengine.bukkit.util.LocationUtils;
 import net.momirealms.craftengine.core.block.entity.BlockEntity;
 import net.momirealms.craftengine.core.block.property.Property;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
+import ict.minesunshineone.tavern.api.TapSink;
 import ict.minesunshineone.tavern.block.behavior.DrinkBehavior;
 import ict.minesunshineone.tavern.block.behavior.BarrelBehavior;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
@@ -41,22 +43,44 @@ import java.util.Set;
 
 /** A 30-tick extraction rechecks both the source and the physical carrier before committing. */
 public final class TapController extends WorkstationController {
-    private static final int EXTRACTION_TICKS = 30;
+    public static final int EXTRACTION_TICKS = 30;
     private boolean open;
     private boolean emptyTurn;
     private int elapsed;
     private boolean lavaDrip;
     private int legacyScheduleDelay;
+    private boolean triggered;
+    private boolean triggeredLoaded;
     private boolean busy;
     private long lifecycle;
     private UUID lastUser;
     private final ArrayDeque<Boolean> pendingPower=new ArrayDeque<>();
     private record Receiver(Item dropped, ImmutableBlockState placed, DrinkController storage) { }
     private record Flow(BarrelController barrel, TapSources.Source rule, BlockPos source, BlockData sourceData,
-                        ImmutableBlockState sourceCustom, Receiver receiver, BlockData cauldron) { }
+                        ImmutableBlockState sourceCustom, Receiver receiver, BlockData cauldron, TapSink.Session sink) { }
     private record Offer(ItemStack item, String block, Set<String> carriers, int quality, int remainingAfter, BooleanSupplier valid, BooleanSupplier commit) { }
     public TapController(BlockEntity entity, AddonPlugin plugin) { super(entity, plugin, "tap"); }
-    @Override public void onLoad(){lifecycle++;}
+    public boolean isOpen() { return open; }
+    public int elapsedTicks() { return elapsed; }
+    public BarrelController attachedBarrel() {
+        if (!validRoot()) return null;
+        BlockPos source = blockEntity.pos.relative(facing().opposite());
+        if (!owned(source)) return null;
+        var attached = world().getBlockAt(source.x(), source.y(), source.z());
+        var custom = CraftEngineBlocks.getCustomBlockState(attached);
+        if (!BarrelBehavior.isBarrel(custom)) return null;
+        return barrel(source, custom);
+    }
+    @Override public void onLoad(){
+        lifecycle++;
+        if (!triggeredLoaded) {
+            var prop = blockEntity.blockState.<Boolean>getProperty("triggered");
+            if (prop != null) {
+                triggered = blockEntity.blockState.get(prop, false);
+            }
+            triggeredLoaded = true;
+        }
+    }
     @Override public void onUnload(){lifecycle++;}
     private World world() { return (World) blockEntity.world.world().platformWorld(); }
     private Location location() { return new Location(world(), blockEntity.pos.x() + 0.5, blockEntity.pos.y() + 0.5, blockEntity.pos.z() + 0.5); }
@@ -72,17 +96,27 @@ public final class TapController extends WorkstationController {
                 &&!CraftEngine.instance().isReloading()&&CraftEngineBlocks.getCustomBlockState(location().getBlock())==current;
     }
     private boolean owned(BlockPos pos) {
-        return world().isChunkLoaded(pos.x() >> 4, pos.z() >> 4) && Bukkit.isOwnedByCurrentRegion(new Location(world(), pos.x(), pos.y(), pos.z()));
+        int cx = pos.x() >> 4, cz = pos.z() >> 4;
+        return world().isChunkLoaded(cx, cz) && Bukkit.isOwnedByCurrentRegion(world(), cx, cz);
+    }
+    private static boolean isWaterlogged(ImmutableBlockState state) {
+        // A neighboring custom block may use a non-Boolean legacy water flag.
+        var property = state.getProperty("waterlogged");
+        if (property == null) return false;
+        Object value = state.get(property);
+        return Boolean.TRUE.equals(value) || "true".equals(value);
     }
     private BarrelController barrel(BlockPos attached, ImmutableBlockState state) {
-        if (state.get(state.<Direction>getProperty("facing"), Direction.NORTH) != facing()) return null;
-        BlockPos root = attached;
-        if (state.get(state.<Boolean>getProperty("formed"), false)) {
-            int front = switch (facing()) { case NORTH -> 1; case SOUTH -> 7; case WEST -> 3; case EAST -> 5; default -> -1; };
-            if (BarrelBehavior.layer(state) != 1 || BarrelBehavior.index(state) != front) return null;
-            root = BarrelBehavior.origin(attached, state);
-        }
+        if (!BarrelBehavior.isBarrel(state)) return null;
+        BlockPos root = BarrelBehavior.origin(world(), attached, state);
         if (!owned(root)) return null;
+        ImmutableBlockState rootState = CraftEngineBlocks.getCustomBlockState(world().getBlockAt(root.x(), root.y(), root.z()));
+        if (!BarrelBehavior.root(rootState)) return null;
+        if (rootState.get(rootState.<Direction>getProperty("facing"), Direction.NORTH) != facing()) return null;
+        if (!BarrelBehavior.root(state)) {
+            int front = switch (facing()) { case NORTH -> 1; case SOUTH -> 7; case WEST -> 3; case EAST -> 5; default -> -1; };
+            if (BarrelBehavior.layer(world(), attached, state) != 1 || BarrelBehavior.index(world(), attached, state) != front) return null;
+        }
         var entity = blockEntity.world.getBlockEntityAtIfLoaded(root);
         return entity == null ? null : entity.controller.get(BarrelController.class, 0);
     }
@@ -91,19 +125,28 @@ public final class TapController extends WorkstationController {
         if (!owned(source) || !owned(below)) return null;
         var attached = world().getBlockAt(source.x(), source.y(), source.z());
         var custom = CraftEngineBlocks.getCustomBlockState(attached);
-        if (custom != null && custom.owner().value().id().asString().equals("kaleidoscope_tavern:barrel")) {
+        if (BarrelBehavior.isBarrel(custom)) {
             var barrel = barrel(source, custom);
             var receiver = barrel == null ? null : receiver(barrel.carriers());
-            return receiver == null ? null : new Flow(barrel, null, source, attached.getBlockData(), custom, receiver, null);
+            return receiver == null ? null : new Flow(barrel, null, source, attached.getBlockData(), custom, receiver, null, null);
         }
         BlockData sourceData = attached.getBlockData();
         boolean wet = custom == null ? sourceData instanceof Waterlogged water && water.isWaterlogged()
-                : custom.get(custom.<Boolean>getProperty("waterlogged"), false);
+                : isWaterlogged(custom);
         String id = custom == null ? attached.getType().getKey().toString() : custom.owner().value().id().asString();
         var rule = tavern().tapSources().get(id, wet);
         if (rule == null) return null;
+        if (rule.kind() == TapRules.Kind.WATER || rule.kind() == TapRules.Kind.LAVA) {
+            String fluidId = rule.kind() == TapRules.Kind.LAVA ? "minecraft:lava" : "minecraft:water";
+            for (TapSink sink : tavern().tapSinks()) {
+                TapSink.Session session = sink.match(world(), below, fluidId);
+                if (session != null) {
+                    return new Flow(null, rule, source, sourceData, custom, null, null, session);
+                }
+            }
+        }
         var destination = world().getBlockAt(below.x(), below.y(), below.z());
-        var receiver = receiver(Set.of("kaleidoscope_tavern:empty_bottle"));
+        var receiver = receiver(Set.of(TavernIds.EMPTY_BOTTLE));
         if (receiver != null && receiver.dropped != null) receiver = null; // These source behaviors require a placed bottle.
         boolean vanilla=CraftEngineBlocks.getCustomBlockState(destination)==null;
         TapRules.Target target = receiver != null ? TapRules.Target.EMPTY_BOTTLE : vanilla&&destination.getType() == Material.CAULDRON ? TapRules.Target.EMPTY_CAULDRON
@@ -111,7 +154,7 @@ public final class TapController extends WorkstationController {
         int honey = sourceData instanceof Beehive hive ? hive.getHoneyLevel() : 0;
         int water = destination.getBlockData() instanceof Levelled level ? level.getLevel() : 0;
         if (!TapRules.matches(rule.kind(), honey, target, water, plugin.getConfig().getBoolean("infinite-lava-from-tap", true))) return null;
-        return new Flow(null, rule, source, sourceData, custom, receiver, receiver == null ? destination.getBlockData() : null);
+        return new Flow(null, rule, source, sourceData, custom, receiver, receiver == null ? destination.getBlockData() : null, null);
     }
     private Item carrier(Set<String> accepted) {
         BlockPos below = blockEntity.pos.below();
@@ -119,7 +162,7 @@ public final class TapController extends WorkstationController {
         var box = new org.bukkit.util.BoundingBox(below.x(), below.y(), below.z(), below.x() + 1, below.y() + 1, below.z() + 1);
         for (int x = Math.floorDiv(below.x() - 1, 16); x <= Math.floorDiv(below.x() + 1, 16); x++) {
             for (int z = Math.floorDiv(below.z() - 1, 16); z <= Math.floorDiv(below.z() + 1, 16); z++) {
-                if (!world().isChunkLoaded(x, z) || !Bukkit.isOwnedByCurrentRegion(new Location(world(), x * 16 + 8, below.y(), z * 16 + 8))) continue;
+                if (!world().isChunkLoaded(x, z) || !Bukkit.isOwnedByCurrentRegion(world(), x, z)) continue;
                 for (org.bukkit.entity.Entity entity : world().getChunkAt(x, z).getEntities()) {
                     if (entity instanceof Item item && Bukkit.isOwnedByCurrentRegion(item) && item.isValid()
                             && box.overlaps(item.getBoundingBox()) && accepted.contains(Items.id(item.getItemStack()))) return item;
@@ -179,7 +222,7 @@ public final class TapController extends WorkstationController {
         if(!contextValid.getAsBoolean())return;
         Flow flow = flow();
         emptyTurn = flow == null;
-        lavaDrip = flow != null && (flow.barrel != null ? flow.barrel.outputId().equals("kaleidoscope_tavern:molotov") : flow.rule.lavaDrip());
+        lavaDrip = flow != null && (flow.barrel != null ? flow.barrel.outputId().equals(TavernIds.MOLOTOV) : flow.rule.lavaDrip());
         elapsed = 0; lastUser = player == null ? null : player.getUniqueId(); if(!current.getAsBoolean()||!visual(true))return;
         if (flow != null) scheduleExtraction(EXTRACTION_TICKS);
         world().playSound(location(), "minecraft:block.iron_trapdoor.open", org.bukkit.SoundCategory.BLOCKS, 1, 0.8f);
@@ -194,7 +237,7 @@ public final class TapController extends WorkstationController {
         if (owned(source)) {
             var attached = world().getBlockAt(source.x(), source.y(), source.z());
             var custom = CraftEngineBlocks.getCustomBlockState(attached);
-            if (custom != null && custom.owner().value().id().asString().equals("kaleidoscope_tavern:barrel")) {
+            if (BarrelBehavior.isBarrel(custom)) {
                 var barrel = barrel(source, custom);
                 if (barrel == null || barrel.quality() <= 0) {
                     return Component.translatable("message.kaleidoscope_tavern.barrel.tap_extract_not_brewing")
@@ -237,22 +280,26 @@ public final class TapController extends WorkstationController {
         try{powerChangedNow(powered);}finally{busy=false;}
     }
     private void powerChangedNow(boolean powered) {
+        if (!plugin.isEnabled()) return;
         var property = blockEntity.blockState.<Boolean>getProperty("triggered");
-        if (property == null || !plugin.isEnabled()) return;
-        boolean triggered = blockEntity.blockState.get(property, false);
-        if (triggered == powered) return;
+        boolean previous = property != null ? blockEntity.blockState.get(property, false) : this.triggered;
+        if (previous == powered) return;
         var current=scope();
-        var event = new BlockRedstoneEvent(location().getBlock(), triggered ? 15 : 0, powered ? 15 : 0);
+        var event = new BlockRedstoneEvent(location().getBlock(), previous ? 15 : 0, powered ? 15 : 0);
         Bukkit.getPluginManager().callEvent(event);
         if (!current.getAsBoolean()) return;
         powered = event.getNewCurrent() > 0;
-        if (powered == triggered) return;
-        boolean start = TapRules.risingEdge(powered, triggered) && !open;
-        var next = blockEntity.blockState.with(property, powered);
+        if (powered == previous) return;
+        boolean start = TapRules.risingEdge(powered, previous) && !open;
+        this.triggered = powered;
+        this.triggeredLoaded = true;
         changed();
-        CraftEngineBlocks.place(location(), next, net.momirealms.craftengine.core.block.UpdateFlags.UPDATE_NONE, false);
-        if(!validRoot()||CraftEngineBlocks.getCustomBlockState(location().getBlock())!=next)return;
-        blockEntity.setBlockState(next);
+        if (property != null) {
+            var next = blockEntity.blockState.with(property, powered);
+            CraftEngineBlocks.place(location(), next, net.momirealms.craftengine.core.block.UpdateFlags.UPDATE_NONE, false);
+            if(!validRoot()||CraftEngineBlocks.getCustomBlockState(location().getBlock())!=next)return;
+            blockEntity.setBlockState(next);
+        }
         if (start) start(null);
     }
     private void close() {
@@ -301,7 +348,7 @@ public final class TapController extends WorkstationController {
         Flow flow = flow();
         Offer[] committedOffer = {null};
         if (flow != null && transfer(flow, committedOffer)) {
-            String sound = flow.cauldron == null ? "minecraft:block.brewing_stand.brew" : flow.rule.kind() == TapRules.Kind.LAVA ? "minecraft:block.lava.pop" : "minecraft:entity.axolotl.splash";
+            String sound = flow.cauldron == null && flow.sink == null ? "minecraft:block.brewing_stand.brew" : flow.rule.kind() == TapRules.Kind.LAVA ? "minecraft:block.lava.pop" : "minecraft:entity.axolotl.splash";
             world.playSound(destinationLocation, sound, org.bukkit.SoundCategory.BLOCKS, 1, 1);
             world.spawnParticle(Particle.WAX_OFF, destinationLocation, 10, 0.25, 0.25, 0.25, 0.1);
             if (userId != null && flow.barrel != null && committedOffer[0] != null) {
@@ -359,7 +406,7 @@ public final class TapController extends WorkstationController {
         if (item == null) return null;
         if (flow.rule.kind() == TapRules.Kind.WATER && item.getItemMeta() instanceof org.bukkit.inventory.meta.PotionMeta)
             item.editMeta(org.bukkit.inventory.meta.PotionMeta.class, meta -> meta.setBasePotionType(org.bukkit.potion.PotionType.WATER));
-        return new Offer(item, flow.rule.block(), Set.of("kaleidoscope_tavern:empty_bottle"), 0, 0, ()->sourceMatches(flow), () -> commit(flow));
+        return new Offer(item, flow.rule.block(), Set.of(TavernIds.EMPTY_BOTTLE), 0, 0, ()->sourceMatches(flow), () -> commit(flow));
     }
     private boolean transfer(Flow flow, Offer[] committedOffer) {
         BooleanSupplier active=scope();
@@ -375,6 +422,11 @@ public final class TapController extends WorkstationController {
         return done;
     }
     private boolean transfer(Flow flow,BooleanSupplier active,List<Runnable> notifications,Offer[] committedOffer) {
+        if (flow.sink != null) {
+            BlockPos below = blockEntity.pos.below();
+            if (!active.getAsBoolean() || !owned(below) || !flow.sink.isValid() || !commit(flow)) return false;
+            return flow.sink.fill();
+        }
         if (flow.cauldron != null) {
             BlockPos below = blockEntity.pos.below(); var destination = world().getBlockAt(below.x(), below.y(), below.z());
             BlockData result = Bukkit.createBlockData(flow.rule.kind() == TapRules.Kind.LAVA ? Material.LAVA_CAULDRON : Material.WATER_CAULDRON);
@@ -442,11 +494,12 @@ public final class TapController extends WorkstationController {
     }
     @Override public boolean insert(ItemStack item) { return false; }
     @Override public boolean begin() { return false; }
-    @Override protected void saveProcess(CompoundTag data) { data.putBoolean("tap_open", open); data.putBoolean("empty_turn", emptyTurn); data.putBoolean("lava_drip", lavaDrip); data.putInt("elapsed", elapsed);data.putBoolean("native_extraction", legacyScheduleDelay == 0);data.putString("tap_power_edges",pendingPower.stream().map(value->value?"1":"0").collect(java.util.stream.Collectors.joining())); }
+    @Override protected void saveProcess(CompoundTag data) { data.putBoolean("tap_open", open); data.putBoolean("empty_turn", emptyTurn); data.putBoolean("lava_drip", lavaDrip); data.putInt("elapsed", elapsed);data.putBoolean("native_extraction", legacyScheduleDelay == 0);data.putBoolean("tap_triggered", triggered);data.putString("tap_power_edges",pendingPower.stream().map(value->value?"1":"0").collect(java.util.stream.Collectors.joining())); }
     @Override protected void loadProcess(CompoundTag data) {
         lifecycle++;
         var edges=new ArrayDeque<Boolean>();for(char value:data.getString("tap_power_edges","").toCharArray()){if(value!='0'&&value!='1')throw new IllegalArgumentException("Invalid saved tap power edge");edges.addLast(value=='1');}
         open=data.getBoolean("tap_open",false);emptyTurn=data.getBoolean("empty_turn",false);lavaDrip=data.getBoolean("lava_drip",false);elapsed=Math.clamp(data.getInt("elapsed",0),0,EXTRACTION_TICKS);pendingPower.clear();pendingPower.addAll(edges);
+        if (data.containsKey("tap_triggered")) { triggered = data.getBoolean("tap_triggered", false); triggeredLoaded = true; }
         legacyScheduleDelay = !data.getBoolean("native_extraction", false) && open && !emptyTurn
                 ? Math.max(1, EXTRACTION_TICKS - elapsed) : 0;
     }

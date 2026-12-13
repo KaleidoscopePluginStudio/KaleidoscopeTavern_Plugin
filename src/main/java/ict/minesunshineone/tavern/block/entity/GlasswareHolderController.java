@@ -1,4 +1,5 @@
 package ict.minesunshineone.tavern.block.entity;
+import ict.minesunshineone.tavern.TavernIds;
 
 import ict.minesunshineone.tavern.block.entity.render.GlasswareHolderContents;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
@@ -8,9 +9,9 @@ import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
 import net.momirealms.craftengine.libraries.antigrieflib.Flag;
 import net.momirealms.craftengine.bukkit.util.ItemStackUtils;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
+import net.kaleidoscope.lib.scheduler.SafeScheduler;
 import net.momirealms.craftengine.core.block.entity.*;
 import net.momirealms.craftengine.core.block.entity.render.element.BlockEntityElement;
-import net.momirealms.craftengine.core.block.entity.tick.BlockEntityTicker;
 import net.momirealms.craftengine.core.entity.player.InteractionResult;
 import net.momirealms.craftengine.core.plugin.CraftEngine;
 import net.momirealms.craftengine.core.world.CEWorld;
@@ -22,13 +23,20 @@ import java.util.*;
 
 /** Four one-cup cells, with the source's creative insertion and one-at-a-time extraction. */
 public final class GlasswareHolderController extends BlockEntityController {
-    private static final String CUP="kaleidoscope_tavern:empty_glassware";
+    private static final Set<GlasswareHolderController> LOADED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static final String CUP=TavernIds.EMPTY_GLASSWARE;
     private final KaleidoscopeTavernPlugin plugin;
     private final ItemStack[] items=new ItemStack[4];
     private final GlasswareHolderContents contents;
     private boolean busy,destroyed,dirty=true;
     private long version=Long.MIN_VALUE;
     public GlasswareHolderController(BlockEntity entity,KaleidoscopeTavernPlugin plugin){super(entity);this.plugin=plugin;Arrays.fill(items,ItemStack.empty());contents=new GlasswareHolderContents(plugin,entity.pos);}
+    public int capacity(){return items.length;}
+    public List<ItemStack> storedItems(){
+        List<ItemStack> result=new ArrayList<>(items.length);
+        for(ItemStack item:items)if(!item.isEmpty())result.add(copy(item));
+        return result;
+    }
     private org.bukkit.World world(){return (org.bukkit.World)blockEntity.world.world().platformWorld();}
     private Location location(){return new Location(world(),blockEntity.pos.x()+.5,blockEntity.pos.y()+.5,blockEntity.pos.z()+.5);}
     private boolean exists(){return !destroyed&&blockEntity.world!=null&&blockEntity.isValid()&&world().isChunkLoaded(blockEntity.pos.x()>>4,blockEntity.pos.z()>>4)&&Bukkit.isOwnedByCurrentRegion(world(),blockEntity.pos.x()>>4,blockEntity.pos.z()>>4)&&blockEntity.world.getBlockEntityAtIfLoaded(blockEntity.pos,false)==blockEntity&&blockEntity.world.getBlockStateAtIfLoaded(blockEntity.pos)==blockEntity.blockState;}
@@ -52,22 +60,46 @@ public final class GlasswareHolderController extends BlockEntityController {
                 ()->same.getAsBoolean()&&Bukkit.isOwnedByCurrentRegion(player)&&player.getWorld()==origin.getWorld()&&BukkitCraftEngine.instance().antiGriefProvider().test(player,Flag.INTERACT,origin)&&same.getAsBoolean(),
                 ()->{if(!same.getAsBoolean())return false;items[slot]=stored;return true;});}
         finally{busy=false;}
-        if(!committed)return InteractionResult.SUCCESS_AND_CANCEL;changed();tick();
+        if(!committed)return InteractionResult.SUCCESS_AND_CANCEL;changed();sync();
         if(valid()&&Bukkit.isOwnedByCurrentRegion(player)&&player.getWorld()==origin.getWorld())origin.getWorld().playSound(origin,"minecraft:block.amethyst_block.place",1,1);
         return InteractionResult.SUCCESS_AND_CANCEL;
     }
-    @Override public <C extends BlockEntityController> BlockEntityTicker<C> createBlockEntityTicker(CEWorld world,ImmutableBlockState state){return createTickerHelper((BlockEntityTicker<GlasswareHolderController>)(level,pos,block,value)->value.tick());}
-    private void tick(){long current=plugin.contentGeneration();if(!dirty&&version==current||!valid())return;version=current;contents.rebuild(items,current);dirty=false;}
+    public static void refreshAll() {
+        for (GlasswareHolderController controller : LOADED) {
+            controller.scheduleRefresh();
+        }
+    }
+    private void scheduleRefresh() {
+        if (destroyed || blockEntity.world == null || !blockEntity.isValid()) {
+            LOADED.remove(this);
+            return;
+        }
+        org.bukkit.World w = world();
+        int cx = blockEntity.pos.x() >> 4;
+        int cz = blockEntity.pos.z() >> 4;
+        if (w.isChunkLoaded(cx, cz) && Bukkit.isOwnedByCurrentRegion(w, cx, cz)) {
+            dirty = true;
+            sync();
+        } else {
+            SafeScheduler.runRegion(plugin, w, cx, cz, () -> {
+                if (!destroyed && blockEntity.isValid()) {
+                    dirty = true;
+                    sync();
+                }
+            });
+        }
+    }
+    private void sync(){long current=plugin.contentGeneration();if(!dirty&&version==current||!valid())return;version=current;contents.rebuild(items,current);dirty=false;}
     @Override public boolean hasElement(){return true;}
     @Override public void gatherElements(java.util.function.Consumer<BlockEntityElement> consumer){consumer.accept(contents.display);}
-    @Override public void onLoad(){contents.display.activate();dirty=true;tick();}
-    @Override public void onUnload(){contents.display.deactivate();}
-    @Override public void onRemove(){if(destroyed)return;destroyed=true;contents.display.deactivate();var drops=Arrays.stream(items).map(GlasswareHolderController::copy).toList();Arrays.fill(items,ItemStack.empty());if(blockEntity.world!=null&&net.kaleidoscope.lib.compat.GameRuleCompat.blockDrops(world()))for(var item:drops)if(!item.isEmpty())world().dropItem(location(),item);}
+    @Override public void onLoad(){LOADED.add(this);contents.display.activate();dirty=true;sync();}
+    @Override public void onUnload(){LOADED.remove(this);contents.display.deactivate();}
+    @Override public void onRemove(){if(destroyed)return;destroyed=true;LOADED.remove(this);contents.display.deactivate();var drops=Arrays.stream(items).map(GlasswareHolderController::copy).toList();Arrays.fill(items,ItemStack.empty());if(blockEntity.world!=null&&net.kaleidoscope.lib.compat.GameRuleCompat.blockDrops(world()))for(var item:drops)if(!item.isEmpty())world().dropItem(location(),item);}
     @Override public void saveCustomData(CompoundTag tag){var data=new CompoundTag();data.putInt("version",1);for(int slot=0;slot<4;slot++)if(!items[slot].isEmpty())data.putString("slot"+slot,net.kaleidoscope.lib.item.Items.encodeBytes(items[slot]));tag.put("tavern_glassware_holder",data);}
     @Override public void loadCustomData(CompoundTag tag) {
         if(busy)throw new IllegalStateException("Cannot replace cup cells during a transfer");
         var data=tag.getCompound("tavern_glassware_holder");if(data==null)return;if(data.getInt("version",0)!=1)throw new IllegalArgumentException("Unknown glassware holder data version");var restored=new ItemStack[4];
         for(int slot=0;slot<4;slot++){String value=data.getString("slot"+slot,"");restored[slot]=value.isEmpty()?ItemStack.empty():copy(net.kaleidoscope.lib.item.Items.decodeBytes(value));}
-        System.arraycopy(restored,0,items,0,4);dirty=true;
+        System.arraycopy(restored,0,items,0,4);dirty=true;if(LOADED.contains(this))sync();
     }
 }

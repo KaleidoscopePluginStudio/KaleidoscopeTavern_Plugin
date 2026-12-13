@@ -2,11 +2,14 @@ package ict.minesunshineone.tavern.block.entity;
 
 import net.kaleidoscope.lib.effect.EffectEntities;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
+import net.momirealms.craftengine.bukkit.util.LocationUtils;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
 import net.momirealms.craftengine.core.block.entity.*;
 import net.momirealms.craftengine.core.block.entity.tick.BlockEntityTicker;
 import net.momirealms.craftengine.core.plugin.CraftEngine;
 import net.momirealms.craftengine.core.world.CEWorld;
+import net.momirealms.craftengine.libraries.nbt.CompoundTag;
+import net.momirealms.craftengine.proxy.minecraft.world.level.SignalGetterProxy;
 import org.bukkit.*;
 import org.bukkit.damage.*;
 import org.bukkit.entity.*;
@@ -25,6 +28,7 @@ public final class IncenseController extends BlockEntityController {
     private final double offset,range;
     private final AtomicBoolean querying=new AtomicBoolean(),reported=new AtomicBoolean();
     private volatile boolean loaded,open;
+    private boolean powered,poweredLoaded;
     private volatile long revision;
     private long previous=Long.MIN_VALUE;
     public IncenseController(BlockEntity entity,KaleidoscopeTavernPlugin plugin,IncenseParticles particles,Particle large,Object largeData,double offset,double range){super(entity);this.plugin=plugin;this.particles=particles;this.large=large;this.largeData=largeData;this.offset=offset;this.range=range;}
@@ -33,7 +37,19 @@ public final class IncenseController extends BlockEntityController {
     private boolean owned(){return loaded&&particles.active()&&blockEntity.world!=null&&blockEntity.isValid()&&!CraftEngine.instance().isReloading()&&Bukkit.isOwnedByCurrentRegion(world(),blockEntity.pos.x()>>4,blockEntity.pos.z()>>4)&&blockEntity.world.getBlockEntityAtIfLoaded(blockEntity.pos,false)==blockEntity;}
     private boolean live(long version,long generation,long activation){return loaded&&open&&revision==version&&particles.active()&&plugin.contentGeneration()==generation&&plugin.activation()==activation&&!CraftEngine.instance().isReloading();}
     private void publish(ImmutableBlockState state){open=state.get(state.<Boolean>getProperty("open"));revision++;if(loaded&&blockEntity.world!=null)particles.update(blockEntity.world.world().uuid(),blockEntity.pos,this,open,large,largeData,offset,range);}
-    @Override public void onLoad(){loaded=true;publish(blockEntity.blockState);}
+    public boolean powered(){return powered;}
+    public void setPowered(boolean value){powered=value;poweredLoaded=true;if(blockEntity.world!=null)blockEntity.world.blockEntityChanged(blockEntity.pos);}
+    @Override public void saveCustomData(CompoundTag tag){tag.putBoolean("incense_powered",powered);}
+    @Override public void loadCustomData(CompoundTag tag){if(tag.containsKey("incense_powered")){powered=tag.getBoolean("incense_powered",false);poweredLoaded=true;}}
+    @Override public void onLoad(){
+        loaded=true;
+        if(!poweredLoaded&&blockEntity.world!=null){
+            var prop=blockEntity.blockState.<Boolean>getProperty("powered");
+            powered=prop!=null?blockEntity.blockState.get(prop):SignalGetterProxy.INSTANCE.hasNeighborSignal(blockEntity.world.world().minecraftWorld(),LocationUtils.toBlockPos(blockEntity.pos));
+            poweredLoaded=true;
+        }
+        publish(blockEntity.blockState);
+    }
     @Override public void preBlockStateChange(ImmutableBlockState state){publish(state);}
     @Override public void onUnload(){loaded=false;revision++;if(blockEntity.world!=null)particles.remove(blockEntity.world.world().uuid(),blockEntity.pos,this);}
     @Override public void onRemove(){onUnload();}

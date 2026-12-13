@@ -1932,49 +1932,41 @@ blocks:
       appearances:
         facing=east,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_black
             yaw: 90
         facing=east,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_black
             yaw: 90
         facing=north,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_black
             yaw: 0
         facing=north,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_black
             yaw: 0
         facing=south,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_black
             yaw: 180
         facing=south,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_black
             yaw: 180
         facing=west,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_black
             yaw: 270
         facing=west,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_black
             yaw: 270
@@ -2057,49 +2049,41 @@ blocks:
       appearances:
         facing=east,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_blue
             yaw: 90
         facing=east,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_blue
             yaw: 90
         facing=north,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_blue
             yaw: 0
         facing=north,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_blue
             yaw: 0
         facing=south,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_blue
             yaw: 180
         facing=south,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_blue
             yaw: 180
         facing=west,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_blue
             yaw: 270
         facing=west,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_blue
             yaw: 270
@@ -2182,49 +2166,41 @@ blocks:
       appearances:
         facing=east,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_brown
             yaw: 90
         facing=east,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_brown
             yaw: 90
         facing=north,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_brown
             yaw: 0
         facing=north,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_brown
             yaw: 0
         facing=south,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_brown
             yaw: 180
         facing=south,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_brown
             yaw: 180
         facing=west,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_brown
             yaw: 270
         facing=west,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_brown
             yaw: 270
@@ -2307,49 +2283,41 @@ blocks:
       appearances:
         facing=east,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_colorless
             yaw: 90
         facing=east,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_colorless
             yaw: 90
         facing=north,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_colorless
             yaw: 0
         facing=north,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_colorless
             yaw: 0
         facing=south,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_colorless
             yaw: 180
         facing=south,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_colorless
             yaw: 180
         facing=west,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_colorless
             yaw: 270
         facing=west,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_colorless
             yaw: 270
@@ -2432,49 +2400,41 @@ blocks:
       appearances:
         facing=east,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_cyan
             yaw: 90
         facing=east,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_cyan
             yaw: 90
         facing=north,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_cyan
             yaw: 0
         facing=north,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_cyan
             yaw: 0
         facing=south,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_cyan
             yaw: 180
         facing=south,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_cyan
             yaw: 180
         facing=west,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_cyan
             yaw: 270
         facing=west,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_cyan
             yaw: 270
@@ -2557,49 +2517,41 @@ blocks:
       appearances:
         facing=east,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_gray
             yaw: 90
         facing=east,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_gray
             yaw: 90
         facing=north,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_gray
             yaw: 0
         facing=north,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_gray
             yaw: 0
         facing=south,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_gray
             yaw: 180
         facing=south,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_gray
             yaw: 180
         facing=west,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_gray
             yaw: 270
         facing=west,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_gray
             yaw: 270
@@ -2682,49 +2634,41 @@ blocks:
       appearances:
         facing=east,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_green
             yaw: 90
         facing=east,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_green
             yaw: 90
         facing=north,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_green
             yaw: 0
         facing=north,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_green
             yaw: 0
         facing=south,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_green
             yaw: 180
         facing=south,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_green
             yaw: 180
         facing=west,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_green
             yaw: 270
         facing=west,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_green
             yaw: 270
@@ -2807,49 +2751,41 @@ blocks:
       appearances:
         facing=east,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_light_blue
             yaw: 90
         facing=east,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_light_blue
             yaw: 90
         facing=north,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_light_blue
             yaw: 0
         facing=north,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_light_blue
             yaw: 0
         facing=south,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_light_blue
             yaw: 180
         facing=south,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_light_blue
             yaw: 180
         facing=west,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_light_blue
             yaw: 270
         facing=west,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_light_blue
             yaw: 270
@@ -2932,49 +2868,41 @@ blocks:
       appearances:
         facing=east,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_light_gray
             yaw: 90
         facing=east,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_light_gray
             yaw: 90
         facing=north,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_light_gray
             yaw: 0
         facing=north,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_light_gray
             yaw: 0
         facing=south,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_light_gray
             yaw: 180
         facing=south,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_light_gray
             yaw: 180
         facing=west,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_light_gray
             yaw: 270
         facing=west,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_light_gray
             yaw: 270
@@ -3057,49 +2985,41 @@ blocks:
       appearances:
         facing=east,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_lime
             yaw: 90
         facing=east,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_lime
             yaw: 90
         facing=north,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_lime
             yaw: 0
         facing=north,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_lime
             yaw: 0
         facing=south,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_lime
             yaw: 180
         facing=south,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_lime
             yaw: 180
         facing=west,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_lime
             yaw: 270
         facing=west,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_lime
             yaw: 270
@@ -3182,49 +3102,41 @@ blocks:
       appearances:
         facing=east,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_magenta
             yaw: 90
         facing=east,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_magenta
             yaw: 90
         facing=north,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_magenta
             yaw: 0
         facing=north,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_magenta
             yaw: 0
         facing=south,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_magenta
             yaw: 180
         facing=south,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_magenta
             yaw: 180
         facing=west,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_magenta
             yaw: 270
         facing=west,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_magenta
             yaw: 270
@@ -3307,49 +3219,41 @@ blocks:
       appearances:
         facing=east,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_orange
             yaw: 90
         facing=east,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_orange
             yaw: 90
         facing=north,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_orange
             yaw: 0
         facing=north,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_orange
             yaw: 0
         facing=south,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_orange
             yaw: 180
         facing=south,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_orange
             yaw: 180
         facing=west,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_orange
             yaw: 270
         facing=west,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_orange
             yaw: 270
@@ -3432,49 +3336,41 @@ blocks:
       appearances:
         facing=east,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_pink
             yaw: 90
         facing=east,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_pink
             yaw: 90
         facing=north,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_pink
             yaw: 0
         facing=north,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_pink
             yaw: 0
         facing=south,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_pink
             yaw: 180
         facing=south,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_pink
             yaw: 180
         facing=west,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_pink
             yaw: 270
         facing=west,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_pink
             yaw: 270
@@ -3557,49 +3453,41 @@ blocks:
       appearances:
         facing=east,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_purple
             yaw: 90
         facing=east,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_purple
             yaw: 90
         facing=north,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_purple
             yaw: 0
         facing=north,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_purple
             yaw: 0
         facing=south,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_purple
             yaw: 180
         facing=south,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_purple
             yaw: 180
         facing=west,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_purple
             yaw: 270
         facing=west,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_purple
             yaw: 270
@@ -3682,49 +3570,41 @@ blocks:
       appearances:
         facing=east,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_red
             yaw: 90
         facing=east,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_red
             yaw: 90
         facing=north,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_red
             yaw: 0
         facing=north,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_red
             yaw: 0
         facing=south,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_red
             yaw: 180
         facing=south,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_red
             yaw: 180
         facing=west,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_red
             yaw: 270
         facing=west,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_red
             yaw: 270
@@ -3807,49 +3687,41 @@ blocks:
       appearances:
         facing=east,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_white
             yaw: 90
         facing=east,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_white
             yaw: 90
         facing=north,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_white
             yaw: 0
         facing=north,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_white
             yaw: 0
         facing=south,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_white
             yaw: 180
         facing=south,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_white
             yaw: 180
         facing=west,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_white
             yaw: 270
         facing=west,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_white
             yaw: 270
@@ -3932,49 +3804,41 @@ blocks:
       appearances:
         facing=east,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_yellow
             yaw: 90
         facing=east,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_yellow
             yaw: 90
         facing=north,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_yellow
             yaw: 0
         facing=north,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_yellow
             yaw: 0
         facing=south,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_yellow
             yaw: 180
         facing=south,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_yellow
             yaw: 180
         facing=west,waterlogged=false:
           state: minecraft:light[level=15,waterlogged=false]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_yellow
             yaw: 270
         facing=west,waterlogged=true:
           state: minecraft:light[level=15,waterlogged=true]
-          transparent: true
           entity_renderer:
             item: kaleidoscope_tavern:string_lights_yellow
             yaw: 270

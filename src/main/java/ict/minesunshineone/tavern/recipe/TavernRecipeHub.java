@@ -1,11 +1,14 @@
 package ict.minesunshineone.tavern.recipe;
+import ict.minesunshineone.tavern.TavernIds;
 
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import net.kaleidoscope.lib.recipe.RecipeBook;
 import net.kaleidoscope.lib.recipe.RecipeEntry;
 import net.kaleidoscope.lib.recipe.RecipeHub;
@@ -14,8 +17,19 @@ import net.kaleidoscope.lib.recipe.StationRecipe;
 /** Builds live RecipeHub stations for Tavern's barrel, pressing tub, shaker, and tap recipes. */
 public final class TavernRecipeHub {
     private static final int BARREL_FLUID_MB = 4000;
+    private static final Map<String, String> EXTRA_FLUID_LABELS = new ConcurrentHashMap<>();
 
     private TavernRecipeHub() { }
+
+    public static AutoCloseable registerFluidLabel(String fluidId, String label) {
+        Objects.requireNonNull(fluidId, "fluidId");
+        Objects.requireNonNull(label, "label");
+        EXTRA_FLUID_LABELS.put(fluidId, label);
+        RecipeHub.invalidateRecipes();
+        return () -> {
+            if (EXTRA_FLUID_LABELS.remove(fluidId, label)) RecipeHub.invalidateRecipes();
+        };
+    }
 
     public static void registerBaseStations(KaleidoscopeTavernPlugin plugin,
                                             List<RecipeHub.Station> stations) {
@@ -24,28 +38,32 @@ public final class TavernRecipeHub {
                 "酒桶酿造",
                 "kaleidoscope_tavern:barrel",
                 List.of("4000 mB 液体 + 0~4 格原料", "关盖发酵，共 1~6 阶品质"),
-                () -> barrelEntries(plugin)
+                RecipeHub.indexed(() -> plugin.barrelRecipes() == null ? null : plugin.barrelRecipes().all(),
+                        () -> barrelEntries(plugin))
         ));
         stations.add(RecipeHub.Station.of(
                 "pressing_tub",
                 "压榨桶踩踏",
                 "kaleidoscope_tavern:pressing_tub",
                 List.of("放入果实后跳踩压榨", "满 1000 mB 用空桶取出"),
-                () -> pressingEntries(plugin)
+                RecipeHub.indexed(() -> plugin.pressingRecipes() == null ? null : plugin.pressingRecipes().all(),
+                        () -> pressingEntries(plugin))
         ));
         stations.add(RecipeHub.Station.of(
                 "shaker",
                 "调酒器摇制",
-                "kaleidoscope_tavern:shaker",
+                TavernIds.SHAKER,
                 List.of("装入 3 份对应色系原料", "长按右键摇制，节奏区间内松手出酒"),
-                () -> shakerEntries(plugin)
+                RecipeHub.indexed(() -> plugin.recipes() == null ? null : plugin.recipes().forStation("shaker"),
+                        () -> shakerEntries(plugin))
         ));
         stations.add(RecipeHub.Station.of(
                 "tap",
                 "龙头采集",
                 "kaleidoscope_tavern:tap",
                 List.of("装在流体源方块侧面", "下方放置空瓶子后打开接取"),
-                () -> tapEntries(plugin)
+                RecipeHub.indexed(() -> plugin.tapSources() == null ? null : plugin.tapSources().all(),
+                        () -> tapEntries(plugin))
         ));
     }
 
@@ -82,7 +100,7 @@ public final class TavernRecipeHub {
             case "kaleidoscope_grilling:canola_oil" -> "菜籽油";
             case "kaleidoscope_grilling:secret_chili_oil" -> "秘制红油";
             case "kaleidoscope_grilling:premium_chili_oil" -> "特级红油";
-            default -> fluid;
+            default -> EXTRA_FLUID_LABELS.getOrDefault(fluid, fluid);
         };
     }
 
@@ -166,12 +184,9 @@ public final class TavernRecipeHub {
             return List.of();
         }
         List<RecipeEntry> entries = new ArrayList<>();
-        for (StationRecipe recipe : book.all()) {
-            if (!"shaker".equals(recipe.station())) {
-                continue;
-            }
+        for (StationRecipe recipe : book.forStation("shaker")) {
             RecipeEntry.Builder builder = RecipeEntry.builder(recipe.id(), recipe.result(), recipe.count())
-                    .carrier("kaleidoscope_tavern:empty_glassware")
+                    .carrier(TavernIds.EMPTY_GLASSWARE)
                     .note("需放置雪克杯装入 3 份对应色系原料（瓶装酒需发酵品质 >= 4/6）")
                     .note("空手拿起后对空气长按右键摇制，约 " + formatDuration(recipe.ticks()) + " 内命中节奏区间松手")
                     .note("右键已放置的空酒杯倒出；偏离节奏或未命中配方将产出神秘 / 招牌特调");
@@ -205,7 +220,7 @@ public final class TavernRecipeHub {
             RecipeEntry.Builder builder = RecipeEntry.builder("tap:" + sourceId, source.item(), 1)
                     .input(new RecipeEntry.InputSlot(List.of(sourceIcon), 1, true, sourceLabel,
                             List.of("在源方块侧面安装龙头（不消耗源方块）")))
-                    .carrier("kaleidoscope_tavern:empty_bottle")
+                    .carrier(TavernIds.EMPTY_BOTTLE)
                     .note("采集源: " + sourceLabel)
                     .note("在源方块侧面安装龙头，下方放置空瓶子后打开龙头即可接取")
                     .searchTerm(sourceId)

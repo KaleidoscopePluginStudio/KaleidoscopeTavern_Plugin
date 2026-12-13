@@ -1,4 +1,5 @@
 package ict.minesunshineone.tavern.item;
+import ict.minesunshineone.tavern.TavernIds;
 
 import net.kaleidoscope.lib.item.Items;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
@@ -15,7 +16,7 @@ public final class MolotovListener implements Listener {
     public MolotovListener(KaleidoscopeTavernPlugin plugin) { this.plugin = plugin; }
     @EventHandler(priority = EventPriority.HIGHEST)
     public void release(PlayerStopUsingItemEvent event) {
-        if (!Items.id(event.getItem()).equals("kaleidoscope_tavern:molotov") || !MolotovRules.canThrow(event.getTicksHeldFor())) return;
+        if (!Items.id(event.getItem()).equals(TavernIds.MOLOTOV) || !MolotovRules.canThrow(event.getTicksHeldFor())) return;
         var player = event.getPlayer();
         if (!throwing.add(player.getUniqueId())) return;
         try {
@@ -29,5 +30,5 @@ public final class MolotovListener implements Listener {
         } finally { throwing.remove(player.getUniqueId()); }
     }
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void timeout(PlayerItemConsumeEvent event) { if (Items.id(event.getItem()).equals("kaleidoscope_tavern:molotov")) event.setCancelled(true); }
+    public void timeout(PlayerItemConsumeEvent event) { if (Items.id(event.getItem()).equals(TavernIds.MOLOTOV)) event.setCancelled(true); }
 }

@@ -1,6 +1,8 @@
 package ict.minesunshineone.tavern.effect;
 
+import ict.minesunshineone.tavern.api.TooltipBonusProvider;
 import net.kaleidoscope.lib.effect.EffectCategory;
+import net.kaleidoscope.lib.effect.EffectService;
 import net.kaleidoscope.lib.effect.LivingEffects;
 import net.kaleidoscope.lib.effect.TrackedLivingEffect;
 import net.kaleidoscope.lib.plugin.AddonPlugin;
@@ -20,6 +22,20 @@ public final class TavernEffects extends LivingEffects implements AutoCloseable 
             PREFIX + "xp_drain", PREFIX + "upside_down", PREFIX + "zenith", PREFIX + "shriek_attack");
     private static final Set<String> INSTANT_IDS = Set.of(PREFIX + "upside_down", PREFIX + "zenith", PREFIX + "shriek_attack");
     private static final Set<String> FULL_IDS=IDS.stream().filter(id->!id.equals(GrassStealth.EFFECT)&&!id.equals(TIPSY)).collect(java.util.stream.Collectors.toUnmodifiableSet());
+    private static final List<TooltipBonusProvider> EXTRA_TOOLTIP_BONUSES = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private static final Map<String, Integer> EXTRA_COLORS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    public static AutoCloseable registerTooltipBonusProvider(TooltipBonusProvider provider) {
+        Objects.requireNonNull(provider, "provider");
+        EXTRA_TOOLTIP_BONUSES.add(provider);
+        return () -> EXTRA_TOOLTIP_BONUSES.remove(provider);
+    }
+
+    public static AutoCloseable registerEffectColor(String effectId, int rgb) {
+        Objects.requireNonNull(effectId, "effectId");
+        EXTRA_COLORS.put(effectId, rgb);
+        return () -> EXTRA_COLORS.remove(effectId, rgb);
+    }
     private final TrackedLivingEffect tipsyProjection;
     private final ExperienceDrain experience;
     private final Vision vision;
@@ -64,6 +80,9 @@ public final class TavernEffects extends LivingEffects implements AutoCloseable 
             case PREFIX+"high_heels"->bonuses.add(new net.kaleidoscope.lib.effect.EffectTooltipText.Bonus("attribute.name.step_height",HIGH_HEELS_HEIGHT*(amplifier+1),0));
             case PREFIX+"long_reach"->{double amount=LONG_REACH_DISTANCE*(amplifier+1);bonuses.add(new net.kaleidoscope.lib.effect.EffectTooltipText.Bonus("attribute.name.block_interaction_range",amount,0));bonuses.add(new net.kaleidoscope.lib.effect.EffectTooltipText.Bonus("attribute.name.entity_interaction_range",amount,0));}
         }
+        for (TooltipBonusProvider provider : EXTRA_TOOLTIP_BONUSES) {
+            provider.addBonuses(id, amplifier, bonuses);
+        }
     }
     void endArdentHeat(Player player){remove(player,ArdentHeat.EFFECT);}
     @Override protected int effectColor(String id){return color(id);}
@@ -75,7 +94,12 @@ public final class TavernEffects extends LivingEffects implements AutoCloseable 
             case PREFIX + "long_reach" -> 0x8B6914; case PREFIX + "tomb_raider" -> 0xDAA520;
             case PREFIX + "xp_drain" -> 0x7CFC00; case PREFIX + "upside_down" -> 0x9B59B6;
             case PREFIX + "zenith" -> 0x87CEEB; case PREFIX + "shriek_attack" -> 0x0D4C4A;
-            default -> 0x385DC6;
+            default -> {
+                Integer registered = EXTRA_COLORS.get(id);
+                if (registered != null) yield registered;
+                var def = EffectService.instance().definition(id);
+                yield def != null && def.rgbColor() >= 0 ? def.rgbColor() : 0x385DC6;
+            }
         };
     }
     protected Set<String> supported() { return IDS; }

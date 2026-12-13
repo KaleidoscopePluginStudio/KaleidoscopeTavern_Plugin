@@ -11,7 +11,7 @@ import java.util.*;
 public final class BarCabinetContents {
     public final ItemDisplaySlots display;
     private final CabinetDisplayModels models;
-    public BarCabinetContents(KaleidoscopeTavernPlugin plugin,BlockPos pos,Key profile){models=new CabinetDisplayModels(plugin,profile);display=new ItemDisplaySlots(plugin,pos,2);}
+    public BarCabinetContents(KaleidoscopeTavernPlugin plugin,BlockPos pos,Key profile){models=new CabinetDisplayModels(plugin,profile);display=ItemDisplaySlots.forContainer(plugin,pos,2);}
     public void invalidate(){models.clear();}
     public void rebuild(ItemStack[] items,boolean wide,Direction facing) {
         var draws=new ArrayList<ItemDisplaySlots.Draw>();

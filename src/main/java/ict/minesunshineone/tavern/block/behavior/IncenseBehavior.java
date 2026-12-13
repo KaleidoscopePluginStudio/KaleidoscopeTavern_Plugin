@@ -2,6 +2,7 @@ package ict.minesunshineone.tavern.block.behavior;
 
 import ict.minesunshineone.tavern.block.entity.*;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
+import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.block.behavior.BukkitBlockBehavior;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
@@ -60,10 +61,20 @@ public final class IncenseBehavior extends BukkitBlockBehavior implements Entity
     @Override public BlockEntityController createBlockEntityController(BlockEntity entity){return new IncenseController(entity,plugin,plugin.incenseParticles(),large,largeData,offset,range);}
     @Override public ImmutableBlockState updateStateForPlacement(BlockPlaceContext context,ImmutableBlockState state){
         if(!active())return null;boolean signal=SignalGetterProxy.INSTANCE.hasNeighborSignal(context.getLevel().minecraftWorld(),LocationUtils.toBlockPos(context.getClickedPos()));
-        return state.with(state.<Direction>getProperty("facing"),context.getHorizontalDirection().opposite()).with(open,signal).with(powered,signal);
+        var placed=state.with(state.<Direction>getProperty("facing"),context.getHorizontalDirection().opposite()).with(open,signal);
+        return powered==null?placed:placed.with(powered,signal);
     }
-    private IncenseRules.Mode mode(ImmutableBlockState state){return new IncenseRules.Mode(state.get(open),state.get(powered));}
-    private boolean set(Object level,Object pos,ImmutableBlockState before,IncenseRules.Mode mode){return LevelWriterProxy.INSTANCE.setBlock(level,pos,before.with(open,mode.open()).with(powered,mode.powered()).customBlockState().minecraftState(),UpdateFlags.UPDATE_CLIENTS);}
+    private IncenseController controller(World world,net.momirealms.craftengine.core.world.BlockPos pos){
+        var storage=BukkitAdaptor.adapt(world).storageWorld();
+        var entity=storage==null?null:storage.getBlockEntityAtIfLoaded(pos,false);
+        return entity==null?null:entity.controller.get(IncenseController.class,0);
+    }
+    private boolean set(Object level,Object pos,ImmutableBlockState before,IncenseRules.Mode mode){
+        ImmutableBlockState next=before.with(open,mode.open());
+        if(powered!=null)next=next.with(powered,mode.powered());
+        if(next==before)return true;
+        return LevelWriterProxy.INSTANCE.setBlock(level,pos,next.customBlockState().minecraftState(),UpdateFlags.UPDATE_CLIENTS);
+    }
     private static void sound(World world,net.momirealms.craftengine.core.world.BlockPos pos,boolean open){world.playSound(new Location(world,pos.x()+.5,pos.y()+.5,pos.z()+.5),open?"minecraft:block.stone_button.click_on":"minecraft:block.stone_button.click_off",SoundCategory.BLOCKS,1,1);}
     @Override public InteractionResult useOnBlock(UseOnContext context,ImmutableBlockState state){
         if(!active()||context.getPlayer()==null)return InteractionResult.PASS;
@@ -72,17 +83,23 @@ public final class IncenseBehavior extends BukkitBlockBehavior implements Entity
         long generation=plugin.contentGeneration(),activation=plugin.activation();
         if(!BukkitCraftEngine.instance().antiGriefProvider().test(player,Flag.INTERACT,location)||!active()||plugin.contentGeneration()!=generation||plugin.activation()!=activation
                 ||!Bukkit.isOwnedByCurrentRegion(player)||player.getWorld()!=world||CraftEngineBlocks.getCustomBlockState(location.getBlock())!=state)return InteractionResult.FAIL;
-        var next=mode(state).toggle();if(set(context.getLevel().minecraftWorld(),LocationUtils.toBlockPos(pos),state,next))sound(world,pos,next.open());
+        boolean currentPowered=powered!=null?state.get(powered):(controller(world,pos) instanceof IncenseController c&&c.powered());
+        var next=new IncenseRules.Mode(state.get(open),currentPowered).toggle();
+        if(set(context.getLevel().minecraftWorld(),LocationUtils.toBlockPos(pos),state,next))sound(world,pos,next.open());
         return InteractionResult.SUCCESS_AND_CANCEL;
     }
     @Override public void neighborChanged(Object block,Object[] args){
         if(!active())return;World world=LevelProxy.INSTANCE.getWorld(args[1]);var pos=LocationUtils.fromBlockPos(args[2]);
         if(!world.isChunkLoaded(pos.x()>>4,pos.z()>>4)||!Bukkit.isOwnedByCurrentRegion(world,pos.x()>>4,pos.z()>>4))return;
         var target=world.getBlockAt(pos.x(),pos.y(),pos.z());var state=CraftEngineBlocks.getCustomBlockState(target);if(state==null||state.owner().value()!=blockDefinition)return;
-        boolean signal=SignalGetterProxy.INSTANCE.hasNeighborSignal(args[1],args[2]);var before=mode(state);if(signal==before.powered())return;
+        boolean signal=SignalGetterProxy.INSTANCE.hasNeighborSignal(args[1],args[2]);
+        var ctrl=controller(world,pos);
+        boolean currentPowered=powered!=null?state.get(powered):(ctrl!=null&&ctrl.powered());
+        var before=new IncenseRules.Mode(state.get(open),currentPowered);if(signal==before.powered())return;
         long generation=plugin.contentGeneration(),activation=plugin.activation();var event=new BlockRedstoneEvent(target,before.powered()?15:0,signal?15:0);event.callEvent();
         if(!active()||plugin.contentGeneration()!=generation||plugin.activation()!=activation||CraftEngineBlocks.getCustomBlockState(target)!=state)return;
         var next=before.power(event.getNewCurrent()>0);if(next==before)return;
+        if(ctrl!=null)ctrl.setPowered(next.powered());
         if(set(args[1],args[2],state,next)&&next.open()!=before.open())sound(world,pos,next.open());
     }
 }

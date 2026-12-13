@@ -53,7 +53,9 @@ public final class PressingTubController extends WorkstationController {
     private Location location() { return new Location(world(), blockEntity.pos.x() + .5, blockEntity.pos.y() + .5, blockEntity.pos.z() + .5); }
     private boolean present(){return sourceOwned()&&blockEntity.world.getBlockEntityAtIfLoaded(blockEntity.pos,false)==blockEntity&&blockEntity.world.getBlockStateAtIfLoaded(blockEntity.pos)==blockEntity.blockState;}
     public boolean owned() { return !delivering()&&!scattering&&present(); }
+    public String fluid() { return tank.fluid(); }
     public int fluidAmount() { return tank.amount(); }
+    public boolean isTilted() { return blockEntity.blockState.get(blockEntity.blockState.<Boolean>getProperty("tilt"), false); }
     public Object container() { return owned() ? container : null; }
     private ItemStack stack() { return inputs.isEmpty() ? ItemStack.empty() : inputs.getFirst(); }
     private void updateStack(ItemStack stack) { inputs.clear(); if (!stack.isEmpty()) inputs.add(stack); changed(); }

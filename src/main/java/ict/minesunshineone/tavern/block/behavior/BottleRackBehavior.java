@@ -41,7 +41,7 @@ public final class BottleRackBehavior extends BukkitBlockBehavior implements Ent
         if(!plugin.cabinetItems().active()||!world.isChunkLoaded(pos.x()>>4,pos.z()>>4)||!Bukkit.isOwnedByCurrentRegion(world,pos.x()>>4,pos.z()>>4))return null;
         var storage=BukkitAdaptor.adapt(world).storageWorld();var entity=storage==null?null:storage.getBlockEntityAtIfLoaded(pos);return entity==null?null:entity.controller.get(BottleStorageController.class,controllerId);
     }
-    @Override public ImmutableBlockState updateStateForPlacement(BlockPlaceContext context,ImmutableBlockState state){return state.with(facing,context.getHorizontalDirection().opposite()).with(powered,SignalGetterProxy.INSTANCE.hasNeighborSignal(context.getLevel().minecraftWorld(),LocationUtils.toBlockPos(context.getClickedPos())));}
+    @Override public ImmutableBlockState updateStateForPlacement(BlockPlaceContext context,ImmutableBlockState state){var placed=state.with(facing,context.getHorizontalDirection().opposite());return powered==null?placed:placed.with(powered,SignalGetterProxy.INSTANCE.hasNeighborSignal(context.getLevel().minecraftWorld(),LocationUtils.toBlockPos(context.getClickedPos())));}
     @Override public InteractionResult useOnBlock(UseOnContext context,ImmutableBlockState state) {
         if(!plugin.cabinetItems().active()||context.getPlayer()==null||context.getHand()!=InteractionHand.MAIN_HAND)return InteractionResult.PASS;
         var player=(org.bukkit.entity.Player)context.getPlayer().platformPlayer();var pos=context.getClickedPos();var world=(org.bukkit.World)context.getLevel().platformWorld();

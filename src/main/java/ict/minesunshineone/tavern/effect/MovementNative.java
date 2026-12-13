@@ -3,26 +3,26 @@ package ict.minesunshineone.tavern.effect;
 import org.bukkit.entity.Player;
 
 /** Bind once; client-controlled entities do not expose their client velocity through server getDeltaMovement. */
-final class MovementNative {
+public final class MovementNative {
     private MovementNative() { }
 
-    static void validate() {
+    public static void validate() {
         EffectCompatBridge.INSTANCE.validateMovement();
     }
 
-    static boolean moved(Player player) {
+    public static boolean moved(Player player) {
         return EffectCompatBridge.INSTANCE.playerMoved(player);
     }
 
-    static MovementRules.Motion known(Player player) {
+    public static MovementRules.Motion known(Player player) {
         return EffectCompatBridge.INSTANCE.knownMovement(player);
     }
 
-    static float power(Player player) {
+    public static float power(Player player) {
         return EffectCompatBridge.INSTANCE.jumpPower(player);
     }
 
-    static void boat(Player player, int id, MovementRules.Motion velocity) {
+    public static void boat(Player player, int id, MovementRules.Motion velocity) {
         EffectCompatBridge.INSTANCE.sendEntityMotion(player, id, velocity);
     }
 }

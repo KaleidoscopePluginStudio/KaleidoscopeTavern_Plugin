@@ -11,7 +11,11 @@ import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiPredicate;
+import java.util.function.Supplier;
 
 /** Presentation only: the stored level, batch facts and consumption profiles supply all values. */
 public final class DrinkTooltipText {
@@ -25,18 +29,34 @@ public final class DrinkTooltipText {
         NONE
     }
 
+    private static final Map<Integer, Supplier<Component>> EXTRA_COLOR_NAMES = new ConcurrentHashMap<>();
+
     private DrinkTooltipText() { }
+
+    public static AutoCloseable registerColorName(int rgb, Component name) {
+        Objects.requireNonNull(name, "name");
+        return registerColorName(rgb, () -> name);
+    }
+
+    public static AutoCloseable registerColorName(int rgb, Supplier<Component> nameSupplier) {
+        Objects.requireNonNull(nameSupplier, "nameSupplier");
+        EXTRA_COLOR_NAMES.put(rgb, nameSupplier);
+        return () -> EXTRA_COLOR_NAMES.remove(rgb, nameSupplier);
+    }
 
     private static Component plain(Component value) { return value.decoration(TextDecoration.ITALIC, false); }
     public static List<Component> effects(List<EffectTooltipText.Effect> effects) { return EffectTooltipText.effects(effects); }
     public static String duration(int ticks) { return EffectTooltipText.duration(ticks); }
 
     public static Component color(int rgb) {
-        Component name = null;
-        for (String entry : NamedTextColor.NAMES.keys()) {
-            if (NamedTextColor.NAMES.value(entry).value() == rgb) {
-                name = Component.translatable("color.kaleidoscope_tavern." + entry);
-                break;
+        Supplier<Component> custom = EXTRA_COLOR_NAMES.get(rgb);
+        Component name = custom != null ? custom.get() : null;
+        if (name == null) {
+            for (String entry : NamedTextColor.NAMES.keys()) {
+                if (NamedTextColor.NAMES.value(entry).value() == rgb) {
+                    name = Component.translatable("color.kaleidoscope_tavern." + entry);
+                    break;
+                }
             }
         }
         if (name == null) name = Component.text(String.format(Locale.ROOT, "#%06X", rgb));

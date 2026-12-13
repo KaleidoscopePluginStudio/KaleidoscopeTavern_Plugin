@@ -9,6 +9,7 @@ import io.papermc.paper.event.player.PlayerUntrackEntityEvent;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -22,6 +23,7 @@ import net.momirealms.craftengine.proxy.bukkit.craftbukkit.entity.CraftEntityPro
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.GameMode;
+import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
@@ -41,21 +43,37 @@ import org.joml.Vector3f;
 
 /** Only wearers tick. CE virtual displays reuse cached packets and never become server entities. */
 public final class WornStringLights implements Listener, AutoCloseable {
+    private static final float WORN_VIEW_RANGE = 1.25f;
+    private static final int PLAYER_PERIOD_TICKS = 2;
+    private static final int ARMOR_STAND_PERIOD_TICKS = 10;
+
     private final class Wear {
         final LivingEntity actor;
         final UUID id, world;
         final Object nativeActor;
+        final boolean armorStand;
         final Map<UUID, net.momirealms.craftengine.core.entity.player.Player> viewers = new ConcurrentHashMap<>();
         volatile ItemDisplaySlots slots;
         volatile ScheduledTask task;
         volatile net.momirealms.craftengine.core.item.Item item;
         BlockPos anchor;
+        // Cached stationary ArmorStand state to skip redundant matrix/publish work.
+        boolean hasCache;
+        double lastX, lastY, lastZ;
+        float lastYaw, lastBodyX, lastBodyY, lastBodyZ;
+        int lastBrightness;
+        net.momirealms.craftengine.core.item.Item lastItem;
 
         Wear(LivingEntity actor) {
             this.actor = actor;
             this.id = actor.getUniqueId();
             this.world = actor.getWorld().getUID();
             this.nativeActor = CraftEntityProxy.INSTANCE.getEntity(actor);
+            this.armorStand = actor instanceof ArmorStand;
+        }
+
+        void invalidateCache() {
+            this.hasCache = false;
         }
     }
 
@@ -109,6 +127,7 @@ public final class WornStringLights implements Listener, AutoCloseable {
         if (old != null && old.actor == actor && old.world.equals(actor.getWorld().getUID())
                 && old.nativeActor == CraftEntityProxy.INSTANCE.getEntity(actor)) {
             old.item = ItemStackUtils.wrap(stack).copy();
+            old.invalidateCache();
             if (old.viewers.isEmpty()) seed(old);
             if (!old.viewers.isEmpty()) ensureTick(old);
             return;
@@ -126,7 +145,8 @@ public final class WornStringLights implements Listener, AutoCloseable {
 
     private void ensureTick(Wear wear) {
         if (!active(wear) || wear.task != null) return;
-        wear.task = wear.actor.getScheduler().runAtFixedRate(this.plugin, task -> tick(wear), () -> retire(wear), 1, 1);
+        long period = wear.armorStand ? ARMOR_STAND_PERIOD_TICKS : PLAYER_PERIOD_TICKS;
+        wear.task = wear.actor.getScheduler().runAtFixedRate(this.plugin, task -> tick(wear), () -> retire(wear), 1, period);
         if (wear.task == null) retire(wear);
         else if (!active(wear)) wear.task.cancel();
     }
@@ -152,25 +172,68 @@ public final class WornStringLights implements Listener, AutoCloseable {
             if (wear.slots != null) wear.slots.deactivate();
             wear.slots = null;
             wear.anchor = null;
+            wear.invalidateCache();
             wear.task.cancel();
             wear.task = null;
             return;
         }
         try {
-            var at = wear.actor.getLocation();
+            Location at = wear.actor.getLocation();
             BlockPos next = new BlockPos(at.getBlockX(), at.getBlockY(), at.getBlockZ());
             boolean created = false;
-            if (wear.anchor == null || Math.abs(next.x() - wear.anchor.x()) > 8
-                    || Math.abs(next.y() - wear.anchor.y()) > 8 || Math.abs(next.z() - wear.anchor.z()) > 8) {
-                if (wear.slots != null) wear.slots.deactivate();
+            if (wear.slots == null || wear.anchor == null) {
                 wear.anchor = next;
-                wear.slots = new ItemDisplaySlots(this.plugin, next, 1, 1, 4f);
+                int interpolation = wear.armorStand ? 0 : PLAYER_PERIOD_TICKS;
+                wear.slots = ItemDisplaySlots.builder(this.plugin, next, 1)
+                        .interpolationTicks(interpolation)
+                        .viewRange(WORN_VIEW_RANGE)
+                        .cullingBounds(1.5f, 2.2f)
+                        .build();
                 created = true;
+                wear.invalidateCache();
                 if (!active(wear)) {
                     wear.slots.deactivate();
                     return;
                 }
+            } else if (Math.abs(next.x() - wear.anchor.x()) > 8
+                    || Math.abs(next.y() - wear.anchor.y()) > 8
+                    || Math.abs(next.z() - wear.anchor.z()) > 8) {
+                wear.slots.relocate(next);
+                wear.anchor = next;
+                wear.invalidateCache();
             }
+
+            var light = wear.actor.getEyeLocation().getBlock();
+            boolean burning = wear.actor.getFireTicks() > 0 || wear.actor.isVisualFire();
+            int brightness = (burning ? 15 : light.getLightFromBlocks()) << 4 | light.getLightFromSky() << 20;
+
+            if (wear.armorStand && !created) {
+                ArmorStand stand = (ArmorStand) wear.actor;
+                var body = stand.getBodyPose();
+                float bx = (float) body.getX();
+                float by = (float) body.getY();
+                float bz = (float) body.getZ();
+                float yaw = at.getYaw();
+                if (wear.hasCache
+                        && wear.lastX == at.getX() && wear.lastY == at.getY() && wear.lastZ == at.getZ()
+                        && wear.lastYaw == yaw
+                        && wear.lastBodyX == bx && wear.lastBodyY == by && wear.lastBodyZ == bz
+                        && wear.lastBrightness == brightness
+                        && Objects.equals(wear.lastItem, wear.item)) {
+                    return;
+                }
+                wear.lastX = at.getX();
+                wear.lastY = at.getY();
+                wear.lastZ = at.getZ();
+                wear.lastYaw = yaw;
+                wear.lastBodyX = bx;
+                wear.lastBodyY = by;
+                wear.lastBodyZ = bz;
+                wear.lastBrightness = brightness;
+                wear.lastItem = wear.item;
+                wear.hasCache = true;
+            }
+
             Pose pose = wear.actor.getPose();
             boolean crouch = pose == Pose.SNEAKING;
             boolean swim = pose == Pose.SWIMMING;
@@ -195,7 +258,7 @@ public final class WornStringLights implements Listener, AutoCloseable {
             int deathTicks = snapshot.deathTime();
             float roll = deathTicks <= 0 ? 0 : (float) Math.PI / 2 * Math.min(1, (float) Math.sqrt(Math.max(0, (deathTicks - 1) / 20f * 1.6f)));
             int bed = snapshot.bedOrdinal();
-            float bodyX = crouch ? .5f : 0, bodyY = 0, bodyZ = 0, yaw = wear.actor.getBodyYaw();
+            float bodyX = crouch ? 0.5f : 0, bodyY = 0, bodyZ = 0, yaw = wear.actor.getBodyYaw();
             if (wear.actor instanceof Player player && snapshot.swingProgress() > 0) {
                 bodyY = WornLightPose.attackBodyY(snapshot.swingProgress(), player.getMainHand() == MainHand.LEFT, snapshot.swingOffHand());
             }
@@ -205,6 +268,18 @@ public final class WornStringLights implements Listener, AutoCloseable {
                 bodyY = (float) body.getY();
                 bodyZ = (float) body.getZ();
                 yaw = at.getYaw();
+                if (!wear.hasCache) {
+                    wear.lastX = at.getX();
+                    wear.lastY = at.getY();
+                    wear.lastZ = at.getZ();
+                    wear.lastYaw = yaw;
+                    wear.lastBodyX = bodyX;
+                    wear.lastBodyY = bodyY;
+                    wear.lastBodyZ = bodyZ;
+                    wear.lastBrightness = brightness;
+                    wear.lastItem = wear.item;
+                    wear.hasCache = true;
+                }
             }
             boolean flipped = WornLightPose.upsideDownName(wear.actor.getName()) && (!(wear.actor instanceof Player) || snapshot.capeShown());
             float upside = flipped ? (float) wear.actor.getHeight() : 0;
@@ -215,10 +290,7 @@ public final class WornStringLights implements Listener, AutoCloseable {
             var matrix = WornLightPose.matrix(input);
             if (!matrix.isFinite()) throw new IllegalArgumentException("Non-finite worn-light pose");
             var offset = matrix.getTranslation(new Vector3f())
-                    .add((float) (at.getX() - wear.anchor.x() - .5), (float) (at.getY() - wear.anchor.y() - .5), (float) (at.getZ() - wear.anchor.z() - .5));
-            var light = wear.actor.getEyeLocation().getBlock();
-            boolean burning = wear.actor.getFireTicks() > 0 || wear.actor.isVisualFire();
-            int brightness = (burning ? 15 : light.getLightFromBlocks()) << 4 | light.getLightFromSky() << 20;
+                    .add((float) (at.getX() - wear.anchor.x() - 0.5), (float) (at.getY() - wear.anchor.y() - 0.5), (float) (at.getZ() - wear.anchor.z() - 0.5));
             var appearance = new ItemDisplaySlots.Appearance(wear.item, matrix.getScale(new Vector3f()),
                     matrix.getUnnormalizedRotation(new Quaternionf()).normalize(), (byte) 5, brightness);
             boolean hidden = wear.actor instanceof Player player

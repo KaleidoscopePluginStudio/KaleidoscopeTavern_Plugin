@@ -1,4 +1,5 @@
 package ict.minesunshineone.tavern.item;
+import ict.minesunshineone.tavern.TavernIds;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -153,11 +154,11 @@ public final class TavernDataComponents {
             return Items.create(targetId, count);
         }
         String id = Items.id(stack);
-        if (!id.isEmpty() && !id.equals("kaleidoscope_tavern:molotov") && DrinkData.isDrink(id)) {
+        if (!id.isEmpty() && !id.equals(TavernIds.MOLOTOV) && DrinkData.isDrink(id)) {
             var block = net.momirealms.craftengine.bukkit.api.CraftEngineBlocks.byId(Key.of(id));
             var behavior = block == null ? null : block.defaultState().behavior().getFirst(ict.minesunshineone.tavern.block.behavior.DrinkBehavior.class);
             if (behavior != null) {
-                return Items.create(behavior.bottled ? "kaleidoscope_tavern:empty_bottle" : "kaleidoscope_tavern:empty_glassware", 1);
+                return Items.create(behavior.bottled ? TavernIds.EMPTY_BOTTLE : TavernIds.EMPTY_GLASSWARE, 1);
             }
         }
         return null;

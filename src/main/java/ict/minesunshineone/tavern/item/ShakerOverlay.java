@@ -1,6 +1,7 @@
 package ict.minesunshineone.tavern.item;
 
 import ict.minesunshineone.tavern.effect.TavernAttributes;
+import net.kaleidoscope.lib.hud.ClientEnhancedHandshake;
 import net.kaleidoscope.lib.item.Items;
 import net.kaleidoscope.lib.scheduler.SafeScheduler;
 import ict.minesunshineone.tavern.block.entity.ShakerController;
@@ -51,9 +52,10 @@ public final class ShakerOverlay implements Listener,AutoCloseable {
         if(closed||!plugin.isEnabled()||views.get(player.getUniqueId())!=view||Bukkit.getPlayer(player.getUniqueId())!=player){retire(view);return;}
         if(!Bukkit.isOwnedByCurrentRegion(player))return;
         try{
+            if(ClientEnhancedHandshake.instance().isEnhanced(player)){if(view.shown){player.sendActionBar(Component.empty());view.shown=false;view.last=Component.empty();view.ticks=0;}return;}
             // The active shaker already owns this action-bar channel for its timing marker.
             if(player.hasActiveItem()&&ShakerData.shaker(player.getActiveItem())){view.shown=false;view.last=Component.empty();return;}
-            if(!ShakerController.hasActive()){if(view.shown){player.sendActionBar(Component.empty());view.shown=false;view.last=Component.empty();view.ticks=0;}return;}
+            if(!ShakerController.hasInWorld(player.getWorld())){if(view.shown){player.sendActionBar(Component.empty());view.shown=false;view.last=Component.empty();view.ticks=0;}return;}
             Component next=player.isDead()||player.getGameMode()==GameMode.SPECTATOR||CraftEngine.instance().isReloading()?Component.empty():target(player);
             if(next==null)next=Component.empty();view.ticks+=5;
             if(!next.equals(view.last)||!next.equals(Component.empty())&&view.ticks>=20){player.sendActionBar(next);view.ticks=0;}
@@ -65,6 +67,7 @@ public final class ShakerOverlay implements Listener,AutoCloseable {
         if(!Double.isFinite(range)||range<=0||range>64||blocks<=0)return null;
         var eye=player.getEyeLocation();var direction=eye.getDirection();var end=eye.clone().add(direction.clone().multiply(range));var world=player.getWorld();
         int minX=(int)Math.floor(Math.min(eye.getX(),end.getX())-1)>>4,maxX=(int)Math.floor(Math.max(eye.getX(),end.getX())+1)>>4,minZ=(int)Math.floor(Math.min(eye.getZ(),end.getZ())-1)>>4,maxZ=(int)Math.floor(Math.max(eye.getZ(),end.getZ())+1)>>4;
+        if(!ShakerController.hasInRange(world,minX,maxX,minZ,maxZ))return null;
         for(int x=minX;x<=maxX;x++)for(int z=minZ;z<=maxZ;z++)if(!world.isChunkLoaded(x,z)||!Bukkit.isOwnedByCurrentRegion(world,x,z))return null;
         var hit=world.rayTraceBlocks(eye,direction,blocks,FluidCollisionMode.NEVER,false);if(hit==null||hit.getHitBlock()==null)return null;
         var block=hit.getHitBlock();var storage=BukkitAdaptor.adapt(world).storageWorld();var entity=storage==null?null:storage.getBlockEntityAtIfLoaded(new BlockPos(block.getX(),block.getY(),block.getZ()));

@@ -58,7 +58,9 @@ public final class BoardAnchors {
         for(int half=0;half<2;half++){
             var block=cell(half).getBlock();if(!block.isReplaceable()||CraftEngineBlocks.getCustomBlockState(block)!=null)return false;
             before[half]=block.getBlockData();var state=definition.defaultState();
-            prepared[half]=state.with(state.<DoubleBlockHalf>getProperty("half"),half==0?DoubleBlockHalf.LOWER:DoubleBlockHalf.UPPER).with(state.<Boolean>getProperty("waterlogged"),block.isLiquid()&&block.getType()==Material.WATER);
+            var halfProp=state.<DoubleBlockHalf>getProperty("half");
+            if(halfProp!=null)state=state.with(halfProp,half==0?DoubleBlockHalf.LOWER:DoubleBlockHalf.UPPER);
+            prepared[half]=state.with(state.<Boolean>getProperty("waterlogged"),block.isLiquid()&&block.getType()==Material.WATER);
         }
         return true;
     }
@@ -69,7 +71,7 @@ public final class BoardAnchors {
         try{
             for(int half=0;half<2;half++){
                 if(!CraftEngineBlocks.place(cell(half),prepared[half],UpdateFlags.UPDATE_CLIENTS,false))throw new IllegalStateException("Cannot install board half");written++;
-                var part=part(half);if(part==null)throw new IllegalStateException("Board anchor controller unavailable");part.attach(furniture.uuid());
+                var part=part(half);if(part==null)throw new IllegalStateException("Board anchor controller unavailable");part.attach(furniture.uuid(),half==1);
             }
             installed=true;furniture.setUnsaved();
         }catch(RuntimeException|LinkageError error){removing=true;try{for(int half=written-1;half>=0;half--)if(CraftEngineBlocks.getCustomBlockState(cell(half).getBlock())==prepared[half])cell(half).getBlock().setBlockData(before[half],false);}finally{removing=false;unload();}throw error;}

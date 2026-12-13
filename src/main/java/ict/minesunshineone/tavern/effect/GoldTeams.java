@@ -12,22 +12,24 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 /** Owned by one connection's event loop; preserve upstream membership while borrowing the entry for yellow glow. */
-final class GoldTeams {
+public final class GoldTeams {
     private final String name = "ictlq_" + UUID.randomUUID().toString().substring(0, 8);
     private final Map<String, String> upstream = new HashMap<>();
     private final Set<String> owned = new HashSet<>();
     private boolean created;
     private Object parameters;
 
-    static boolean packet(Object packet) {
+    public GoldTeams() { }
+
+    public static boolean packet(Object packet) {
         return EffectCompatBridge.INSTANCE.isTeamPacket(packet);
     }
 
-    void seed(String entry, String team) {
+    public void seed(String entry, String team) {
         upstream.putIfAbsent(entry, team == null ? "" : team);
     }
 
-    Object filter(Object packet) {
+    public Object filter(Object packet) {
         if (!EffectCompatBridge.INSTANCE.isTeamPacket(packet)) return packet;
         String team = EffectCompatBridge.INSTANCE.teamPacketName(packet);
         int mode = EffectCompatBridge.INSTANCE.teamPacketMode(packet);
@@ -46,7 +48,7 @@ final class GoldTeams {
         return null;
     }
 
-    void apply(String entry, boolean active, Consumer<Object> send) {
+    public void apply(String entry, boolean active, Consumer<Object> send) {
         if (active) {
             if (!owned.add(entry)) return;
             if (!created) create(send);
@@ -76,7 +78,7 @@ final class GoldTeams {
         groups.forEach((team, members) -> send.accept(EffectCompatBridge.INSTANCE.copyTeamPacket(team, 3, Optional.empty(), members)));
     }
 
-    boolean clear(Consumer<Object> send) {
+    public boolean clear(Consumer<Object> send) {
         boolean any = created || !owned.isEmpty();
         if (created) send.accept(EffectCompatBridge.INSTANCE.copyTeamPacket(name, 1, Optional.empty(), List.of()));
         restore(owned, send);
@@ -85,5 +87,5 @@ final class GoldTeams {
         return any;
     }
 
-    void resume(Consumer<Object> send) { clear(send); }
+    public void resume(Consumer<Object> send) { clear(send); }
 }

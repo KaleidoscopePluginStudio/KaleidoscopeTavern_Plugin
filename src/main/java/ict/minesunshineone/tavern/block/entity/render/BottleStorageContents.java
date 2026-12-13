@@ -13,7 +13,7 @@ public final class BottleStorageContents {
     public final ItemDisplaySlots display;
     private final CabinetDisplayModels models;
     private final BottleStorageKind kind;
-    public BottleStorageContents(KaleidoscopeTavernPlugin plugin,BlockPos pos,Key profile,BottleStorageKind kind){this.kind=kind;display=new ItemDisplaySlots(plugin,pos,kind.slots);models=new CabinetDisplayModels(plugin,profile);}
+    public BottleStorageContents(KaleidoscopeTavernPlugin plugin,BlockPos pos,Key profile,BottleStorageKind kind){this.kind=kind;display=ItemDisplaySlots.forContainer(plugin,pos,kind.slots);models=new CabinetDisplayModels(plugin,profile);}
     public void invalidate(){models.clear();}
     public void rebuild(ItemStack[] items,Direction facing) {
         var frame=new ArrayList<ItemDisplaySlots.Draw>();

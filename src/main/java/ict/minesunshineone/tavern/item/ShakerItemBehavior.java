@@ -1,4 +1,5 @@
 package ict.minesunshineone.tavern.item;
+import ict.minesunshineone.tavern.TavernIds;
 
 import net.kaleidoscope.lib.item.Items;
 import net.kaleidoscope.lib.util.PreparedPlayerOutput;
@@ -43,7 +44,7 @@ public final class ShakerItemBehavior extends BlockItemBehavior {
         var inventory=player.getInventory();ItemStack shaker=inventory.getItem(hand).clone();
         if(!ShakerData.shaker(shaker))return InteractionResult.FAIL;
         ItemStack result = ShakerData.result(shaker);
-        if(current==null||!current.owner().value().id().asString().equals("kaleidoscope_tavern:empty_glassware")||result==null){
+        if(current==null||!current.owner().value().id().asString().equals(TavernIds.EMPTY_GLASSWARE)||result==null){
             var adjacent=pos.relative(context.getClickedFace());return known(new Location(world,adjacent.x(),adjacent.y(),adjacent.z()))?super.useOnBlock(context):InteractionResult.FAIL;
         }
         if(player.getGameMode()==GameMode.ADVENTURE&&!AdventureModeUtils.canPlace(ItemStackUtils.wrap(shaker),context.getLevel(),pos,

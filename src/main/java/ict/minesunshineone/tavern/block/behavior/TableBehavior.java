@@ -32,24 +32,56 @@ public final class TableBehavior extends WaterloggedBlockBehavior implements Con
         static boolean ready(CEWorld world,long[] chunks){for(long key:chunks){var chunk=world.getChunkAtIfLoaded(key);if(chunk==null||!chunk.isActivated())return false;}return true;}
     }
     private final AddonPlugin plugin;
-    private final Property<Direction.Axis> axis;
+    private final Property<?> axis;
+    private final boolean stringAxis;
     private final Property<Integer> position;
     private final Map<Spot,Pending> pending=new ConcurrentHashMap<>();
     public TableBehavior(BlockDefinition definition,AddonPlugin plugin){
         super(definition,definition.defaultState().getProperty("waterlogged"));this.plugin=plugin;
-        axis=definition.defaultState().getProperty("axis");position=definition.defaultState().getProperty("position");
-        if(!new HashSet<>(axis.possibleValues()).equals(Set.of(Direction.Axis.X,Direction.Axis.Z))||!new HashSet<>(position.possibleValues()).equals(Set.of(0,1,2,3)))throw new IllegalArgumentException("Table requires two horizontal axes and four source row positions");
+        Property<?> resolvedAxis=definition.defaultState().getProperty("table_axis");
+        axis=resolvedAxis!=null?resolvedAxis:definition.defaultState().getProperty("axis");position=definition.defaultState().getProperty("position");
+        if (axis == null || position == null) {
+            throw new IllegalArgumentException("Table requires axis and position properties");
+        }
+        if (axis.valueClass() == String.class) {
+            stringAxis = true;
+            if (!new HashSet<>(axis.possibleValues()).equals(Set.of("x", "z"))
+                    || !new HashSet<>(position.possibleValues()).equals(Set.of(0, 1, 2, 3))) {
+                throw new IllegalArgumentException("Table requires two horizontal axes and four source row positions");
+            }
+        } else {
+            stringAxis = false;
+            if (!new HashSet<>(axis.possibleValues()).equals(Set.of(Direction.Axis.X, Direction.Axis.Z))
+                    || !new HashSet<>(position.possibleValues()).equals(Set.of(0, 1, 2, 3))) {
+                throw new IllegalArgumentException("Table requires two horizontal axes and four source row positions");
+            }
+        }
+    }
+    @SuppressWarnings("unchecked")
+    private Direction.Axis readAxis(ImmutableBlockState state) {
+        if (stringAxis) {
+            String raw = state.get((Property<String>) axis);
+            return "x".equalsIgnoreCase(raw) ? Direction.Axis.X : Direction.Axis.Z;
+        }
+        return state.get((Property<Direction.Axis>) axis);
+    }
+    @SuppressWarnings("unchecked")
+    private ImmutableBlockState withAxis(ImmutableBlockState state, Direction.Axis value) {
+        if (stringAxis) {
+            return state.with((Property<String>) axis, value == Direction.Axis.X ? "x" : "z");
+        }
+        return state.with((Property<Direction.Axis>) axis, value);
     }
     private boolean active(){return plugin.isEnabled()&&!CraftEngine.instance().isReloading();}
     private static boolean readable(World world,BlockPos pos){if(!world.isChunkLoaded(pos.x()>>4,pos.z()>>4)||!Bukkit.isOwnedByCurrentRegion(world,pos.x()>>4,pos.z()>>4))return false;var chunk=BukkitAdaptor.adapt(world).storageWorld().getChunkAtIfLoaded(pos);return chunk!=null&&chunk.isActivated();}
     private static List<BlockPos> neighbors(BlockPos pos,Direction.Axis axis){return axis==Direction.Axis.X?List.of(pos.relative(Direction.EAST),pos.relative(Direction.WEST)):List.of(pos.relative(Direction.SOUTH),pos.relative(Direction.NORTH));}
-    private TableRules.State value(ImmutableBlockState state){return new TableRules.State(state.get(axis),state.get(position));}
+    private TableRules.State value(ImmutableBlockState state){return new TableRules.State(readAxis(state),state.get(position));}
     private TableRules.State neighbor(World world,BlockPos pos){
         var state=CraftEngineBlocks.getCustomBlockState(world.getBlockAt(pos.x(),pos.y(),pos.z()));
         return state!=null&&state.owner().value()==blockDefinition?value(state):null;
     }
     private ImmutableBlockState connect(ImmutableBlockState state,Direction.Axis check,TableRules.State[] values){
-        var next=TableRules.update(value(state),check,values[0],values[1]);return state.with(axis,next.axis()).with(position,next.position());
+        var next=TableRules.update(value(state),check,values[0],values[1]);return withAxis(state,next.axis()).with(position,next.position());
     }
     @Override public ImmutableBlockState updateStateForPlacement(BlockPlaceContext context,ImmutableBlockState state){
         var next=super.updateStateForPlacement(context,state);if(!active())return null;

@@ -19,7 +19,15 @@ public final class StoolSeats implements Listener,AutoCloseable {
     private final List<Consumer<Entity>> removalHooks=new CopyOnWriteArrayList<>();
     private volatile boolean closed;
     public StoolSeats(KaleidoscopeTavernPlugin plugin){this.plugin=plugin;}
-    public void registerRemovalHook(Consumer<Entity> hook){this.removalHooks.add(Objects.requireNonNull(hook));}
+    public AutoCloseable registerRemovalHook(Consumer<Entity> hook) {
+        Objects.requireNonNull(hook, "hook");
+        this.removalHooks.add(hook);
+        return () -> this.removalHooks.remove(hook);
+    }
+
+    public void unregisterRemovalHook(Consumer<Entity> hook) {
+        this.removalHooks.remove(hook);
+    }
     public boolean active(){return !closed&&plugin.isEnabled();}
     public KaleidoscopeTavernPlugin plugin(){return plugin;}
     public long version(){return plugin.contentGeneration();}

@@ -26,29 +26,18 @@ blocks:
       type: kaleidoscope_tavern:board_anchor
     states:
       properties:
-        half:
-          type: double_block_half
-          default: lower
         waterlogged:
           type: boolean
           default: false
       appearances:
         dry:
           state: minecraft:barrier
-          transparent: true
         wet:
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
-        half=lower,waterlogged=false:
+        waterlogged=false:
           appearance: dry
-        half=lower,waterlogged=true:
-          appearance: wet
-          settings:
-            fluid_state: water
-        half=upper,waterlogged=false:
-          appearance: dry
-        half=upper,waterlogged=true:
+        waterlogged=true:
           appearance: wet
           settings:
             fluid_state: water
@@ -57,8 +46,5 @@ blocks:
         - rolls: 1
           conditions:
             - type: survives_explosion
-            - type: match_block_property
-              properties:
-                half: lower
           entries:
             - type: kaleidoscope_tavern:board_anchor

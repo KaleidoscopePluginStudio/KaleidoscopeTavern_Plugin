@@ -1,4 +1,5 @@
 package ict.minesunshineone.tavern.block.entity;
+import ict.minesunshineone.tavern.TavernIds;
 
 import net.kaleidoscope.lib.block.WorkstationController;
 import net.kaleidoscope.lib.plugin.AddonPlugin;
@@ -48,21 +49,44 @@ public final class BarrelController extends WorkstationController {
     @Override public void preBlockStateChange(net.momirealms.craftengine.core.block.ImmutableBlockState state) { renderDirty = true; }
     private void renderContents() {
         if (blockEntity.world == null) return;
+        org.bukkit.World world = (org.bukkit.World) blockEntity.world.world().platformWorld();
         boolean refresh = renderDirty;
         if (refresh) {
             renderDirty = !contentsElement.rebuild(inputs, fluid, fluidAmount,
-                    brew.open && !legacy && !recoverInputs && blockEntity.blockState.get(blockEntity.blockState.<Boolean>getProperty("formed"), false));
-            contentsElement.animate(((org.bukkit.World) blockEntity.world.world().platformWorld()).getGameTime());
+                    brew.open && !legacy && !recoverInputs && BarrelBehavior.isBarrel(blockEntity.blockState));
+            contentsElement.animate(world.getGameTime());
             return;
         }
         if (!contentsElement.animates()) return;
-        if (++renderTick % 3 == 0 && contentsElement.display.hasViewers()) {
-            contentsElement.animate(((org.bukkit.World) blockEntity.world.world().platformWorld()).getGameTime());
+        if (++renderTick % 5 == 0 && contentsElement.display.hasViewers() && hasNearbyViewer(world, 2)) {
+            contentsElement.animate(world.getGameTime());
         }
+    }
+
+    private boolean hasNearbyViewer(org.bukkit.World world, int chunkRadius) {
+        int cx = blockEntity.pos.x() >> 4;
+        int cz = blockEntity.pos.z() >> 4;
+        if (!world.isChunkLoaded(cx, cz)) {
+            return false;
+        }
+        for (Player viewer : world.getChunkAt(cx, cz).getPlayersSeeingChunk()) {
+            if (!viewer.isOnline() || viewer.getWorld() != world) {
+                continue;
+            }
+            int px = viewer.getLocation().getBlockX() >> 4;
+            int pz = viewer.getLocation().getBlockZ() >> 4;
+            if (Math.abs(px - cx) <= chunkRadius && Math.abs(pz - cz) <= chunkRadius) {
+                return true;
+            }
+        }
+        return false;
     }
     private KaleidoscopeTavernPlugin tavern() { return (KaleidoscopeTavernPlugin) plugin; }
     public boolean isOpen() { return brew.open; }
     public int quality() { return legacy ? legacyQuality : brew.quality; }
+    public int unitTime() { return legacy ? legacyUnitTime : brew.unitTime; }
+    public boolean isBrewing() { return legacy ? (pending != null || (!outputs.isEmpty() && legacyQuality > 0)) : (!recoverInputs && brew.quality > 0 && !outputs.isEmpty()); }
+    public boolean isRecoveringInputs() { return recoverInputs; }
     public int fluidAmount() { return fluidAmount; }
     public String fluid() { return fluid; }
     public String outputId() { return outputs.isEmpty() ? "" : Items.id(outputs.getFirst()); }
@@ -96,7 +120,7 @@ public final class BarrelController extends WorkstationController {
     }
     public void interactPart(Player player, int layer, int index) {
         if(delivering()||!sourceOwned())return;
-        if (!blockEntity.blockState.get(blockEntity.blockState.<Boolean>getProperty("formed"), false) || legacy || recoverInputs) { interact(player); return; }
+        if (!BarrelBehavior.isBarrel(blockEntity.blockState) || legacy || recoverInputs) { interact(player); return; }
         if (layer != 2) {
             if (!brew.open && brew.quality == 0 && !player.getInventory().getItemInMainHand().isEmpty()) {
                 player.sendActionBar(Component.translatable("message.kaleidoscope_tavern.barrel.closed_need_open")
@@ -248,7 +272,7 @@ public final class BarrelController extends WorkstationController {
             player.sendActionBar(brewingInfo(output.isEmpty()?Component.empty():ict.minesunshineone.tavern.item.TavernDataComponents.effectiveName(output),output.getAmount(),brew.quality,brew.remaining));
         }
         else message(player, (brew.open ? "开盖" : "关盖") + "；液体 " + fluidAmount + "/4000 mB；原料 " + inputs.size() + "/4 槽；"
-                + (blockEntity.blockState.get(blockEntity.blockState.<Boolean>getProperty("formed"), false) ? "顶部中心投料/取回，顶部边缘空手关盖" : "潜行空手切换盖子"));
+                + (BarrelBehavior.isBarrel(blockEntity.blockState) ? "顶部中心投料/取回，顶部边缘空手关盖" : "潜行空手切换盖子"));
     }
     static Component brewingInfo(Component name,int count,int quality,int remaining) {
         if(quality<=0||count<=0)return Component.translatable("message.kaleidoscope_tavern.barrel.not_brewing");
@@ -295,7 +319,7 @@ public final class BarrelController extends WorkstationController {
     public Set<String> carriers() {
         if (brew.quality == 0 || outputs.isEmpty()) return Set.of();
         BarrelRecipe recipe = tavern().barrelRecipes().get(recipeId);
-        return recipe == null ? Set.of("kaleidoscope_tavern:empty_bottle") : recipe.carriers();
+        return recipe == null ? Set.of(TavernIds.EMPTY_BOTTLE) : recipe.carriers();
     }
     public Serving offerServing() {
         if (delivering() || !sourceOwned() || legacy || recoverInputs || brew.quality <= 0 || outputs.isEmpty()) return null;
@@ -341,7 +365,7 @@ public final class BarrelController extends WorkstationController {
     @Override public void onRemove() {
         contentsElement.display.deactivate();
         BarrelBehavior behavior = blockEntity.blockState.behavior().getFirst(BarrelBehavior.class);
-        if (behavior != null && blockEntity.blockState.get(blockEntity.blockState.<Boolean>getProperty("formed"), false)) {
+        if (behavior != null && BarrelBehavior.isBarrel(blockEntity.blockState)) {
             behavior.removeOthers((org.bukkit.World) blockEntity.world.world().platformWorld(), blockEntity.pos, blockEntity.blockState, true);
         }
         if (!legacy) outputs.clear(); // New outputs represent unbottled wine; breaking a barrel does not supply containers.

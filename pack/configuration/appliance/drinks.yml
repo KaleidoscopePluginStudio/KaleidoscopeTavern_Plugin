@@ -26,10 +26,8 @@ blocks:
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -66,10 +64,8 @@ blocks:
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -103,18 +99,11 @@ blocks:
         waterlogged:
           type: boolean
           default: false
-        count:
-          type: int
-          min: 1
-          max: 3
-          default: 1
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -151,10 +140,8 @@ blocks:
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -188,18 +175,11 @@ blocks:
         waterlogged:
           type: boolean
           default: false
-        count:
-          type: int
-          min: 1
-          max: 3
-          default: 1
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -233,18 +213,11 @@ blocks:
         waterlogged:
           type: boolean
           default: false
-        count:
-          type: int
-          min: 1
-          max: 4
-          default: 1
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -281,10 +254,8 @@ blocks:
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -322,10 +293,8 @@ blocks:
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -362,10 +331,8 @@ blocks:
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -402,10 +369,8 @@ blocks:
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -442,10 +407,8 @@ blocks:
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -479,18 +442,11 @@ blocks:
         waterlogged:
           type: boolean
           default: false
-        count:
-          type: int
-          min: 1
-          max: 4
-          default: 1
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -527,10 +483,8 @@ blocks:
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -567,10 +521,8 @@ blocks:
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -608,10 +560,8 @@ blocks:
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -645,18 +595,11 @@ blocks:
         waterlogged:
           type: boolean
           default: false
-        count:
-          type: int
-          min: 1
-          max: 4
-          default: 1
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -690,18 +633,11 @@ blocks:
         waterlogged:
           type: boolean
           default: false
-        count:
-          type: int
-          min: 1
-          max: 4
-          default: 1
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -735,18 +671,11 @@ blocks:
         waterlogged:
           type: boolean
           default: false
-        count:
-          type: int
-          min: 1
-          max: 4
-          default: 1
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -780,18 +709,11 @@ blocks:
         waterlogged:
           type: boolean
           default: false
-        count:
-          type: int
-          min: 1
-          max: 4
-          default: 1
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -825,18 +747,11 @@ blocks:
         waterlogged:
           type: boolean
           default: false
-        count:
-          type: int
-          min: 1
-          max: 4
-          default: 1
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -873,10 +788,8 @@ blocks:
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -914,10 +827,8 @@ blocks:
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -951,18 +862,11 @@ blocks:
         waterlogged:
           type: boolean
           default: false
-        count:
-          type: int
-          min: 1
-          max: 4
-          default: 1
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -999,10 +903,8 @@ blocks:
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -1039,10 +941,8 @@ blocks:
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -1076,18 +976,11 @@ blocks:
         waterlogged:
           type: boolean
           default: false
-        count:
-          type: int
-          min: 1
-          max: 4
-          default: 1
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -1121,18 +1014,11 @@ blocks:
         waterlogged:
           type: boolean
           default: false
-        count:
-          type: int
-          min: 1
-          max: 4
-          default: 1
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -1170,10 +1056,8 @@ blocks:
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -1207,18 +1091,11 @@ blocks:
         waterlogged:
           type: boolean
           default: false
-        count:
-          type: int
-          min: 1
-          max: 4
-          default: 1
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -1252,18 +1129,11 @@ blocks:
         waterlogged:
           type: boolean
           default: false
-        count:
-          type: int
-          min: 1
-          max: 4
-          default: 1
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -1297,18 +1167,11 @@ blocks:
         waterlogged:
           type: boolean
           default: false
-        count:
-          type: int
-          min: 1
-          max: 4
-          default: 1
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -1342,18 +1205,11 @@ blocks:
         waterlogged:
           type: boolean
           default: false
-        count:
-          type: int
-          min: 1
-          max: 4
-          default: 1
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -1387,18 +1243,11 @@ blocks:
         waterlogged:
           type: boolean
           default: false
-        count:
-          type: int
-          min: 1
-          max: 4
-          default: 1
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -1435,10 +1284,8 @@ blocks:
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -1475,10 +1322,8 @@ blocks:
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -1512,18 +1357,11 @@ blocks:
         waterlogged:
           type: boolean
           default: false
-        count:
-          type: int
-          min: 1
-          max: 4
-          default: 1
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -1560,10 +1398,8 @@ blocks:
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -1597,18 +1433,11 @@ blocks:
         waterlogged:
           type: boolean
           default: false
-        count:
-          type: int
-          min: 1
-          max: 3
-          default: 1
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -1642,18 +1471,11 @@ blocks:
         waterlogged:
           type: boolean
           default: false
-        count:
-          type: int
-          min: 1
-          max: 4
-          default: 1
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -1687,18 +1509,11 @@ blocks:
         waterlogged:
           type: boolean
           default: false
-        count:
-          type: int
-          min: 1
-          max: 4
-          default: 1
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -1732,18 +1547,11 @@ blocks:
         waterlogged:
           type: boolean
           default: false
-        count:
-          type: int
-          min: 1
-          max: 4
-          default: 1
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -1781,10 +1589,8 @@ blocks:
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -1818,18 +1624,11 @@ blocks:
         waterlogged:
           type: boolean
           default: false
-        count:
-          type: int
-          min: 1
-          max: 4
-          default: 1
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -1863,18 +1662,11 @@ blocks:
         waterlogged:
           type: boolean
           default: false
-        count:
-          type: int
-          min: 1
-          max: 4
-          default: 1
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -1911,10 +1703,8 @@ blocks:
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -1948,18 +1738,11 @@ blocks:
         waterlogged:
           type: boolean
           default: false
-        count:
-          type: int
-          min: 1
-          max: 4
-          default: 1
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'
@@ -1997,10 +1780,8 @@ blocks:
       appearances:
         'false':
           state: minecraft:barrier
-          transparent: true
         'true':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
       variants:
         waterlogged=false:
           appearance: 'false'

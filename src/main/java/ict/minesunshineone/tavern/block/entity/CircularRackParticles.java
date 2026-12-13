@@ -1,6 +1,6 @@
 package ict.minesunshineone.tavern.block.entity;
 
-import ict.minesunshineone.tavern.compat.ClientTickCompat;
+import net.kaleidoscope.lib.scheduler.ClientTickService;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.HashMap;
@@ -31,7 +31,7 @@ public final class CircularRackParticles implements Listener, AutoCloseable {
 
     public CircularRackParticles(KaleidoscopeTavernPlugin plugin) {
         this.plugin = plugin;
-        this.tickHandle = ClientTickCompat.register(plugin, () -> !this.closed && this.activeCount.get() > 0, this::tickPlayer);
+        this.tickHandle = ClientTickService.register(plugin, () -> !this.closed && this.activeCount.get() > 0, this::tickPlayer);
     }
 
     private static long chunk(int x, int z) { return (x & 0xffffffffL) | ((long) z << 32); }

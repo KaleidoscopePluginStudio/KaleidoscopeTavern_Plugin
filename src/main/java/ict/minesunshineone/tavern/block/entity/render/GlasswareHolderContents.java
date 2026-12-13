@@ -16,7 +16,7 @@ public final class GlasswareHolderContents {
     private static final Key CUP=Key.of("show:kaleidoscope_tavern/glassware_holder/cup");
     private Item model;
     private long generation=Long.MIN_VALUE;
-    public GlasswareHolderContents(Plugin plugin,BlockPos pos){display=new ItemDisplaySlots(plugin,pos,4);}
+    public GlasswareHolderContents(Plugin plugin,BlockPos pos){display=ItemDisplaySlots.forContainer(plugin,pos,4);}
     public void rebuild(ItemStack[] items,long version) {
         if(generation!=version){generation=version;model=Item.byId(CUP);}
         var draws=new ArrayList<ItemDisplaySlots.Draw>();

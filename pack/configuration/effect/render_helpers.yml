@@ -4,7 +4,9 @@ blocks:
       hardness: -1
       resistance: 3600000
     state:
-      auto_state: solid
+      auto_state:
+        type: note_block
+        id: kaleidoscope/powder_snow_surface
       model: kaleidoscope_tavern:block/effects/powder_snow_surface
     loot:
       pools: []

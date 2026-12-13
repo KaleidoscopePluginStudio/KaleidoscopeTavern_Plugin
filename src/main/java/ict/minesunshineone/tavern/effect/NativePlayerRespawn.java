@@ -3,10 +3,10 @@ package ict.minesunshineone.tavern.effect;
 import java.util.function.Consumer;
 
 /** Folia's async completion and the legacy player-clone path have different native entry points. */
-final class NativePlayerRespawn implements AutoCloseable {
+public final class NativePlayerRespawn implements AutoCloseable {
     private final AutoCloseable handle;
 
-    NativePlayerRespawn(ClassLoader pluginLoader, Consumer<Object> handler) {
+    public NativePlayerRespawn(ClassLoader pluginLoader, Consumer<Object> handler) {
         this.handle = EffectCompatBridge.INSTANCE.installPlayerRespawn(pluginLoader, handler);
     }
 
