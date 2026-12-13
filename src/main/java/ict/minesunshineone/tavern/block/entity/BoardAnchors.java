@@ -40,6 +40,7 @@ public final class BoardAnchors {
     private final KaleidoscopeTavernPlugin plugin;private final Furniture furniture;private final Supplier<Item> output;
     private Location origin;private BlockData[] before;private ImmutableBlockState[] prepared;
     private boolean installed,removing,claimed;
+    private int removedHalf=-1;
     private final AtomicBoolean reconnecting=new AtomicBoolean();
     public BoardAnchors(KaleidoscopeTavernPlugin plugin,Furniture furniture,Supplier<Item> output){this.plugin=plugin;this.furniture=furniture;this.output=output;}
     private boolean owned(){return plugin.isEnabled()&&!CraftEngine.instance().isReloading()&&furniture.isValid()&&Bukkit.isOwnedByCurrentRegion((Entity)furniture.metaDataEntity.platformEntity());}
@@ -67,12 +68,17 @@ public final class BoardAnchors {
     public void commit(){
         if(installed)return;if(before==null||!owned())throw new IllegalStateException("Missing staged board placement");
         for(int half=0;half<2;half++)if(!cell(half).getBlock().getBlockData().equals(before[half]))throw new IllegalStateException("Board placement cell changed before commit");
-        LIVE.put(furniture.uuid(),this);for(int half=0;half<2;half++)AT.put(key(cell(half)),this);int written=0;
+        // UPDATE_CLIENTS alone still runs updateShape before the new upper part has its half/owner.
+        // Publish physics below only after both controllers have been attached.
+        int flags=UpdateFlags.UPDATE_CLIENTS|UpdateFlags.UPDATE_KNOWN_SHAPE;
+        int written=0;
         try{
             for(int half=0;half<2;half++){
-                if(!CraftEngineBlocks.place(cell(half),prepared[half],UpdateFlags.UPDATE_CLIENTS,false))throw new IllegalStateException("Cannot install board half");written++;
+                if(!CraftEngineBlocks.place(cell(half),prepared[half],flags,false))throw new IllegalStateException("Cannot install board half");written++;
                 var part=part(half);if(part==null)throw new IllegalStateException("Board anchor controller unavailable");part.attach(furniture.uuid(),half==1);
             }
+            LIVE.put(furniture.uuid(),this);
+            for(int half=0;half<2;half++)AT.put(key(cell(half)),this);
             installed=true;furniture.setUnsaved();
         }catch(RuntimeException|LinkageError error){removing=true;try{for(int half=written-1;half>=0;half--)if(CraftEngineBlocks.getCustomBlockState(cell(half).getBlock())==prepared[half])cell(half).getBlock().setBlockData(before[half],false);}finally{removing=false;unload();}throw error;}
         for(int half=0;half<2;half++)NativeBlockUpdates.publish(cell(half),BlockStateUtils.blockDataToBlockState(before[half]),prepared[half].customBlockState().minecraftState());
@@ -130,11 +136,21 @@ public final class BoardAnchors {
     }
     public static InteractionResult interact(Location at,Player player,EquipmentSlot hand){var binding=AT.get(key(at));if(binding==null||!binding.owned())return InteractionResult.FAIL;var board=TextBoards.board(binding.furniture);return board==null?InteractionResult.FAIL:board.interactBlock(player,hand);}
     public static Item item(Location at){var binding=AT.get(key(at));return binding!=null&&binding.owned()?binding.output.get():null;}
-    public static Item claim(Location location){var binding=AT.get(key(location));return binding==null?null:claim(binding.furniture.uuid());}
+    public static Item claim(Location location){
+        var binding=AT.get(key(location));
+        if(binding==null)return null;
+        // Partner loss also runs vanilla loot. Only the original break may award the board,
+        // even if its loot is evaluated after both halves have been removed.
+        if(binding.removedHalf!=-1&&binding.removedHalf!=location.getBlockY()-binding.origin.getBlockY())return null;
+        return claim(binding.furniture.uuid());
+    }
     public static Item claim(UUID owner){var binding=LIVE.get(owner);if(binding==null||binding.removing||binding.claimed||!binding.owned())return null;binding.claimed=true;return binding.output.get();}
-    public static void removed(UUID owner){
+    public static void removed(UUID owner,boolean upper){
         var binding=LIVE.get(owner);if(binding==null||binding.removing||!binding.owned())return;
+        if(binding.removedHalf!=-1)return;
+        binding.removedHalf=upper?1:0;
         ((Entity)binding.furniture.metaDataEntity.platformEntity()).getScheduler().run(binding.plugin,task->{
+            binding.removedHalf=-1;
             if(!binding.owned()||binding.removing)return;
             for(int half=0;half<2;half++){var part=binding.part(half);if(part==null||!owner.equals(part.owner())){binding.remove();binding.furniture.destroy();return;}}
         },null);
