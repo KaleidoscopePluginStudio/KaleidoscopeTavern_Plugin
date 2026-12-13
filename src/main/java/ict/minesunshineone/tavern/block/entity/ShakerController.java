@@ -4,7 +4,9 @@ import net.kaleidoscope.lib.block.WorkstationController;
 import net.kaleidoscope.lib.plugin.AddonPlugin;
 import net.kaleidoscope.lib.item.Items;
 import ict.minesunshineone.tavern.item.DrinkData;
+import ict.minesunshineone.tavern.item.DrinkTooltipText;
 import ict.minesunshineone.tavern.item.ShakerData;
+import net.kyori.adventure.text.Component;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import ict.minesunshineone.tavern.block.entity.render.ShakerElement;
 import ict.minesunshineone.tavern.block.entity.render.ShakerPose;
@@ -85,18 +87,38 @@ public final class ShakerController extends WorkstationController {
         }
         var ingredient = tavern().cocktailIngredients().get(Items.id(held));
         if (ingredient == null) return;
-        if (DrinkData.quality(held) < ingredient.minimumQuality()) { message(player, "此酒需要优质或更高品质（4/6）"); return; }
+        int currentQuality = DrinkData.quality(held);
+        int requiredQuality = ingredient.minimumQuality();
+        if (currentQuality < requiredQuality) {
+            Component requiredTier = DrinkTooltipText.tier(requiredQuality);
+            if (currentQuality > 0) {
+                Component currentTier = DrinkTooltipText.tier(currentQuality);
+                player.sendActionBar(Component.translatable("message.kaleidoscope_tavern.shaker.brew_level_too_low_detail",
+                        currentTier, Component.text(currentQuality), requiredTier, Component.text(requiredQuality))
+                        .fallback("基酒品质不足：当前 %s（%s/6），需要 %s 及以上（%s/6）"));
+            } else {
+                player.sendActionBar(Component.translatable("message.kaleidoscope_tavern.shaker.brew_level_ungraded",
+                        requiredTier, Component.text(requiredQuality))
+                        .fallback("基酒品质不足：未发酵，需要 %s 及以上（%s/6）"));
+            }
+            return;
+        }
         ItemStack container = ingredient.container().isEmpty() ? null : Items.create(ingredient.container(), 1);
         if (!ingredient.container().isEmpty() && container == null) { message(player, "材料容器尚未在 CE 注册，未装填"); return; }
         var before=copyItems(inputs);var added=prepareIngredient(held);
-        if (added==null) { message(player, "雪克杯已经装满；空手拿起后右键摇制"); return; }
+        if (added==null) {
+            player.sendActionBar(Component.translatable("message.kaleidoscope_tavern.shaker.full")
+                    .fallback("雪克杯已经装满（3/3）；空手拿起后长按右键摇制"));
+            return;
+        }
         // The original consumes one portion and returns its container immediately, including creative.
         long start=location().getWorld().getGameTime();
         if(!consume(player,EquipmentSlot.HAND,container==null?List.of():List.of(container),()->pending==null&&before.equals(inputs),()->{inputs.add(added);animationStart=start;}))return;
         var location = location().add(0.5, 0.75, 0.5);
         player.getWorld().playSound(location, container == null ? "minecraft:entity.item_frame.add_item" : "minecraft:item.bottle.empty", org.bukkit.SoundCategory.BLOCKS, 0.75f, 1);
         player.getWorld().spawnParticle(Particle.BUBBLE_POP, location, 8, 0.2, 0.3, 0.2, 0);
-        message(player, "雪克杯 " + inputs.size() + "/3；空手拿起后摇制");
+        player.sendActionBar(Component.translatable("message.kaleidoscope_tavern.shaker.added", Component.text(inputs.size()))
+                .fallback("雪克杯 %s/3；空手拿起后长按右键摇制"));
     }
     private boolean removeForPickup(){
         var world=blockEntity.world;var original=blockEntity.blockState;boolean removed=false;suppressDrops=true;

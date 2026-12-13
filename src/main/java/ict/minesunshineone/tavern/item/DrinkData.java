@@ -17,6 +17,7 @@ public final class DrinkData {
     static final NamespacedKey QUALITY = new NamespacedKey("kaleidoscope_tavern", "brew_level");
     static final NamespacedKey BREWER = new NamespacedKey("kaleidoscope_tavern", "brewer_name");
     static final NamespacedKey YEAR = new NamespacedKey("kaleidoscope_tavern", "brew_year");
+    static final NamespacedKey COLLECTION_NAME = new NamespacedKey("kaleidoscope_tavern", "collection_name");
     private DrinkData() { }
     private static DrinkBehavior behavior(String id){
         var block=CraftEngineBlocks.byId(Key.of(id));
@@ -49,6 +50,21 @@ public final class DrinkData {
                 else data.set(BREWER, PersistentDataType.STRING, origin.brewer());
                 if (origin.year() == 0) data.remove(YEAR);
                 else data.set(YEAR, PersistentDataType.INTEGER, origin.year());
+            }
+        });
+    }
+
+    public static void origin(ItemStack item, BrewOrigin origin) {
+        if (origin == null || origin.equals(BrewOrigin.UNKNOWN)) {
+            return;
+        }
+        item.editMeta(meta -> {
+            var data = meta.getPersistentDataContainer();
+            if (!origin.brewer().isEmpty()) {
+                data.set(BREWER, PersistentDataType.STRING, origin.brewer());
+            }
+            if (origin.year() > 0) {
+                data.set(YEAR, PersistentDataType.INTEGER, origin.year());
             }
         });
     }

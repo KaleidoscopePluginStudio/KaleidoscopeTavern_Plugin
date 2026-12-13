@@ -1,4 +1,5 @@
 items:
+  # With display context NONE, the client draws A*p + t - c, so t = offset + c - A*c (c = 0.5 on each axis).
   show:kaleidoscope_tavern/chalkboard/small:
     material: minecraft:paper
     model:
@@ -8,15 +9,15 @@ items:
         - 1.75
         - 0.0
         - 0.0
+        - -0.375
+        - 0.0
+        - -1.75
+        - 0.0
+        - 1.875
         - 0.0
         - 0.0
         - -1.75
-        - 0.0
-        - 0.5
-        - 0.0
-        - 0.0
-        - -1.75
-        - -0.46875
+        - 0.90625
         - 0.0
         - 0.0
         - 0.0
@@ -32,15 +33,15 @@ items:
         - 3.0
         - 0.0
         - 0.0
+        - -1.0
+        - 0.0
+        - -3.0
+        - 0.0
+        - 2.5
         - 0.0
         - 0.0
         - -3.0
-        - 0.0
-        - 0.5
-        - 0.0
-        - 0.0
-        - -3.0
-        - -0.46875
+        - 1.53125
         - 0.0
         - 0.0
         - 0.0

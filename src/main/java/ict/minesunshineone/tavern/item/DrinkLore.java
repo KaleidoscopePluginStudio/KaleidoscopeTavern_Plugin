@@ -3,6 +3,7 @@ package ict.minesunshineone.tavern.item;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import ict.minesunshineone.tavern.item.DrinkTooltipText.DrinkStyle;
 import net.kaleidoscope.lib.effect.EffectProfiles.Effect;
 import net.kaleidoscope.lib.effect.EffectTooltipText;
 import net.kaleidoscope.lib.item.PlacementTooltips;
@@ -26,8 +27,15 @@ final class DrinkLore {
 
     private final List<JsonElement> label, previous, markers, legacy;
     private final int headerSize;
+    private final int quality;
 
     DrinkLore(int quality, int color, List<Effect> profile, boolean signature, Function<Effect, Details> lookup) {
+        this(quality, color, signature ? DrinkStyle.COCKTAIL : (quality > 0 || color >= 0 ? DrinkStyle.BARREL_WINE : DrinkStyle.NONE),
+                profile, signature, lookup);
+    }
+
+    DrinkLore(int quality, int color, DrinkStyle style, List<Effect> profile, boolean signature, Function<Effect, Details> lookup) {
+        this.quality = quality;
         var rows = new ArrayList<Component>();
         var old = new ArrayList<Component>();
         if (quality > 0) rows.add(DrinkTooltipText.grade(quality));
@@ -37,6 +45,8 @@ final class DrinkLore {
             old.add(tint);
         }
         if (quality > 0) old.add(DrinkData.qualityLine(quality));
+        int oldHeader = old.size();
+        rows.addAll(DrinkTooltipText.cardFacts(style, quality));
         headerSize = rows.size();
 
         var effects = new ArrayList<Component>();
@@ -58,7 +68,7 @@ final class DrinkLore {
         // The library renders one line per effect, followed by the vanilla attribute section.
         var vanilla = DrinkTooltipText.effects(guaranteed);
         rows.addAll(DrinkTooltipText.effectSection(headerSize > 0, effects, vanilla.subList(guaranteed.size(), vanilla.size())));
-        if (!vanilla.isEmpty() && headerSize > 0) old.add(Component.text(" "));
+        if (!vanilla.isEmpty() && oldHeader > 0) old.add(Component.text(" "));
         old.addAll(vanilla);
         label = encode(rows);
         previous = encode(old);
@@ -101,21 +111,32 @@ final class DrinkLore {
 
     boolean isEmpty() { return label.isEmpty(); }
 
-    /** Null means no packet change, including when the complete result would not fit. */
     JsonArray project(JsonArray current, List<JsonElement> origin) {
+        return project(current, origin, "");
+    }
+
+    /** Null means no packet change, including when the complete result would not fit. */
+    JsonArray project(JsonArray current, List<JsonElement> origin, String collectionName) {
         if (isEmpty() || current.size() > LIMIT || label.size() + origin.size() > LIMIT) return null;
+        String cleanCollection = quality == 6 ? DrinkTooltipText.sanitizeCollectionName(collectionName) : "";
+        JsonElement customGrade = cleanCollection.isEmpty() ? null : JSON.serializeToTree(DrinkTooltipText.grade(6, cleanCollection));
         // Normal bottles only store the fallback quality line. Do not allocate merge buffers for them.
         if (current.isEmpty() || (current.size() == 1 && !markers.isEmpty() && same(markers.getFirst(), current.get(0)))) {
             var json = new JsonArray(label.size() + origin.size());
-            for (int i = 0; i < headerSize; i++) json.add(label.get(i));
+            for (int i = 0; i < headerSize; i++) json.add(i == 0 && customGrade != null ? customGrade : label.get(i));
             origin.forEach(json::add);
             for (int i = headerSize; i < label.size(); i++) json.add(label.get(i));
             return json;
         }
         List<JsonElement> generated = label;
-        if (!origin.isEmpty()) {
+        if (!origin.isEmpty() || customGrade != null) {
             generated = new ArrayList<>(label);
-            generated.addAll(headerSize, origin);
+            if (customGrade != null && !generated.isEmpty()) {
+                generated.set(0, customGrade);
+            }
+            if (!origin.isEmpty()) {
+                generated.addAll(headerSize, origin);
+            }
         }
         List<JsonElement> original = current.asList();
         var result = DrinkTooltipText.merge(original, generated, previous, markers, legacy, DrinkLore::same);

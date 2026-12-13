@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.security.*;
 import java.util.*;
+import net.kaleidoscope.lib.plugin.ContentInstaller;
 import org.yaml.snakeyaml.*;
 import org.yaml.snakeyaml.nodes.*;
 import static ict.minesunshineone.tavern.compat.ItemLabels.*;
@@ -33,12 +34,14 @@ public final class GrapeSoilMigration {
         var nextPlanting=new SequenceNode(planting.getTag(),rules,planting.getFlowStyle());nextPlanting.setBlockComments(planting.getBlockComments());nextPlanting.setInLineComments(planting.getInLineComments());nextPlanting.setEndComments(planting.getEndComments());
         var nextBehavior=copy(behavior);put(nextBehavior,"planting",nextPlanting);var nextTrellis=copy(trellis);put(nextTrellis,"behavior",nextBehavior);
         var nextBlocks=copy(blocks);put(nextBlocks,NS+"trellis",nextTrellis);put(document,"blocks",nextBlocks);
-        var output=new StringWriter();yaml.serialize(document,output);save(file,before,output.toString());return changed;
+        var output=new StringWriter();yaml.serialize(document,output);save(root,file,before,output.toString());return changed;
     }
     private static boolean scalar(Node node,String value){return node instanceof ScalarNode scalar&&scalar.getValue().equals(value);}
-    private static void save(Path file,byte[] before,String value)throws IOException{
+    private static void save(Path root,Path file,byte[] before,String value)throws IOException{
         String hash;try{hash=HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(before)).substring(0,16);}catch(NoSuchAlgorithmException error){throw new IllegalStateException(error);}
         Path backup=file.resolveSibling(file.getFileName()+".pre-grape-soil-"+hash+".bak");if(Files.exists(backup)){if(!Arrays.equals(Files.readAllBytes(backup),before))throw new IOException("Conflicting grape soil backup");}else Files.write(backup,before,StandardOpenOption.CREATE_NEW);
-        Path temp=Files.createTempFile(file.getParent(),"grape-soil-",".tmp");try{Files.writeString(temp,value,StandardCharsets.UTF_8);if(!Arrays.equals(Files.readAllBytes(file),before))throw new IOException("Grape configuration changed during migration");try{Files.move(temp,file,StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);}catch(AtomicMoveNotSupportedException unsupported){Files.move(temp,file,StandardCopyOption.REPLACE_EXISTING);}}finally{Files.deleteIfExists(temp);}
+        byte[] after=value.getBytes(StandardCharsets.UTF_8);
+        Path temp=Files.createTempFile(file.getParent(),"grape-soil-",".tmp");try{Files.write(temp,after);if(!Arrays.equals(Files.readAllBytes(file),before))throw new IOException("Grape configuration changed during migration");try{Files.move(temp,file,StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);}catch(AtomicMoveNotSupportedException unsupported){Files.move(temp,file,StandardCopyOption.REPLACE_EXISTING);}}finally{Files.deleteIfExists(temp);}
+        ContentInstaller.recordMigration(root,file,before,after);
     }
 }

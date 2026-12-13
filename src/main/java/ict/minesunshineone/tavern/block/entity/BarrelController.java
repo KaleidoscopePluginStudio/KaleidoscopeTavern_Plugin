@@ -97,10 +97,19 @@ public final class BarrelController extends WorkstationController {
     public void interactPart(Player player, int layer, int index) {
         if(delivering()||!sourceOwned())return;
         if (!blockEntity.blockState.get(blockEntity.blockState.<Boolean>getProperty("formed"), false) || legacy || recoverInputs) { interact(player); return; }
-        if (layer != 2) { info(player); return; }
+        if (layer != 2) {
+            if (!brew.open && brew.quality == 0 && !player.getInventory().getItemInMainHand().isEmpty()) {
+                player.sendActionBar(Component.translatable("message.kaleidoscope_tavern.barrel.closed_need_open")
+                        .fallback("请先右键顶盖打开酒桶，再倒入液体或添加原料"));
+            } else {
+                info(player);
+            }
+            return;
+        }
         if (!brew.open) {
             if (openLid()) sound(player, "minecraft:block.barrel.open");
-            else message(player, "发酵中无法开盖；通过龙头和容器取酒");
+            else player.sendActionBar(Component.translatable("message.kaleidoscope_tavern.barrel.brewing_unable_to_open")
+                    .fallback("无法在酿造过程中打开酒桶！"));
             return;
         }
         if (index != 4) {
@@ -152,8 +161,17 @@ public final class BarrelController extends WorkstationController {
         if (held.isEmpty() && player.isSneaking()) {
             if (brew.open) { closeLid(player); sound(player, "minecraft:block.barrel.close"); }
             else if (openLid()) sound(player, "minecraft:block.barrel.open");
-            else { message(player, "发酵中无法开盖；通过龙头和容器取酒"); return; }
+            else {
+                player.sendActionBar(Component.translatable("message.kaleidoscope_tavern.barrel.brewing_unable_to_open")
+                        .fallback("无法在酿造过程中打开酒桶！"));
+                return;
+            }
             info(player); return;
+        }
+        if (!brew.open && brew.quality == 0 && !held.isEmpty()) {
+            player.sendActionBar(Component.translatable("message.kaleidoscope_tavern.barrel.closed_need_open")
+                    .fallback("请先打开酒桶顶盖，再倒入液体或添加原料"));
+            return;
         }
         if (!brew.open || brew.quality > 0) { info(player); return; }
         handleContents(player);
@@ -170,22 +188,57 @@ public final class BarrelController extends WorkstationController {
             ItemStack empty = Items.create(filled.empty(), 1);
             if (empty != null && acceptsFluid(filled)) {
                 String originalFluid=fluid;int originalAmount=fluidAmount;
-                if(exchange(player,org.bukkit.inventory.EquipmentSlot.HAND,empty,()->originalFluid.equals(fluid)&&originalAmount==fluidAmount&&acceptsFluid(filled),()->{fluid=filled.fluid();fluidAmount+=filled.amount();}))sound(player, "minecraft:item.bucket.empty");
-            } else message(player, "先取回材料；只能装入同种液体，容量四桶");
+                if(exchange(player,org.bukkit.inventory.EquipmentSlot.HAND,empty,()->originalFluid.equals(fluid)&&originalAmount==fluidAmount&&acceptsFluid(filled),()->{fluid=filled.fluid();fluidAmount+=filled.amount();})) {
+                    sound(player, "minecraft:item.bucket.empty");
+                    player.sendActionBar(Component.translatable("message.kaleidoscope_tavern.barrel.fluid_level",
+                            Component.text(fluidAmount / 1000), Component.text(CAPACITY / 1000))
+                            .fallback("液面 %s / %s 桶"));
+                }
+            } else if (!inputs.isEmpty()) {
+                player.sendActionBar(Component.translatable("message.kaleidoscope_tavern.barrel.add_fluid_ingredient_not_empty")
+                        .fallback("需要先把酒桶里的原料清空，才能添加流体！"));
+            } else if (fluidAmount > 0 && !fluid.equals(filled.fluid())) {
+                player.sendActionBar(Component.translatable("message.kaleidoscope_tavern.barrel.fluid_mismatch")
+                        .fallback("桶内已有不同液体，无法混合！"));
+            } else {
+                player.sendActionBar(Component.translatable("message.kaleidoscope_tavern.barrel.fluid_full",
+                        Component.text(CAPACITY / 1000))
+                        .fallback("酒桶液体已满（%s / 4 桶），可添加原料或关盖酿造"));
+            }
             return;
         }
         BarrelFluids.Container empty = tavern().barrelFluids().empty(id, fluid, fluidAmount);
-        if (empty != null && inputs.isEmpty()) {
+        if (empty != null) {
+            if (!inputs.isEmpty()) {
+                player.sendActionBar(Component.translatable("message.kaleidoscope_tavern.barrel.remove_fluid_ingredient_not_empty")
+                        .fallback("需要先把酒桶里的原料清空，才能取回流体！"));
+                return;
+            }
             ItemStack result = Items.create(empty.filled(), 1);
             if (result == null) { message(player, "液体容器未注册，桶内存量已保留"); return; }
             String originalFluid=fluid;int originalAmount=fluidAmount;
-            if(exchange(player,org.bukkit.inventory.EquipmentSlot.HAND,result,()->brew.open&&brew.quality==0&&inputs.isEmpty()&&originalFluid.equals(fluid)&&originalAmount==fluidAmount,()->{fluidAmount-=empty.amount();if(fluidAmount==0)fluid="";}))sound(player, "minecraft:item.bucket.fill");return;
+            if(exchange(player,org.bukkit.inventory.EquipmentSlot.HAND,result,()->brew.open&&brew.quality==0&&inputs.isEmpty()&&originalFluid.equals(fluid)&&originalAmount==fluidAmount,()->{fluidAmount-=empty.amount();if(fluidAmount==0)fluid="";})) {
+                sound(player, "minecraft:item.bucket.fill");
+                player.sendActionBar(Component.translatable("message.kaleidoscope_tavern.barrel.fluid_level",
+                        Component.text(fluidAmount / 1000), Component.text(CAPACITY / 1000))
+                        .fallback("液面 %s / %s 桶"));
+            }
+            return;
+        }
+        if (fluidAmount < CAPACITY && !tavern().barrelFluids().container(id)) {
+            player.sendActionBar(Component.translatable("message.kaleidoscope_tavern.barrel.add_ingredient_fluid_not_full")
+                    .fallback("需要先把酒桶装满流体，才能添加原料！"));
+            return;
         }
         int amount = Math.min(held.getAmount(), ingredientRoom(held));
         if (amount > 0) {
             var before=copyItems(inputs);var prepared=prepareIngredients(held,amount);ItemStack original=held.clone(),remaining=player.getGameMode()==org.bukkit.GameMode.CREATIVE?original:original.asQuantity(original.getAmount()-amount);
             String originalFluid=fluid;int originalAmount=fluidAmount;
             if(prepared!=null&&replaceHand(player,org.bukkit.inventory.EquipmentSlot.HAND,original,remaining,()->before.equals(inputs)&&originalFluid.equals(fluid)&&originalAmount==fluidAmount&&ingredientRoom(original)>=amount,()->{inputs.clear();inputs.addAll(prepared);return true;}))sound(player, "minecraft:entity.item_frame.add_item");
+        } else if (fluidAmount == CAPACITY && !tavern().barrelFluids().container(id)) {
+            player.sendActionBar(Component.translatable("message.kaleidoscope_tavern.barrel.add_ingredient_no_space")
+                    .fallback("酒桶已满，无法添加更多原料！"));
+            return;
         }
         info(player);
     }
@@ -199,7 +252,7 @@ public final class BarrelController extends WorkstationController {
     }
     static Component brewingInfo(Component name,int count,int quality,int remaining) {
         if(quality<=0||count<=0)return Component.translatable("message.kaleidoscope_tavern.barrel.not_brewing");
-        Component level=Component.translatable("message.kaleidoscope_tavern.barrel.brew_level."+quality);
+        Component level=DrinkTooltipText.tier(quality);
         return quality>=6?Component.translatable("message.kaleidoscope_tavern.barrel.brew_info.full",name,Component.text(count),level)
                 :Component.translatable("message.kaleidoscope_tavern.barrel.brew_info.next",name,Component.text(count),level,Component.text(DrinkTooltipText.duration(Math.max(0,remaining))));
     }

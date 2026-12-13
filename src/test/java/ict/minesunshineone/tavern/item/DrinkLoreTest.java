@@ -3,6 +3,7 @@ package ict.minesunshineone.tavern.item;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
+import ict.minesunshineone.tavern.item.DrinkTooltipText.DrinkStyle;
 import net.kaleidoscope.lib.effect.EffectProfiles.Effect;
 import net.kaleidoscope.lib.effect.EffectTooltipText;
 import net.kyori.adventure.text.Component;
@@ -20,6 +21,7 @@ public final class DrinkLoreTest {
     public static void main(String[] args) {
         qualityAndCustomText();
         projection();
+        nonAlcoholicAndCollection();
         effects();
         cocktails();
         limits();
@@ -48,22 +50,25 @@ public final class DrinkLoreTest {
             check(grade.decoration(TextDecoration.ITALIC) == TextDecoration.State.FALSE, "non-italic grade");
             String json = DrinkLore.encode(List.of(grade)).getFirst().toString();
             check(json.contains("barrel.brew_level." + i) && json.contains(i + "/6"), "grade " + i);
+            check(DrinkTooltipText.abvPercent(i) == 6 + 2 * (i - 1), "abv formula for level " + i);
         }
         check(BrewOrigin.fromTags("甲_2", 3).equals(new BrewOrigin("甲_2", 3)), "literal player name");
         check(BrewOrigin.fromTags("<red>bad\n", -1).equals(BrewOrigin.UNKNOWN), "unsafe name and invalid year");
         check(BrewOrigin.fromTags("A".repeat(33), "2").equals(BrewOrigin.UNKNOWN), "malformed tags");
         check(BrewOrigin.fromTags(1, 2).equals(new BrewOrigin("", 2)), "independently optional fields");
+        check(DrinkTooltipText.sanitizeCollectionName("星夜初酿").equals("星夜初酿"), "valid collection name");
+        check(DrinkTooltipText.sanitizeCollectionName("<red>bad").isEmpty(), "reject unsafe collection name");
     }
 
     private static void projection() {
-        var label = new DrinkLore(6, RED, List.of(REGEN), false, DrinkLoreTest::describe);
+        var label = new DrinkLore(6, RED, DrinkStyle.BARREL_WINE, List.of(REGEN), false, DrinkLoreTest::describe);
         var custom = JsonParser.parseString("{\"text\":\"酿造者：自定义\",\"font\":\"minecraft:uniform\",\"bold\":true}");
         var current = new JsonArray();
         current.add(custom);
         current.add("发酵品质：6/6");
         current.addAll(json(List.of(DrinkData.qualityLine(6), Component.text("题字"))));
         var before = current.deepCopy();
-        var origin = DrinkLore.encode(DrinkTooltipText.origin(new BrewOrigin("Brewer_1", 2)));
+        var origin = DrinkLore.encode(DrinkTooltipText.origin(new BrewOrigin("Brewer_1", 2), false));
         check(label.project(json(List.of(DrinkData.qualityLine(6))), origin).equals(label.project(new JsonArray(), origin)),
                 "stored marker fast path matches a clean projection");
         var rendered = label.project(current, origin);
@@ -71,13 +76,14 @@ public final class DrinkLoreTest {
         check(rendered.get(rendered.size() - 2).equals(custom) && rendered.get(rendered.size() - 1).toString().contains("题字"), "preserve custom JSON and order");
         String text = rendered.toString();
         check(count(text, "barrel.brew_level.6") == 1 && !text.contains("发酵品质"), "one grade only");
-        check(text.contains("color.kaleidoscope_tavern.red") && text.contains("游戏第 2 年") && text.contains("Brewer_1"), "colour and provenance");
-        check(text.indexOf("酒桶发酵") < text.indexOf("饮用效果") && !text.contains("%vol"), "facts before effects");
+        check(text.contains("color.kaleidoscope_tavern.red") && text.contains("label.year_value") && text.contains("Brewer_1"), "colour and provenance");
+        check(text.contains("label.process.barrel") && text.contains("label.aging.oak_barrel") && text.contains("16%vol"), "wine archive card facts");
+        check(text.indexOf("label.process.barrel") < text.indexOf("label.effects"), "facts before effects");
         check(text.contains("典藏") && text.contains("gold"), "translated grade with coloured fallback");
         check(label.project(rendered, origin) == null, "already projected");
         var expanded = rendered.deepCopy();
         expanded.get(0).getAsJsonObject().addProperty("type", "translatable");
-        expanded.set(5, JsonParser.parseString("{\"type\":\"text\",\"text\":\"\"}"));
+        expanded.set(7, JsonParser.parseString("{\"type\":\"text\",\"text\":\"\"}"));
         check(label.project(expanded, origin) == null, "equivalent native text representation");
         var typed = json(List.of(DrinkData.qualityLine(6)));
         typed.get(0).getAsJsonObject().getAsJsonArray("with").get(0).getAsJsonObject().addProperty("type", "translatable");
@@ -92,23 +98,46 @@ public final class DrinkLoreTest {
 
         var previous = new ArrayList<>(List.of(DrinkTooltipText.color(RED), DrinkData.qualityLine(6), Component.text(" ")));
         previous.addAll(DrinkTooltipText.effects(List.of(new EffectTooltipText.Effect(REGEN.id(), REGEN.ticks(), 1, false, List.of()))));
-        var old = label.project(json(previous), List.of()).toString();
+        var unknownOrigin = DrinkLore.encode(DrinkTooltipText.origin(BrewOrigin.UNKNOWN, false));
+        var old = label.project(json(previous), unknownOrigin).toString();
         check(count(old, "effect.minecraft.regeneration") == 1 && count(old, "color.kaleidoscope_tavern.red") == 1, "old projected tooltip");
-        check(!old.contains("酿造者") && !old.contains("年份") && !old.contains("工艺"), "no invented old facts");
-        var unknown = new DrinkLore(0, RED, List.of(), false, DrinkLoreTest::describe);
-        var noLevel = unknown.project(new JsonArray(), List.of()).toString();
-        check(!noLevel.contains("brew_level") && !noLevel.contains("饮用效果"), "ungraded bottle");
+        check(old.contains("label.year") && old.contains("label.brewer") && old.contains("—"), "unknown origin placeholders");
+
+        var unknown = new DrinkLore(0, RED, DrinkStyle.BARREL_WINE, List.of(), false, DrinkLoreTest::describe);
+        var noLevel = unknown.project(new JsonArray(), unknownOrigin).toString();
+        check(!noLevel.contains("brew_level") && !noLevel.contains("label.effects") && noLevel.contains("—"), "ungraded bottle archive card");
+    }
+
+    private static void nonAlcoholicAndCollection() {
+        var fresh = new DrinkLore(0, -1, DrinkStyle.FRESH_JUICE, List.of(), false, DrinkLoreTest::describe);
+        var unknownOrigin = DrinkLore.encode(DrinkTooltipText.origin(BrewOrigin.UNKNOWN, false));
+        String freshText = fresh.project(new JsonArray(), unknownOrigin).toString();
+        check(freshText.contains("label.process.fresh") && freshText.contains("label.aging.none") && freshText.contains("0%vol"),
+                "fresh juice card");
+
+        var vinegar = new DrinkLore(3, -1, DrinkStyle.VINEGAR, List.of(), false, DrinkLoreTest::describe);
+        String vinegarText = vinegar.project(new JsonArray(), unknownOrigin).toString();
+        check(vinegarText.contains("label.process.vinegar") && vinegarText.contains("label.aging.oak_barrel") && vinegarText.contains("0%vol"),
+                "vinegar card");
+
+        var collector = new DrinkLore(6, RED, DrinkStyle.BARREL_WINE, List.of(REGEN), false, DrinkLoreTest::describe);
+        var origin = DrinkLore.encode(DrinkTooltipText.origin(new BrewOrigin("Steve", 3), false));
+        var withName = collector.project(new JsonArray(), origin, "月光典藏");
+        String withNameText = withName.toString();
+        check(withNameText.contains("label.collection_format") && withNameText.contains("月光典藏") && withNameText.contains("gold"),
+                "tier 6 collector name");
+        check(collector.project(withName, origin, "月光典藏") == null, "idempotent collector name");
     }
 
     private static void effects() {
-        var label = new DrinkLore(6, -1, List.of(REGEN, SLOW, new Effect("minecraft:blindness", 200, 0, 0),
+        var label = new DrinkLore(6, -1, DrinkStyle.BARREL_WINE, List.of(REGEN, SLOW, new Effect("minecraft:blindness", 200, 0, 0),
                 new Effect("minecraft:instant_health", 1200, 0, 1)), false, DrinkLoreTest::describe);
         var text = label.project(new JsonArray(), List.of()).toString();
         check(text.contains("9:00") && text.contains("potion.potency.1"), "real duration and amplifier");
         check(text.contains("effect.minecraft.slowness") && text.contains("15%") && text.contains("0:30"), "probability and duration");
         check(!text.contains("blindness") && !text.contains("attribute.modifier"), "skip impossible effects and conditional bonuses");
         check(text.contains("instant_health") && !text.contains("1:00"), "instant effect has no duration");
-        var speed = new DrinkLore(0, -1, List.of(new Effect("minecraft:speed", 600, 0, 1)), false, DrinkLoreTest::describe);
+        var speed = new DrinkLore(0, -1, DrinkStyle.NONE, List.of(new Effect("minecraft:speed", 600, 0, 1)), false, DrinkLoreTest::describe);
         check(speed.project(new JsonArray(), List.of()).toString().contains("attribute.modifier.plus.1"), "guaranteed bonus");
     }
 
@@ -117,17 +146,19 @@ public final class DrinkLoreTest {
         var effects = CocktailData.effects(raw, "minecraft:unused", id -> { throw new AssertionError("snapshot wins"); });
         check(effects.equals(List.of(REGEN, SLOW)), "preserve stored cocktail effects");
         check(CocktailData.effects(null, "minecraft:old", id -> List.of(REGEN)).equals(List.of(REGEN)), "legacy lookup");
-        var label = new DrinkLore(0, -1, effects, true, DrinkLoreTest::describe);
+        var label = new DrinkLore(0, -1, DrinkStyle.COCKTAIL, effects, true, DrinkLoreTest::describe);
+        var cocktailOrigin = DrinkLore.encode(DrinkTooltipText.origin(new BrewOrigin("Alex", 4), true));
         var old = Component.translatable("effect.minecraft.regeneration").color(NamedTextColor.GRAY).append(Component.text(" 2 · 9:00"));
-        var projected = label.project(json(List.of(Component.text("签名"), old)), List.of());
+        var projected = label.project(json(List.of(Component.text("签名"), old)), cocktailOrigin);
         var text = projected.toString();
         check(count(text, "effect.minecraft.regeneration") == 1 && text.contains("签名") && text.contains("15%"), "legacy cocktail rows");
-        check(!text.contains("brew_level") && !text.contains("酿造者") && !text.contains("年份"), "no invented cocktail details");
-        check(label.project(projected, List.of()) == null, "idempotent cocktail");
+        check(!text.contains("brew_level") && text.contains("label.mix_process") && text.contains("label.aging.none")
+                && text.contains("10%vol") && text.contains("label.bartender") && text.contains("Alex"), "cocktail archive card");
+        check(label.project(projected, cocktailOrigin) == null, "idempotent cocktail");
     }
 
     private static void limits() {
-        var label = new DrinkLore(4, -1, List.of(), false, DrinkLoreTest::describe);
+        var label = new DrinkLore(4, -1, DrinkStyle.NONE, List.of(), false, DrinkLoreTest::describe);
         var full = new JsonArray();
         for (int i = 0; i < 255; i++) full.add("custom");
         check(label.project(full, List.of()).size() == 256, "fits exactly");
@@ -145,7 +176,7 @@ public final class DrinkLoreTest {
         var wrapped = new JsonArray();
         wrapped.add(JsonParser.parseString("{\"text\":\"\",\"extra\":[{\"translate\":\"tooltip.kaleidoscopecookery.placeable_sneak\",\"color\":\"dark_gray\",\"italic\":true}]}"));
         check(DrinkLore.appendSneakPlaceable(wrapped) == null, "detect wrapped MiniMessage sneak placeable");
-        var label = new DrinkLore(4, RED, List.of(REGEN), false, DrinkLoreTest::describe);
+        var label = new DrinkLore(4, RED, DrinkStyle.BARREL_WINE, List.of(REGEN), false, DrinkLoreTest::describe);
         var projected = label.project(wrapped, List.of());
         check(projected != null && count(projected.toString(), "tooltip.kaleidoscopecookery.placeable_sneak") == 1,
                 "preserve YAML sneak placeable after drink projection");

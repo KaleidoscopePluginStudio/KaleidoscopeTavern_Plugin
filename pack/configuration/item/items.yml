@@ -1839,7 +1839,7 @@ items:
       item_name: <!i><white>龙头
       lore:
         - <!i><gray>紧贴酒桶正面放置
-        - <!i><gray>下方摆放或投入空瓶，右键灌装约需1.5秒
+        - <!i><gray>下方放置或投入空瓶，右键灌装约需1.5秒
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/tap
     behavior:

@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import ict.minesunshineone.tavern.block.behavior.DrinkBehavior;
 import ict.minesunshineone.tavern.effect.TavernEffects;
+import ict.minesunshineone.tavern.item.DrinkTooltipText.DrinkStyle;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import net.kaleidoscope.lib.effect.EffectProfiles.Effect;
 import net.kaleidoscope.lib.effect.EffectTooltipText.Bonus;
@@ -30,21 +31,27 @@ import java.util.function.Function;
 public final class DrinkTooltips implements NetworkItemProcessor, Listener, AutoCloseable {
     private static final Key KEY = Key.of("kaleidoscope_tavern:drink_tooltips");
     private static final String SIGNATURE = "kaleidoscope_tavern:signature_cocktail";
+    private static final String MYSTERY = "kaleidoscope_tavern:mystery_cocktail";
+    private static final String VINEGAR = "kaleidoscope_tavern:vinegar";
+    private static final String TIPSY_EFFECT = "kaleidoscope_tavern:slightly_tipsy";
     private static final String PDC = "PublicBukkitValues";
     private static final String QUALITY = DrinkData.QUALITY.toString();
     private static final String BREWER = DrinkData.BREWER.toString();
     private static final String YEAR = DrinkData.YEAR.toString();
+    private static final String COLLECTION_NAME = DrinkData.COLLECTION_NAME.toString();
+    private static final String ALT_COLLECTION_NAME = "kaleidoscope:collection_name";
     private static final List<String> VANILLA_BOTTLE_KEYS = List.of(
             "water_bottle", "potion_bottle", "honey_bottle", "dragon_breath_bottle", "xp_bottle");
-    private record Definition(boolean bottled, List<DrinkLore> levels, List<Effect> levelFour) { }
+    private record Definition(boolean bottled, DrinkStyle style, List<DrinkLore> levels, List<Effect> levelFour) { }
     private record Cocktail(String raw, String ingredients) { }
+    private record OriginKey(BrewOrigin origin, boolean cocktail) { }
 
     // Both caches are bounded and belong to a single reload generation. Never cache the item's custom lore.
     private static final class Snapshot {
         final Map<String, Definition> definitions;
         final Function<Effect, DrinkLore.Details> details;
         final Set<String> vanillaBottles;
-        final Map<BrewOrigin, List<JsonElement>> origins = cache(128);
+        final Map<OriginKey, List<JsonElement>> origins = cache(128);
         final Map<Cocktail, DrinkLore> cocktails = cache(64);
 
         Snapshot(Map<String, Definition> definitions, Function<Effect, DrinkLore.Details> details, Set<String> vanillaBottles) {
@@ -59,9 +66,9 @@ public final class DrinkTooltips implements NetworkItemProcessor, Listener, Auto
             });
         }
 
-        List<JsonElement> origin(BrewOrigin origin) {
-            if (origin.equals(BrewOrigin.UNKNOWN)) return List.of();
-            return origins.computeIfAbsent(origin, key -> DrinkLore.encode(DrinkTooltipText.origin(key)));
+        List<JsonElement> origin(BrewOrigin origin, boolean cocktail) {
+            OriginKey key = new OriginKey(origin == null ? BrewOrigin.UNKNOWN : origin, cocktail);
+            return origins.computeIfAbsent(key, k -> DrinkLore.encode(DrinkTooltipText.origin(k.origin(), k.cocktail())));
         }
 
         DrinkLore cocktail(String raw, String ingredients) {
@@ -73,7 +80,7 @@ public final class DrinkTooltips implements NetworkItemProcessor, Listener, Auto
                 var ingredient = definitions.get(id);
                 return ingredient == null ? List.of() : ingredient.levelFour;
             });
-            var label = new DrinkLore(0, -1, effects, true, details);
+            var label = new DrinkLore(0, -1, DrinkStyle.COCKTAIL, effects, true, details);
             cocktails.put(key, label);
             return label;
         }
@@ -91,6 +98,7 @@ public final class DrinkTooltips implements NetworkItemProcessor, Listener, Auto
         rebuild();
     }
     @EventHandler public void reloaded(CraftEngineReloadEvent event) { rebuild(); refresh(plugin); }
+    public void reloadConfig() { rebuild(); refresh(plugin); }
     private void rebuild() {
         try { rebuildSnapshot(); } catch (RuntimeException | LinkageError error) { report(error); }
     }
@@ -99,25 +107,44 @@ public final class DrinkTooltips implements NetworkItemProcessor, Listener, Auto
         if (closed) return;
         var profiles = plugin.effectProfiles();
         var configured = new HashSet<>(plugin.getConfig().getStringList("bottled-drinks"));
+        var barrelResults = new HashSet<String>();
+        if (plugin.barrelRecipes() != null) {
+            for (var recipe : plugin.barrelRecipes().all()) {
+                barrelResults.add(recipe.result());
+            }
+        }
+        var shakerResults = new HashSet<String>();
+        shakerResults.add(SIGNATURE);
+        shakerResults.add(MYSTERY);
+        if (plugin.recipes() != null) {
+            for (var recipe : plugin.recipes().all()) {
+                if ("shaker".equals(recipe.station())) {
+                    shakerResults.add(recipe.result());
+                }
+            }
+        }
         var ids = new LinkedHashSet<>(profiles.items());
         ids.addAll(plugin.cocktailIngredients().items());
         ids.addAll(configured);
-        ids.add(SIGNATURE);
+        ids.addAll(barrelResults);
+        ids.addAll(shakerResults);
         var details = describeEffects(plugin.effects());
         var result = new HashMap<String, Definition>();
         for (String id : ids) {
             var block = CraftEngineBlocks.byId(Key.of(id));
             var behavior = block == null ? null : block.defaultState().behavior().getFirst(DrinkBehavior.class);
             boolean bottled = behavior == null ? configured.contains(id) : behavior.bottled;
-            if (!bottled && !profiles.contains(id) && !id.equals(SIGNATURE)) continue;
+            boolean cocktail = !bottled && shakerResults.contains(id);
             var ingredient = plugin.cocktailIngredients().get(id);
+            if (!bottled && !cocktail && !profiles.contains(id) && ingredient == null) continue;
+            DrinkStyle style = resolveStyle(id, bottled, cocktail, barrelResults.contains(id), ingredient != null, profiles);
             int color = bottled && ingredient != null ? ingredient.color() : -1;
             var levels = new ArrayList<DrinkLore>();
             for (int quality = 0; quality <= (bottled ? 6 : 0); quality++) {
                 List<Effect> profile = bottled && quality == 0 ? List.of() : profiles.effects(id, bottled ? quality : 1);
-                levels.add(new DrinkLore(quality, color, profile, false, details));
+                levels.add(new DrinkLore(quality, color, style, profile, false, details));
             }
-            result.put(id, new Definition(bottled, List.copyOf(levels), profiles.effects(id, 4)));
+            result.put(id, new Definition(bottled, style, List.copyOf(levels), profiles.effects(id, 4)));
         }
         var vanillaBottles = new HashSet<String>();
         for (String key : VANILLA_BOTTLE_KEYS) {
@@ -126,6 +153,36 @@ public final class DrinkTooltips implements NetworkItemProcessor, Listener, Auto
             }
         }
         if (!closed) snapshot = new Snapshot(result, details, vanillaBottles);
+    }
+
+    private static DrinkStyle resolveStyle(String id, boolean bottled, boolean cocktail, boolean inBarrel,
+                                           boolean isCocktailIngredient, net.kaleidoscope.lib.effect.EffectProfiles profiles) {
+        if (cocktail) {
+            return DrinkStyle.COCKTAIL;
+        }
+        if (bottled) {
+            if (VINEGAR.equals(id)) {
+                return DrinkStyle.VINEGAR;
+            }
+            if (!inBarrel) {
+                return DrinkStyle.FRESH_JUICE;
+            }
+            boolean alcoholic = hasTipsy(profiles.effects(id, 1)) || hasTipsy(profiles.effects(id, 4));
+            return alcoholic ? DrinkStyle.BARREL_WINE : DrinkStyle.NON_ALCOHOLIC_BREW;
+        }
+        if (isCocktailIngredient) {
+            return DrinkStyle.SOFT_DRINK;
+        }
+        return DrinkStyle.NONE;
+    }
+
+    private static boolean hasTipsy(List<Effect> effects) {
+        for (Effect effect : effects) {
+            if (TIPSY_EFFECT.equals(effect.id())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Snapshot vanilla attributes once, including the amplifier range accepted by stored potion cocktails. */
@@ -176,7 +233,8 @@ public final class DrinkTooltips implements NetworkItemProcessor, Listener, Auto
                 return true;
             }
             var definition = view.definitions.get(id);
-            boolean sneakPlaceable = item.getBehavior().orElse(null) instanceof DrinkItemBehavior drink && drink.isDrinkable();
+            DrinkItemBehavior drink = item.getBehavior().map(behavior -> behavior.getFirst(DrinkItemBehavior.class)).orElse(null);
+            boolean sneakPlaceable = drink != null && drink.isDrinkable();
             if (definition == null && !sneakPlaceable) return false;
             JsonArray current = item.loreJson().orElseGet(JsonArray::new);
             JsonArray json = null;
@@ -196,19 +254,29 @@ public final class DrinkTooltips implements NetworkItemProcessor, Listener, Auto
                 if (validQuality) {
                     DrinkLore label = definition.levels.get(quality);
                     List<JsonElement> origin = List.of();
+                    String collectionName = "";
                     if (id.equals(SIGNATURE)) {
                         if (definition.bottled && quality == 0) {
                             label = null;
                         } else {
                             String raw = (String) item.getTagAsJava(PDC, "kaleidoscope_tavern:cocktail_effects");
                             String old = raw == null ? (String) item.getTagAsJava(PDC, "kaleidoscope_tavern:cocktail_ingredients") : null;
-                            label = (raw == null && old == null) ? null : view.cocktail(raw, old);
+                            label = (raw == null && old == null) ? definition.levels.getFirst() : view.cocktail(raw, old);
                         }
-                    } else if (quality > 0) {
-                        origin = view.origin(BrewOrigin.fromTags(item.getTagAsJava(PDC, BREWER), item.getTagAsJava(PDC, YEAR)));
+                    }
+                    if (definition.style != DrinkStyle.NONE) {
+                        BrewOrigin brewOrigin = BrewOrigin.fromTags(item.getTagAsJava(PDC, BREWER), item.getTagAsJava(PDC, YEAR));
+                        origin = view.origin(brewOrigin, definition.style == DrinkStyle.COCKTAIL);
+                    }
+                    if (quality == 6) {
+                        Object rawCollection = item.getTagAsJava(PDC, COLLECTION_NAME);
+                        if (rawCollection == null) {
+                            rawCollection = item.getTagAsJava(PDC, ALT_COLLECTION_NAME);
+                        }
+                        collectionName = DrinkTooltipText.sanitizeCollectionName(rawCollection);
                     }
                     if (label != null && !label.isEmpty()) {
-                        json = label.project(current, origin);
+                        json = label.project(current, origin, collectionName);
                     }
                 }
             }

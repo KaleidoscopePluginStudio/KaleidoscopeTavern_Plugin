@@ -59,6 +59,7 @@ public final class ShakerItemBehavior extends BlockItemBehavior {
         if(!empty.matches(current,saved))return InteractionResult.FAIL;
         byte[] refund=saved.serializeAsBytes();if(refund.length>2_097_152)throw new IllegalArgumentException("Glassware data is too large to preserve safely");
         ItemStack poured = CocktailData.pour(plugin, result, ShakerData.ingredients(shaker));
+        DrinkData.origin(poured, new BrewOrigin(player.getName(), 0).started(world.getFullTime()));
         ItemStack cleared = shaker.clone();
         ShakerData.write(cleared, java.util.List.of(), null, plugin.cocktailIngredients());
         var next = definition.defaultState();

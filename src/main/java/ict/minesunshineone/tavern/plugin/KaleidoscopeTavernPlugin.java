@@ -137,6 +137,7 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
         return sourceDrinkEffects::matches;
     }
     @Override public void onLoad() {
+        checkDuplicatePluginJars();
         super.onLoad();
         try {
             sourceDrinkEffects = ict.minesunshineone.tavern.compat.SourceDrinkEffectProfiles.load(
@@ -199,7 +200,7 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
         var content=getDataFolder().toPath().getParent().resolve("CraftEngine/resources/"+namespace());
         try{int labels=ict.minesunshineone.tavern.compat.ItemLabels.migrate(content,getResource("pack.zip"));if(labels>0)getLogger().info("Filled "+labels+" missing item labels/use components; custom names/configuration backups retained.");}
         catch(java.io.IOException error){getLogger().log(java.util.logging.Level.WARNING,"Cannot migrate item labels; original configuration retained",error);}
-        try{int count=net.kaleidoscope.lib.consumption.ConsumptionGuards.apply(content,java.util.Set.of(namespace()),namespace());if(count>0)getLogger().info("Protected "+count+" Tavern consumables with CE provider guards; original files backed up.");}
+        try{int count=applyConsumptionGuards(content,java.util.Set.of(namespace()),namespace());if(count>0)getLogger().info("Protected "+count+" Tavern consumables with CE provider guards; original files backed up.");}
         catch(java.io.IOException error){throw new IllegalStateException("Cannot migrate Tavern consumption guards; original configuration retained",error);}
         super.onEnable();
         getServer().getPluginManager().registerEvents(new ict.minesunshineone.tavern.recipe.TavernRecipeDiscovery(this),this);
@@ -298,6 +299,107 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
         molotovs.start();
         getServer().getPluginManager().registerEvents(new MolotovListener(this), this);
         registerTavernRecipeHub();
+    }
+
+    private void checkDuplicatePluginJars() {
+        java.nio.file.Path pluginsDir = getDataFolder().toPath().getParent();
+        if (pluginsDir == null || !java.nio.file.Files.isDirectory(pluginsDir)) {
+            return;
+        }
+        java.util.List<String> matching = new java.util.ArrayList<>();
+        String selfName = getName();
+        try (java.util.stream.Stream<java.nio.file.Path> entries = java.nio.file.Files.list(pluginsDir)) {
+            for (java.nio.file.Path entry : entries.sorted().toList()) {
+                if (!java.nio.file.Files.isRegularFile(entry)) {
+                    continue;
+                }
+                String fileName = entry.getFileName().toString();
+                if (!fileName.toLowerCase(java.util.Locale.ROOT).endsWith(".jar")) {
+                    continue;
+                }
+                if (jarDeclaresPluginName(entry, selfName)) {
+                    matching.add(fileName);
+                }
+            }
+        } catch (java.io.IOException ignored) {
+            return;
+        }
+        if (matching.size() > 1) {
+            getLogger().severe("================================================================");
+            getLogger().severe("[冲突告警] 检测到同命名空间的合并扩展酒馆插件共存：" + String.join(" / ", matching));
+            getLogger().severe("二者提供相同的酒馆命名空间与资源包，严禁同时安装！共存会导致配置被覆盖、模型异常或只加载其一。");
+            getLogger().severe("请仅保留其中一个酒馆插件 JAR 文件后重启服务器。");
+            getLogger().severe("================================================================");
+        }
+    }
+
+    private static boolean jarDeclaresPluginName(java.nio.file.Path jarPath, String expectedName) {
+        try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(jarPath.toFile())) {
+            java.util.zip.ZipEntry entry = zip.getEntry("paper-plugin.yml");
+            if (entry == null) {
+                entry = zip.getEntry("plugin.yml");
+            }
+            if (entry == null) {
+                return false;
+            }
+            try (java.io.BufferedReader reader = new java.io.BufferedReader(
+                    new java.io.InputStreamReader(zip.getInputStream(entry), java.nio.charset.StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    String trimmed = line.trim();
+                    if (trimmed.startsWith("name:")) {
+                        String declared = trimmed.substring(5).trim();
+                        if ((declared.startsWith("'") && declared.endsWith("'")) || (declared.startsWith("\"") && declared.endsWith("\""))) {
+                            declared = declared.substring(1, declared.length() - 1);
+                        }
+                        return expectedName.equals(declared);
+                    }
+                }
+            }
+        } catch (java.io.IOException ignored) {
+            return false;
+        }
+        return false;
+    }
+
+    private static int applyConsumptionGuards(java.nio.file.Path content, java.util.Set<String> namespaces, String ownerNamespace) throws java.io.IOException {
+        java.nio.file.Path root = content.toRealPath();
+        java.nio.file.Path configDir = root.resolve("configuration");
+        java.util.Map<java.nio.file.Path, byte[]> beforeByFile = new java.util.LinkedHashMap<>();
+        if (java.nio.file.Files.isDirectory(configDir)) {
+            try (java.util.stream.Stream<java.nio.file.Path> files = java.nio.file.Files.walk(configDir)) {
+                for (java.nio.file.Path file : files.filter(java.nio.file.Files::isRegularFile)
+                        .filter(p -> p.toString().endsWith(".yml") || p.toString().endsWith(".yaml"))
+                        .sorted().toList()) {
+                    java.nio.file.Path real = file.toRealPath();
+                    if (real.startsWith(root)) {
+                        beforeByFile.put(real, java.nio.file.Files.readAllBytes(real));
+                    }
+                }
+            }
+        }
+        int count = net.kaleidoscope.lib.consumption.ConsumptionGuards.apply(content, namespaces, ownerNamespace);
+        if (count > 0) {
+            for (java.util.Map.Entry<java.nio.file.Path, byte[]> entry : beforeByFile.entrySet()) {
+                java.nio.file.Path file = entry.getKey();
+                if (!java.nio.file.Files.isRegularFile(file)) {
+                    continue;
+                }
+                byte[] after = java.nio.file.Files.readAllBytes(file);
+                if (!java.util.Arrays.equals(entry.getValue(), after)) {
+                    net.kaleidoscope.lib.plugin.ContentInstaller.recordMigration(root, file, entry.getValue(), after);
+                }
+            }
+        }
+        return count;
+    }
+
+    @Override
+    public void reloadConfig() {
+        super.reloadConfig();
+        if (drinkTooltips != null) {
+            drinkTooltips.reloadConfig();
+        }
     }
 
     @Override public void onDisable() {

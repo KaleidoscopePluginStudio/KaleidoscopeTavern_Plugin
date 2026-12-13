@@ -3,7 +3,9 @@ package ict.minesunshineone.tavern.block.entity;
 import net.kaleidoscope.lib.block.WorkstationController;
 import net.kaleidoscope.lib.plugin.AddonPlugin;
 import net.kaleidoscope.lib.item.Items;
+import net.kaleidoscope.lib.scheduler.SafeScheduler;
 import net.kaleidoscope.lib.util.OwnedEntityCleanup;
+import net.kyori.adventure.text.Component;
 import net.momirealms.craftengine.core.plugin.CraftEngine;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.util.BlockStateUtils;
@@ -47,11 +49,12 @@ public final class TapController extends WorkstationController {
     private int legacyScheduleDelay;
     private boolean busy;
     private long lifecycle;
+    private UUID lastUser;
     private final ArrayDeque<Boolean> pendingPower=new ArrayDeque<>();
     private record Receiver(Item dropped, ImmutableBlockState placed, DrinkController storage) { }
     private record Flow(BarrelController barrel, TapSources.Source rule, BlockPos source, BlockData sourceData,
                         ImmutableBlockState sourceCustom, Receiver receiver, BlockData cauldron) { }
-    private record Offer(ItemStack item, String block, Set<String> carriers, BooleanSupplier valid, BooleanSupplier commit) { }
+    private record Offer(ItemStack item, String block, Set<String> carriers, int quality, int remainingAfter, BooleanSupplier valid, BooleanSupplier commit) { }
     public TapController(BlockEntity entity, AddonPlugin plugin) { super(entity, plugin, "tap"); }
     @Override public void onLoad(){lifecycle++;}
     @Override public void onUnload(){lifecycle++;}
@@ -177,10 +180,40 @@ public final class TapController extends WorkstationController {
         Flow flow = flow();
         emptyTurn = flow == null;
         lavaDrip = flow != null && (flow.barrel != null ? flow.barrel.outputId().equals("kaleidoscope_tavern:molotov") : flow.rule.lavaDrip());
-        elapsed = 0; if(!current.getAsBoolean()||!visual(true))return;
+        elapsed = 0; lastUser = player == null ? null : player.getUniqueId(); if(!current.getAsBoolean()||!visual(true))return;
         if (flow != null) scheduleExtraction(EXTRACTION_TICKS);
         world().playSound(location(), "minecraft:block.iron_trapdoor.open", org.bukkit.SoundCategory.BLOCKS, 1, 0.8f);
-        if (emptyTurn && player != null) message(player, "来源或下方容器不满足取液条件");
+        if (emptyTurn && player != null) {
+            player.sendActionBar(diagnoseEmptyTurn());
+        }
+    }
+
+    private Component diagnoseEmptyTurn() {
+        BlockPos source = blockEntity.pos.relative(facing().opposite());
+        BlockPos below = blockEntity.pos.below();
+        if (owned(source)) {
+            var attached = world().getBlockAt(source.x(), source.y(), source.z());
+            var custom = CraftEngineBlocks.getCustomBlockState(attached);
+            if (custom != null && custom.owner().value().id().asString().equals("kaleidoscope_tavern:barrel")) {
+                var barrel = barrel(source, custom);
+                if (barrel == null || barrel.quality() <= 0) {
+                    return Component.translatable("message.kaleidoscope_tavern.barrel.tap_extract_not_brewing")
+                            .fallback("酿造还未开始，无法取酒！");
+                }
+                if (barrel.outputId().isEmpty()) {
+                    return Component.translatable("message.kaleidoscope_tavern.barrel.tap_extract_empty")
+                            .fallback("酒桶已空，无法取酒！");
+                }
+                if (owned(below) && !world().getBlockAt(below.x(), below.y(), below.z()).getType().isAir()) {
+                    return Component.translatable("message.kaleidoscope_tavern.barrel.tap_extract_invalid_container")
+                            .fallback("无法将酒取到这个容器里！");
+                }
+                return Component.translatable("message.kaleidoscope_tavern.barrel.tap_extract_empty_container")
+                        .fallback("你需要在下方放置一个容器来取酒！");
+            }
+        }
+        return Component.translatable("message.kaleidoscope_tavern.tap.cannot_extract")
+                .fallback("来源或下方容器不满足取液条件");
     }
     private void scheduleExtraction(int delay) {
         // The original block schedules one native tick per block type and position. Closing does
@@ -261,13 +294,36 @@ public final class TapController extends WorkstationController {
     private void finishExtraction(){
         var destinationLocation = location().subtract(0, 1, 0);
         var world = world();
+        UUID userId = lastUser;
+        lastUser = null;
         close();
         if (!blockEntity.isValid()) return;
         Flow flow = flow();
-        if (flow != null && transfer(flow)) {
+        Offer[] committedOffer = {null};
+        if (flow != null && transfer(flow, committedOffer)) {
             String sound = flow.cauldron == null ? "minecraft:block.brewing_stand.brew" : flow.rule.kind() == TapRules.Kind.LAVA ? "minecraft:block.lava.pop" : "minecraft:entity.axolotl.splash";
             world.playSound(destinationLocation, sound, org.bukkit.SoundCategory.BLOCKS, 1, 1);
             world.spawnParticle(Particle.WAX_OFF, destinationLocation, 10, 0.25, 0.25, 0.25, 0.1);
+            if (userId != null && flow.barrel != null && committedOffer[0] != null) {
+                Player actor = Bukkit.getPlayer(userId);
+                if (actor != null && actor.isOnline()) {
+                    Offer offer = committedOffer[0];
+                    Component drinkName = ict.minesunshineone.tavern.item.TavernDataComponents.effectiveName(offer.item());
+                    Component level = ict.minesunshineone.tavern.item.DrinkTooltipText.tier(offer.quality());
+                    Component notice = offer.remainingAfter() > 0
+                            ? Component.translatable("message.kaleidoscope_tavern.tap.extracted_remaining",
+                                    drinkName, level, Component.text(offer.remainingAfter()))
+                                    .fallback("接出 %s（%s），还剩 %s 瓶")
+                            : Component.translatable("message.kaleidoscope_tavern.tap.extracted_empty",
+                                    drinkName, level)
+                                    .fallback("接出 %s（%s），桶已空");
+                    SafeScheduler.runEntity(plugin, actor, () -> {
+                        if (actor.isOnline() && actor.getWorld() == world) {
+                            actor.sendActionBar(notice);
+                        }
+                    });
+                }
+            }
         }
     }
     private boolean validDropped(Receiver receiver, Set<String> accepted) {
@@ -295,18 +351,20 @@ public final class TapController extends WorkstationController {
     private Offer offer(Flow flow) {
         if (flow.barrel != null) {
             var serving = flow.barrel.offerServing();
-            return serving == null ? null : new Offer(serving.item(), Items.id(serving.item()), flow.barrel.carriers(), ()->flow.barrel.validServing(serving), () -> flow.barrel.commitServing(serving));
+            return serving == null ? null : new Offer(serving.item(), Items.id(serving.item()), flow.barrel.carriers(),
+                    serving.quality(), Math.max(0, serving.remaining() - 1),
+                    ()->flow.barrel.validServing(serving), () -> flow.barrel.commitServing(serving));
         }
         ItemStack item = Items.create(flow.rule.item(), 1);
         if (item == null) return null;
         if (flow.rule.kind() == TapRules.Kind.WATER && item.getItemMeta() instanceof org.bukkit.inventory.meta.PotionMeta)
             item.editMeta(org.bukkit.inventory.meta.PotionMeta.class, meta -> meta.setBasePotionType(org.bukkit.potion.PotionType.WATER));
-        return new Offer(item, flow.rule.block(), Set.of("kaleidoscope_tavern:empty_bottle"), ()->sourceMatches(flow), () -> commit(flow));
+        return new Offer(item, flow.rule.block(), Set.of("kaleidoscope_tavern:empty_bottle"), 0, 0, ()->sourceMatches(flow), () -> commit(flow));
     }
-    private boolean transfer(Flow flow) {
+    private boolean transfer(Flow flow, Offer[] committedOffer) {
         BooleanSupplier active=scope();
         if(!active.getAsBoolean()||!sourceMatches(flow))return false;
-        var notifications=new ArrayList<Runnable>();boolean done=transfer(flow,active,notifications);
+        var notifications=new ArrayList<Runnable>();boolean done=transfer(flow,active,notifications,committedOffer);
         if(done){
             if(flow.rule!=null&&flow.rule.kind()==TapRules.Kind.HONEY){
                 var source=new Location(world(),flow.source.x(),flow.source.y(),flow.source.z());var honey=(Beehive)flow.sourceData.clone();honey.setHoneyLevel(honey.getHoneyLevel()-1);
@@ -316,7 +374,7 @@ public final class TapController extends WorkstationController {
         }
         return done;
     }
-    private boolean transfer(Flow flow,BooleanSupplier active,List<Runnable> notifications) {
+    private boolean transfer(Flow flow,BooleanSupplier active,List<Runnable> notifications,Offer[] committedOffer) {
         if (flow.cauldron != null) {
             BlockPos below = blockEntity.pos.below(); var destination = world().getBlockAt(below.x(), below.y(), below.z());
             BlockData result = Bukkit.createBlockData(flow.rule.kind() == TapRules.Kind.LAVA ? Material.LAVA_CAULDRON : Material.WATER_CAULDRON);
@@ -359,6 +417,7 @@ public final class TapController extends WorkstationController {
             if(receiver.storage!=null)filled=receiver.storage.replaceWith(next,result,ready,()->ready.getAsBoolean()&&offer.commit.getAsBoolean(),()->recoverCarrier(carrier));
             else filled=DrinkController.placeWith(destination.getLocation(),next,result,ready,()->TapTransfers.charge(receiver.dropped,carrier,ready,offer.commit));
             if(filled==null)return false;
+            committedOffer[0]=offer;
             var location=destination.getLocation();var placed=next;
             if(receiver.placed!=null)notifications.add(()->DrinkController.publish(location,receiver.placed,placed));
             else {BlockData old=Bukkit.createBlockData(Material.AIR),after=destination.getBlockData();notifications.add(()->DrinkController.publish(location,old,after));}
@@ -374,6 +433,7 @@ public final class TapController extends WorkstationController {
                 done=receiver.storage.removeWith(outputValid,()->outputValid.getAsBoolean()&&offer.commit.getAsBoolean(),()->recoverCarrier(carrier));
                 if(done){var location=destination.getLocation();var after=destination.getBlockData();notifications.add(()->DrinkController.publish(location,original,after));}
             }
+            if(done)committedOffer[0]=offer;
             return done;
         }finally{if(!done&&offered[0]!=null)OwnedEntityCleanup.discard(offered[0],plugin.getLogger());}
     }
