@@ -13,7 +13,7 @@
 ![CraftEngine](https://img.shields.io/badge/CraftEngine-26.11-4C8BF5?style=flat-square)
 ![License](https://img.shields.io/badge/License-BSD--3--Clause%20%2F%20CC%20BY--NC--SA%204.0-blue?style=flat-square)
 
-[📦 下载发布版](https://github.com/KaleidoscopePluginStudio/KaleidoscopeTavern_Plugin/releases) · [🎨 外置资源包 (`external-pack`)](https://github.com/KaleidoscopePluginStudio/KaleidoscopeTavern_Plugin/tree/external-pack) · [📖 MC百科](https://www.mcmod.cn/class/25200.html) · [🌐 Modrinth](https://modrinth.com/mod/kaleidoscopetavern)
+[📦 下载发布版](https://github.com/KaleidoscopePluginStudio/KaleidoscopeTavern_Plugin/releases) · [🎨 外置资源包 (`external-pack`)](https://github.com/KaleidoscopePluginStudio/KaleidoscopeTavern_Plugin/tree/external-pack) · [📘 配置与开发手册](docs/CONFIGURATION_GUIDE.md) · [📖 MC百科](https://www.mcmod.cn/class/25200.html) · [🌐 Modrinth](https://modrinth.com/mod/kaleidoscopetavern)
 
 </div>
 
@@ -25,11 +25,11 @@
 
 ## 核心特性
 
-- **葡萄种植与橡木桶酿造**：完整还原葡萄架栽培、压榨桶榨汁与酿酒桶发酵陈酿工序，呈现多风味酒品与饮品机制。
-- **调酒器配方与风味标签**：内置调酒器混合体系、风味组合标签与微醺状态效果，还原丰富的鸡尾酒调制体验。
-- **酒杯陈列与交互装饰**：支持酒杯架自由展示各色酒器，搭配可坐沙发、高脚凳、可编辑文字黑板、串灯与壁画装饰。
-- **开放式公共扩展 API**：提供面向第三方独立扩展的公共酿造与调酒注册接口，支持保留同版本基础酒馆协同加载。
-- **纯服务端开箱即玩**：模型、贴图、交互逻辑与配方数据由服务端统一分发，原版客户端零门槛即可体验。
+- **葡萄种植与橡木桶酿造**：完整还原葡萄架栽培、压榨桶榨汁与酿酒桶 6 级发酵陈酿工序，呈现 24 种酒桶酿造品与多瓶摆放机制。
+- **调酒器配方与风味标签**：内置雪克杯混合体系、16 色风味组合标签、12 款经典鸡尾酒、招牌特调与 12 种酒馆状态效果。
+- **酒杯陈列与交互装饰**：支持酒柜、窖藏酒柜、酒架与酒杯架自由展示各色酒器，搭配 16 色沙发/高脚凳、拼接桌、垂灯、熏香、可编辑黑板/立式招牌、小灯串与 14 幅画作。
+- **开放式公共扩展 API**：提供面向第三方独立扩展的 `ict.minesunshineone.tavern.api.*` SPI、`CabinetItems` `extend:` 增量语法与 `kaleidoscope-tavern` Maven 坐标，支持保留同版本基础酒馆协同加载。
+- **纯服务端开箱即玩**：模型、贴图、交互逻辑与配方数据由服务端统一分发，支持简中/英/日/俄 4 种语言，原版客户端零门槛即可体验。
 
 ## 依赖与安装
 
@@ -37,13 +37,13 @@
 | --- | --- | --- | --- |
 | [CraftEngine](https://github.com/Xiao-MoMi/craft-engine) | **必需前置** | `26.11` | 自定义方块、物品与资源包核心框架 |
 | [KaleidoscopeCookery_Plugin](https://github.com/KaleidoscopePluginStudio/KaleidoscopeCookery_Plugin) | **必需前置** | **与本插件同版本** | 森罗物语厨房核心插件，提供共享库 `kaleidoscope-lib` |
-| [KaleidoscopeGrilling_Plugin](https://github.com/KaleidoscopePluginStudio/KaleidoscopeGrilling_Plugin) | 可选联动 | 同版本 | 软依赖，启用酒馆与烟火间的可选食谱联动 |
+| [KaleidoscopeGrilling_Plugin](https://github.com/KaleidoscopePluginStudio/KaleidoscopeGrilling_Plugin) | 可选联动 | 同版本 | 软依赖，启用酒馆与烟火间的流体容器及农作物联动 |
 | [KaleidoscopeClientEnhanced_Mod](https://github.com/KaleidoscopePluginStudio/KaleidoscopeClientEnhanced_Mod) | 可选增强 | MC `1.21–26.3` | 统一 Fabric 客户端增强模组（状态效果 HUD、方块注视卡片与微醺视角特效，无需 Fabric API） |
 
 **安装方式（二选一）**：
 
 1. **完整版（推荐，开箱即用）**：从 [Releases](https://github.com/KaleidoscopePluginStudio/KaleidoscopeTavern_Plugin/releases) 下载 `KaleidoscopeTavernPlugin-<版本>.jar`（内置 CraftEngine 资源包），放入 `plugins/` 重启即可。
-2. **精简版 + 外置资源包**：下载 `KaleidoscopeTavernPlugin-<版本>-slim.jar`，并从 [`external-pack`](https://github.com/KaleidoscopePluginStudio/KaleidoscopeTavern_Plugin/tree/external-pack) 分支获取对应版本资源包合入 CraftEngine 资源目录。
+2. **精简版 + 外置资源包**：从 [Releases](https://github.com/KaleidoscopePluginStudio/KaleidoscopeTavern_Plugin/releases) 下载 `KaleidoscopeTavernPlugin-<版本>-slim.jar` 与 `KaleidoscopeTavernPlugin-<版本>-resourcepack.zip`，将资源包直接解压至 `plugins/CraftEngine/resources/`（压缩包内已含 `kaleidoscope_tavern/resourcepack/` 顶层目录；源码构建亦可参考 [`external-pack`](https://github.com/KaleidoscopePluginStudio/KaleidoscopeTavern_Plugin/tree/external-pack) 分支）。
 
 > 多款森罗插件联装时，建议在 `plugins/CraftEngine/config.yml` 中将 `block.serverside-blocks` 调至 `16000` 及以上并冷启动（已有更高值请勿下调）。
 
@@ -57,6 +57,10 @@
   ```
   - Windows 请使用 `gradlew.bat`，构建产物位于 `build/libs/`；传入 `-PincludeResourcePack=false` 可构建精简版 JAR。
   - 供依赖酒馆公共扩展 API 的独立扩展编译时，可执行 `./gradlew publishToMavenLocal -PserverDir=/path/to/initialized-26.3-server -Pversion=<版本> -PkaleidoscopeLibVersion=<版本>`，发布 Maven 坐标 `ict.minesunshineone:kaleidoscope-tavern:<版本>`。
+
+## 进阶文档
+
+- [配置与开发手册（`docs/CONFIGURATION_GUIDE.md`）](docs/CONFIGURATION_GUIDE.md) —— `config.yml`、指令与权限、目录结构、酿造/调酒/家具行为参数、`CabinetItems` 与公开扩展 API / SPI 完整参考
 
 ## 版权、许可与致谢
 
