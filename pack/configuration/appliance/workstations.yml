@@ -5,6 +5,12 @@ blocks:
       resistance: 6
       push_reaction: immoveable
       item: kaleidoscope_tavern:barrel
+      sounds:
+        break: minecraft:block.wood.break
+        step: minecraft:block.wood.step
+        place: minecraft:block.wood.place
+        hit: minecraft:block.wood.hit
+        fall: minecraft:block.wood.fall
     behavior:
       type: kaleidoscope_tavern:barrel
     loot:
@@ -180,6 +186,8 @@ blocks:
         break: minecraft:block.wood.break
         place: minecraft:block.wood.place
         step: minecraft:block.wood.step
+        hit: minecraft:block.wood.hit
+        fall: minecraft:block.wood.fall
     behavior:
       type: kaleidoscope_tavern:pressing_tub
     loot:
@@ -373,6 +381,12 @@ blocks:
       resistance: 6
       push_reaction: immoveable
       item: kaleidoscope_tavern:tap
+      sounds:
+        break: minecraft:block.metal.break
+        step: minecraft:block.metal.step
+        place: minecraft:block.metal.place
+        hit: minecraft:block.metal.hit
+        fall: minecraft:block.metal.fall
     behavior:
       type: kaleidoscope_tavern:tap
     loot:

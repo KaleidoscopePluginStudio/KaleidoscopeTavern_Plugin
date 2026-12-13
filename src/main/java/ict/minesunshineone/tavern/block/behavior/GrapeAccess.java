@@ -87,7 +87,7 @@ final class GrapeAccess {
         if (GameRuleCompat.blockDrops(block.getWorld()))
             for (ItemStack drop : event.getDrops()) if (drop != null && !drop.isEmpty()) block.getWorld().dropItemNaturally(block.getLocation().add(.5,.5,.5), drop);
         if (player.getGameMode() != GameMode.CREATIVE) player.damageItemStack(hand, 1);
-        player.playSound(player.getLocation(), sound, 1, 1);
+        player.getWorld().playSound(player.getLocation(), sound, org.bukkit.SoundCategory.BLOCKS, 1, 1);
         return true;
     }
     static ItemStack item(String id, int count) {
