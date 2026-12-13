@@ -11,6 +11,12 @@ blocks:
       luminance: 15
       is_suffocating: false
       is_view_blocking: false
+      sounds:
+        break: minecraft:block.chain.break
+        step: minecraft:block.chain.step
+        place: minecraft:block.chain.place
+        hit: minecraft:block.chain.hit
+        fall: minecraft:block.chain.fall
     state:
       state: minecraft:glow_lichen[north=false,east=false,south=false,west=false,up=false,down=false,waterlogged=false]
       model: kaleidoscope_tavern:block/light_mining_proxy
@@ -24,6 +30,12 @@ blocks:
       luminance: 15
       is_suffocating: false
       is_view_blocking: false
+      sounds:
+        break: minecraft:block.chain.break
+        step: minecraft:block.chain.step
+        place: minecraft:block.chain.place
+        hit: minecraft:block.chain.hit
+        fall: minecraft:block.chain.fall
     state:
       state: minecraft:glow_lichen[north=false,east=false,south=false,west=false,up=false,down=false,waterlogged=true]
       model: kaleidoscope_tavern:block/light_mining_proxy

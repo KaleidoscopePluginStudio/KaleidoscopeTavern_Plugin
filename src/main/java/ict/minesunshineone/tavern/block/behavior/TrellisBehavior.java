@@ -159,7 +159,7 @@ public final class TrellisBehavior extends WaterloggedBlockBehavior implements B
                     && GrapeAccess.state(level, pos) == state && original.equals(player.getInventory().getItem(GrapeAccess.slot(context)))
                     && GrapeAccess.set(level, pos, planted)) {
                 Items.consume(player, held);
-                player.getWorld().playSound(target.getLocation(), "minecraft:block.crop.plant", 1, 1);
+                player.getWorld().playSound(target.getLocation(), "minecraft:item.crop.plant", 1, 1);
             }
             break;
         }

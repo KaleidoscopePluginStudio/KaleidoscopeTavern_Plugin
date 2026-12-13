@@ -1917,6 +1917,8 @@ blocks:
         place: minecraft:block.chain.place
         break: minecraft:block.chain.break
         hit: minecraft:block.chain.hit
+        step: minecraft:block.chain.step
+        fall: minecraft:block.chain.fall
     behavior:
       type: kaleidoscope_tavern:string_lights
     states:
@@ -2040,6 +2042,8 @@ blocks:
         place: minecraft:block.chain.place
         break: minecraft:block.chain.break
         hit: minecraft:block.chain.hit
+        step: minecraft:block.chain.step
+        fall: minecraft:block.chain.fall
     behavior:
       type: kaleidoscope_tavern:string_lights
     states:
@@ -2163,6 +2167,8 @@ blocks:
         place: minecraft:block.chain.place
         break: minecraft:block.chain.break
         hit: minecraft:block.chain.hit
+        step: minecraft:block.chain.step
+        fall: minecraft:block.chain.fall
     behavior:
       type: kaleidoscope_tavern:string_lights
     states:
@@ -2286,6 +2292,8 @@ blocks:
         place: minecraft:block.chain.place
         break: minecraft:block.chain.break
         hit: minecraft:block.chain.hit
+        step: minecraft:block.chain.step
+        fall: minecraft:block.chain.fall
     behavior:
       type: kaleidoscope_tavern:string_lights
     states:
@@ -2409,6 +2417,8 @@ blocks:
         place: minecraft:block.chain.place
         break: minecraft:block.chain.break
         hit: minecraft:block.chain.hit
+        step: minecraft:block.chain.step
+        fall: minecraft:block.chain.fall
     behavior:
       type: kaleidoscope_tavern:string_lights
     states:
@@ -2532,6 +2542,8 @@ blocks:
         place: minecraft:block.chain.place
         break: minecraft:block.chain.break
         hit: minecraft:block.chain.hit
+        step: minecraft:block.chain.step
+        fall: minecraft:block.chain.fall
     behavior:
       type: kaleidoscope_tavern:string_lights
     states:
@@ -2655,6 +2667,8 @@ blocks:
         place: minecraft:block.chain.place
         break: minecraft:block.chain.break
         hit: minecraft:block.chain.hit
+        step: minecraft:block.chain.step
+        fall: minecraft:block.chain.fall
     behavior:
       type: kaleidoscope_tavern:string_lights
     states:
@@ -2778,6 +2792,8 @@ blocks:
         place: minecraft:block.chain.place
         break: minecraft:block.chain.break
         hit: minecraft:block.chain.hit
+        step: minecraft:block.chain.step
+        fall: minecraft:block.chain.fall
     behavior:
       type: kaleidoscope_tavern:string_lights
     states:
@@ -2901,6 +2917,8 @@ blocks:
         place: minecraft:block.chain.place
         break: minecraft:block.chain.break
         hit: minecraft:block.chain.hit
+        step: minecraft:block.chain.step
+        fall: minecraft:block.chain.fall
     behavior:
       type: kaleidoscope_tavern:string_lights
     states:
@@ -3024,6 +3042,8 @@ blocks:
         place: minecraft:block.chain.place
         break: minecraft:block.chain.break
         hit: minecraft:block.chain.hit
+        step: minecraft:block.chain.step
+        fall: minecraft:block.chain.fall
     behavior:
       type: kaleidoscope_tavern:string_lights
     states:
@@ -3147,6 +3167,8 @@ blocks:
         place: minecraft:block.chain.place
         break: minecraft:block.chain.break
         hit: minecraft:block.chain.hit
+        step: minecraft:block.chain.step
+        fall: minecraft:block.chain.fall
     behavior:
       type: kaleidoscope_tavern:string_lights
     states:
@@ -3270,6 +3292,8 @@ blocks:
         place: minecraft:block.chain.place
         break: minecraft:block.chain.break
         hit: minecraft:block.chain.hit
+        step: minecraft:block.chain.step
+        fall: minecraft:block.chain.fall
     behavior:
       type: kaleidoscope_tavern:string_lights
     states:
@@ -3393,6 +3417,8 @@ blocks:
         place: minecraft:block.chain.place
         break: minecraft:block.chain.break
         hit: minecraft:block.chain.hit
+        step: minecraft:block.chain.step
+        fall: minecraft:block.chain.fall
     behavior:
       type: kaleidoscope_tavern:string_lights
     states:
@@ -3516,6 +3542,8 @@ blocks:
         place: minecraft:block.chain.place
         break: minecraft:block.chain.break
         hit: minecraft:block.chain.hit
+        step: minecraft:block.chain.step
+        fall: minecraft:block.chain.fall
     behavior:
       type: kaleidoscope_tavern:string_lights
     states:
@@ -3639,6 +3667,8 @@ blocks:
         place: minecraft:block.chain.place
         break: minecraft:block.chain.break
         hit: minecraft:block.chain.hit
+        step: minecraft:block.chain.step
+        fall: minecraft:block.chain.fall
     behavior:
       type: kaleidoscope_tavern:string_lights
     states:
@@ -3762,6 +3792,8 @@ blocks:
         place: minecraft:block.chain.place
         break: minecraft:block.chain.break
         hit: minecraft:block.chain.hit
+        step: minecraft:block.chain.step
+        fall: minecraft:block.chain.fall
     behavior:
       type: kaleidoscope_tavern:string_lights
     states:
@@ -3885,6 +3917,8 @@ blocks:
         place: minecraft:block.chain.place
         break: minecraft:block.chain.break
         hit: minecraft:block.chain.hit
+        step: minecraft:block.chain.step
+        fall: minecraft:block.chain.fall
     behavior:
       type: kaleidoscope_tavern:string_lights
     states:

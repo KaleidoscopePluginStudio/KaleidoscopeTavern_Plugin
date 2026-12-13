@@ -34,8 +34,11 @@ blocks:
       is_suffocating: false
       is_view_blocking: false
       sounds:
-        place: minecraft:block.wood.place
         break: minecraft:block.wood.break
+        step: minecraft:block.wood.step
+        place: minecraft:block.wood.place
+        hit: minecraft:block.wood.hit
+        fall: minecraft:block.wood.fall
       burnable: true
       burn_chance: 0
       fire_spread_chance: 0
@@ -412,8 +415,11 @@ blocks:
       is_suffocating: false
       is_view_blocking: false
       sounds:
-        place: minecraft:block.crop.plant
         break: minecraft:block.crop.break
+        step: minecraft:block.grass.step
+        place: minecraft:item.crop.plant
+        hit: minecraft:block.grass.hit
+        fall: minecraft:block.grass.fall
     behavior:
       type: kaleidoscope_tavern:grape_crop
       fruit: kaleidoscope_tavern:grape
@@ -500,8 +506,11 @@ blocks:
       is_suffocating: false
       is_view_blocking: false
       sounds:
-        place: minecraft:block.wood.place
         break: minecraft:block.wood.break
+        step: minecraft:block.wood.step
+        place: minecraft:block.wood.place
+        hit: minecraft:block.wood.hit
+        fall: minecraft:block.wood.fall
       burnable: true
       burn_chance: 0
       fire_spread_chance: 0
@@ -878,8 +887,11 @@ blocks:
       is_suffocating: false
       is_view_blocking: false
       sounds:
-        place: minecraft:block.crop.plant
         break: minecraft:block.crop.break
+        step: minecraft:block.grass.step
+        place: minecraft:item.crop.plant
+        hit: minecraft:block.grass.hit
+        fall: minecraft:block.grass.fall
     behavior:
       type: kaleidoscope_tavern:grape_crop
       fruit: kaleidoscope_tavern:ice_grape
@@ -968,8 +980,11 @@ blocks:
       is_suffocating: false
       is_view_blocking: false
       sounds:
-        place: minecraft:block.wood.place
         break: minecraft:block.wood.break
+        step: minecraft:block.wood.step
+        place: minecraft:block.wood.place
+        hit: minecraft:block.wood.hit
+        fall: minecraft:block.wood.fall
       burnable: true
       burn_chance: 0
       fire_spread_chance: 0
@@ -1346,8 +1361,11 @@ blocks:
       is_suffocating: false
       is_view_blocking: false
       sounds:
-        place: minecraft:block.crop.plant
         break: minecraft:block.crop.break
+        step: minecraft:block.grass.step
+        place: minecraft:item.crop.plant
+        hit: minecraft:block.grass.hit
+        fall: minecraft:block.grass.fall
     behavior:
       type: kaleidoscope_tavern:grape_crop
       fruit: kaleidoscope_tavern:gold_grape
@@ -1436,8 +1454,11 @@ blocks:
       is_suffocating: false
       is_view_blocking: false
       sounds:
-        place: minecraft:block.wood.place
         break: minecraft:block.wood.break
+        step: minecraft:block.wood.step
+        place: minecraft:block.wood.place
+        hit: minecraft:block.wood.hit
+        fall: minecraft:block.wood.fall
       burnable: true
       burn_chance: 0
       fire_spread_chance: 0
@@ -1688,8 +1709,11 @@ blocks:
       is_suffocating: false
       is_view_blocking: false
       sounds:
-        place: minecraft:block.crop.plant
-        break: minecraft:block.crop.break
+        break: minecraft:block.cave_vines.break
+        step: minecraft:block.cave_vines.step
+        place: minecraft:block.cave_vines.place
+        hit: minecraft:block.cave_vines.hit
+        fall: minecraft:block.cave_vines.fall
       tags:
         - minecraft:climbable
     behavior:
@@ -1834,8 +1858,11 @@ blocks:
       is_suffocating: false
       is_view_blocking: false
       sounds:
-        place: minecraft:block.crop.plant
-        break: minecraft:block.crop.break
+        break: minecraft:block.cave_vines.break
+        step: minecraft:block.cave_vines.step
+        place: minecraft:block.cave_vines.place
+        hit: minecraft:block.cave_vines.hit
+        fall: minecraft:block.cave_vines.fall
       tags:
         - minecraft:climbable
     behavior:
