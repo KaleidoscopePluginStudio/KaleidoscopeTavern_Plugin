@@ -447,6 +447,7 @@ public final class TapController extends WorkstationController {
         if(!ready.getAsBoolean())return false;
         ItemStack result = offer.item();
         BlockPos below = blockEntity.pos.below();
+        if (!owned(below)) return false;
         var destination = world().getBlockAt(below.x(), below.y(), below.z());
         Set<String> accepted = offer.carriers();
         if (!validDropped(receiver, accepted)) return false;
@@ -458,16 +459,21 @@ public final class TapController extends WorkstationController {
         if (bottle && !behavior.storedItem.equals(Items.id(result))) return false;
         if (flow.barrel == null && !bottle) return false;
         if (bottle && (receiver.placed != null || destination.getType().isAir())) {
-            ImmutableBlockState next = definition.defaultState();
-            if (receiver.placed != null) {
-                Property<Direction> oldFacing = receiver.placed.getProperty("facing");
-                if (oldFacing != null) next = next.with(next.<Direction>getProperty("facing"), receiver.placed.get(oldFacing));
-                Property<Boolean> oldWater = receiver.placed.getProperty("waterlogged");
-                if (oldWater != null) next = next.with(next.<Boolean>getProperty("waterlogged"), receiver.placed.get(oldWater));
-            }
+            // A placed receiver owns its direction. Keep a directional pack's configured default
+            // for a loose carrier; a compact one takes the tap's actual horizontal direction.
+            ImmutableBlockState next = receiver.storage == null ? definition.defaultState()
+                    : receiver.storage.replacementState(definition.defaultState());
+            if (next == null) return false;
             DrinkController filled;
-            if(receiver.storage!=null)filled=receiver.storage.replaceWith(next,result,ready,()->ready.getAsBoolean()&&offer.commit.getAsBoolean(),()->recoverCarrier(carrier));
-            else filled=DrinkController.placeWith(destination.getLocation(),next,result,ready,()->TapTransfers.charge(receiver.dropped,carrier,ready,offer.commit));
+            if (receiver.storage != null) {
+                filled = receiver.storage.replaceWith(next, result, ready,
+                        () -> ready.getAsBoolean() && offer.commit.getAsBoolean(), () -> recoverCarrier(carrier));
+            } else {
+                Direction direction = DrinkFacing.property(next);
+                if (direction == null) direction = DrinkFacing.property(blockEntity.blockState);
+                filled = DrinkController.placeWith(destination.getLocation(), next, direction, result, ready,
+                        () -> TapTransfers.charge(receiver.dropped, carrier, ready, offer.commit));
+            }
             if(filled==null)return false;
             committedOffer[0]=offer;
             var location=destination.getLocation();var placed=next;

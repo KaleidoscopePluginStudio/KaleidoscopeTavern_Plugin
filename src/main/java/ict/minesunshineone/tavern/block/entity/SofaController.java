@@ -1,254 +1,198 @@
 package ict.minesunshineone.tavern.block.entity;
 
-import ict.minesunshineone.tavern.block.behavior.SofaBehavior;
 import ict.minesunshineone.tavern.item.StoolSeats;
-import java.util.*;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
 import net.kaleidoscope.lib.block.ItemDisplaySlots;
-import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
-import net.momirealms.craftengine.core.block.entity.*;
+import net.momirealms.craftengine.core.block.UpdateFlags;
+import net.momirealms.craftengine.core.block.entity.BlockEntity;
 import net.momirealms.craftengine.core.block.entity.render.element.BlockEntityElement;
 import net.momirealms.craftengine.core.block.property.Property;
 import net.momirealms.craftengine.core.entity.seat.SeatConfig;
 import net.momirealms.craftengine.core.item.Item;
-import net.momirealms.craftengine.core.util.*;
-import net.momirealms.craftengine.core.world.BlockPos;
+import net.momirealms.craftengine.core.util.Direction;
+import net.momirealms.craftengine.core.util.Key;
 import net.momirealms.craftengine.libraries.nbt.CompoundTag;
-import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.World;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-/** One cached CE display per visible sofa; no ticker and no per-state waterlogged palette allocation. */
+/** One cached CE display per visible sofa. No repeating task or block entity ticker. */
 public final class SofaController extends StoolController {
-    private static final Direction[] HORIZONTAL = {Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST};
-    private record PendingPlacement(UUID world, long pos, Direction facing) { }
-    private static final ThreadLocal<PendingPlacement> PENDING = new ThreadLocal<>();
-
-    private final StoolSeats seats;
     private final Key models;
     private final ItemDisplaySlots display;
-    private final Map<String,Item> cache=new HashMap<>();
-    private long generation=Long.MIN_VALUE;
+    private final Map<String, Item> cache = new HashMap<>();
+    private final boolean stateManaged;
+    private SofaNeighborhood neighborhood;
+    private SofaNeighborhood.Entry entry;
+    private long generation = Long.MIN_VALUE;
     private String shown;
-    private volatile Direction facing=Direction.NORTH;
-    private volatile String connection="single";
-    private boolean facingLoaded;
-    private boolean removed;
+    private volatile SofaRules.Neighbor saved = new SofaRules.Neighbor(Direction.NORTH, "single");
+    private boolean placedOrLoaded;
+    private boolean loaded;
 
-    public SofaController(BlockEntity entity,StoolSeats seats,SeatConfig seat,Key models){super(entity,seats,seat,null);this.seats=seats;this.models=models;display=new ItemDisplaySlots(seats.plugin(),entity.pos,1,0);}
-
-    public static void stagePlacement(World world, BlockPos pos, Direction facing) {
-        if (world != null && pos != null && facing != null && !facing.axis().isVertical()) {
-            PENDING.set(new PendingPlacement(world.getUID(), pos.asLong(), facing));
-        }
+    public SofaController(BlockEntity entity, StoolSeats seats, SeatConfig seat, Key models) {
+        super(entity, seats, seat, null);
+        this.models = models;
+        display = models == null ? null : new ItemDisplaySlots(seats.plugin(), entity.pos, 1, 0);
+        stateManaged = entity.blockState.getProperty("facing") != null && entity.blockState.getProperty("connection") != null;
     }
 
-    private static Direction consumePlacement(UUID worldId, BlockPos pos) {
-        PendingPlacement pending = PENDING.get();
-        if (pending != null && pending.world.equals(worldId) && pending.pos == pos.asLong()) {
-            PENDING.remove();
-            return pending.facing;
-        }
-        return null;
-    }
+    public Direction facing() { return resolveFacing(blockEntity.blockState); }
+    public String connection() { return connection(blockEntity.blockState); }
 
-    private boolean stateManaged(ImmutableBlockState state) {
-        return state.getProperty("facing") != null && state.getProperty("connection") != null;
-    }
-
-    public Direction facing() {
-        Property<Direction> property = this.blockEntity.blockState.getProperty("facing");
-        return property != null ? this.blockEntity.blockState.get(property) : this.facing;
-    }
-
-    public String connection() {
-        Property<String> property = this.blockEntity.blockState.getProperty("connection");
-        return property != null ? this.blockEntity.blockState.get(property) : this.connection;
-    }
-
-    @Override
-    protected Direction resolveFacing(ImmutableBlockState state) {
+    @Override protected Direction resolveFacing(ImmutableBlockState state) {
         Property<Direction> property = state.getProperty("facing");
-        return property != null ? state.get(property) : this.facing;
+        return property == null ? saved.facing() : state.get(property);
     }
 
-    private static boolean readable(World world, BlockPos pos) {
-        if (!world.isChunkLoaded(pos.x() >> 4, pos.z() >> 4)
-                || !Bukkit.isOwnedByCurrentRegion(world, pos.x() >> 4, pos.z() >> 4)) {
-            return false;
-        }
-        var storage = BukkitAdaptor.adapt(world).storageWorld();
-        var chunk = storage == null ? null : storage.getChunkAtIfLoaded(pos);
-        return chunk != null && chunk.isActivated();
+    private String connection(ImmutableBlockState state) {
+        Property<String> property = state.getProperty("connection");
+        return property == null ? saved.connection() : state.get(property);
     }
 
-    private static SofaRules.Neighbor neighborAt(World world, BlockPos pos) {
-        var state = CraftEngineBlocks.getCustomBlockState(world.getBlockAt(pos.x(), pos.y(), pos.z()));
-        if (state == null || state.behavior().getFirst(SofaBehavior.class) == null) {
-            return null;
-        }
-        Property<Direction> facingProp = state.getProperty("facing");
-        Property<String> connProp = state.getProperty("connection");
-        if (facingProp != null && connProp != null) {
-            return new SofaRules.Neighbor(state.get(facingProp), state.get(connProp));
-        }
-        var storage = BukkitAdaptor.adapt(world).storageWorld();
-        var entity = storage == null ? null : storage.getBlockEntityAtIfLoaded(pos, false);
-        var sofa = entity == null ? null : entity.controller.get(SofaController.class, 0);
-        if (sofa == null || sofa.removed) {
-            return null;
-        }
-        return new SofaRules.Neighbor(sofa.facing(), sofa.connection());
+    private SofaRules.Neighbor view(ImmutableBlockState state) {
+        return stateManaged ? new SofaRules.Neighbor(resolveFacing(state), connection(state)) : saved;
     }
 
-    public boolean recomputeConnection() {
-        if (this.removed || this.blockEntity.world == null || stateManaged(this.blockEntity.blockState)) {
-            return false;
-        }
-        World world = (World) this.blockEntity.world.world().platformWorld();
-        BlockPos pos = this.blockEntity.pos;
-        Direction currentFacing = this.facing;
-        BlockPos leftPos = pos.relative(currentFacing.clockWise());
-        BlockPos rightPos = pos.relative(currentFacing.counterClockWise());
-        BlockPos frontPos = pos.relative(currentFacing);
-        if (!readable(world, leftPos) || !readable(world, rightPos) || !readable(world, frontPos)) {
-            return false;
-        }
-        String next = SofaRules.connection(currentFacing, neighborAt(world, leftPos), neighborAt(world, rightPos), neighborAt(world, frontPos));
-        if (next.equals(this.connection)) {
-            return false;
-        }
-        this.connection = next;
-        this.blockEntity.world.blockEntityChanged(pos);
-        rebuild(this.blockEntity.blockState);
-        return true;
+    public void placed(Direction facing) {
+        if (placedOrLoaded || stateManaged || facing.axis().isVertical() || entry == null) return;
+        placedOrLoaded = true;
+        String connection = SofaNeighborhood.initialConnection(seats, blockEntity.world, blockEntity.pos, facing);
+        saved = new SofaRules.Neighbor(facing, connection == null ? "single" : connection);
+        blockEntity.world.blockEntityChanged(blockEntity.pos);
+        neighborhood.publish(entry, saved);
+        neighborhood.request(entry);
+        rebuild(blockEntity.blockState);
     }
 
-    public static void refreshNeighborhood(World world, BlockPos origin, boolean includeOrigin) {
-        if (world == null || origin == null) {
+    boolean matches(SofaNeighborhood.Entry expected) { return entry == expected; }
+
+    void applyConnection(String next) {
+        var state = blockEntity.blockState;
+        if (next == null || next.equals(connection(state))) {
+            if (generation != seats.version()) rebuild(state);
             return;
         }
-        var storage = BukkitAdaptor.adapt(world).storageWorld();
-        if (storage == null) {
+        if (stateManaged) {
+            // Only legacy packs have a connection property. Preserve facing and waterlogging.
+            var pos = blockEntity.pos;
+            var world = (World) blockEntity.world.world().platformWorld();
+            CraftEngineBlocks.place(new Location(world, pos.x(), pos.y(), pos.z()),
+                    state.with(state.<String>getProperty("connection"), next), UpdateFlags.UPDATE_ALL, false);
             return;
         }
-        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
-        Set<BlockPos> queued = new HashSet<>();
-        if (includeOrigin) {
-            queue.add(origin);
-            queued.add(origin);
+        saved = new SofaRules.Neighbor(saved.facing(), next);
+        blockEntity.world.blockEntityChanged(blockEntity.pos);
+        neighborhood.publish(entry, saved);
+        rebuild(state);
+    }
+
+    private void rebuild(ImmutableBlockState state) {
+        if (display == null) return;
+        if (generation != seats.version()) {
+            cache.clear();
+            shown = null;
+            generation = seats.version();
         }
-        for (Direction dir : HORIZONTAL) {
-            BlockPos adj = origin.relative(dir);
-            if (queued.add(adj)) {
-                queue.add(adj);
-            }
+        Direction facing = resolveFacing(state);
+        String connection = connection(state);
+        String frame = facing.name() + "/" + connection;
+        if (frame.equals(shown)) return;
+        Item item = cache.computeIfAbsent(connection, value -> Item.byId(Key.of(models.asString() + "/" + value)));
+        if (item == null || item.isEmpty()) {
+            display.publish(Collections.singletonList(null));
+            shown = null;
+            return;
         }
-        int steps = 0;
-        while (!queue.isEmpty() && steps < 32) {
-            BlockPos target = queue.removeFirst();
-            queued.remove(target);
-            if (!readable(world, target)) {
-                continue;
-            }
-            var entity = storage.getBlockEntityAtIfLoaded(target, false);
-            var sofa = entity == null ? null : entity.controller.get(SofaController.class, 0);
-            if (sofa == null || sofa.removed || sofa.stateManaged(sofa.blockEntity.blockState)) {
-                continue;
-            }
-            steps++;
-            if (sofa.recomputeConnection()) {
-                for (Direction dir : HORIZONTAL) {
-                    BlockPos adj = target.relative(dir);
-                    if (queued.add(adj)) {
-                        queue.add(adj);
+        // ItemDisplayRenderer applies a built-in 180-degree rotation before rendering block models.
+        float angle = -StoolBodyRules.facingYaw(facing);
+        var rotation = new Quaternionf().rotateY((float) Math.toRadians(angle));
+        var appearance = new ItemDisplaySlots.Appearance(item, new Vector3f(1), rotation, (byte) 0, -1);
+        display.publish(List.of(new ItemDisplaySlots.Draw(appearance, new Vector3f())));
+        shown = frame;
+    }
+
+    @Override public boolean hasElement() { return display != null; }
+    @Override public void gatherElements(Consumer<BlockEntityElement> consumer) {
+        if (display != null) consumer.accept(display);
+    }
+
+    @Override public void saveCustomData(CompoundTag tag) {
+        if (!stateManaged) SofaRules.save(tag, saved);
+    }
+
+    @Override public void loadCustomData(CompoundTag tag) {
+        placedOrLoaded = true;
+        if (!stateManaged) saved = SofaRules.load(tag);
+    }
+
+    @Override public void onLoad() {
+        if (loaded) return;
+        loaded = true;
+        super.onLoad();
+        if (display != null) display.activate();
+        if (entry == null && blockEntity.world != null && blockEntity.isValid()) {
+            neighborhood = SofaNeighborhood.attach(seats);
+            if (neighborhood != null) {
+                var registration = neighborhood.register(blockEntity.world, blockEntity.pos, view(blockEntity.blockState));
+                entry = registration;
+                // CE activates a chunk only AFTER all controllers have received onLoad.
+                // CE cancels these owner-bound subscriptions on invalidation/preRemove. The
+                // identity check also rejects an already dispatched notification after reload.
+                var pos = blockEntity.pos;
+                for (Direction side : SofaRules.HORIZONTAL) {
+                    var target = pos.relative(side);
+                    if ((pos.x() >> 4) != (target.x() >> 4) || (pos.z() >> 4) != (target.z() >> 4)) {
+                        subscribeChunkLoad(target, () -> {
+                            if (entry == registration) neighborhood.request(registration);
+                        });
                     }
                 }
+                neighborhood.placed(registration);
             }
         }
+        rebuild(blockEntity.blockState);
     }
 
-    private void rebuild(ImmutableBlockState state){
-        if(generation!=seats.version()){cache.clear();shown=null;generation=seats.version();}
-        Property<Direction> facingProp=state.getProperty("facing");
-        Property<String> connProp=state.getProperty("connection");
-        Direction currentFacing=facingProp!=null?state.get(facingProp):this.facing;
-        String currentConnection=connProp!=null?state.get(connProp):this.connection;
-        String frame=currentFacing.name()+"/"+currentConnection;
-        if(frame.equals(shown))return;
-        Item item=cache.computeIfAbsent(currentConnection,value->Item.byId(Key.of(models.asString()+"/"+value)));
-        if(item==null||item.isEmpty()){display.publish(Collections.singletonList(null));shown=null;return;}
-        // ItemDisplayRenderer applies a built-in 180-degree Y rotation before rendering plain block models.
-        float angle=-StoolBodyRules.facingYaw(currentFacing);
-        display.publish(List.of(new ItemDisplaySlots.Draw(new ItemDisplaySlots.Appearance(item,new Vector3f(1),new Quaternionf().rotateY((float)Math.toRadians(angle)),(byte)0,-1),new Vector3f())));shown=frame;
-    }
-
-    @Override public boolean hasElement(){return true;}
-    @Override public void gatherElements(java.util.function.Consumer<BlockEntityElement> consumer){consumer.accept(display);}
-
-    @Override
-    public void saveCustomData(CompoundTag tag) {
-        if (!stateManaged(this.blockEntity.blockState)) {
-            tag.putString("sofa_facing", this.facing.name());
-            tag.putString("sofa_connection", this.connection);
+    @Override public void preBlockStateChange(ImmutableBlockState state) {
+        super.preBlockStateChange(state);
+        if (entry == null) return;
+        if (stateManaged) {
+            var next = view(state);
+            boolean rotated = next.facing() != entry.view.facing();
+            neighborhood.publish(entry, next);
+            if (rotated) neighborhood.request(entry);
         }
+        rebuild(state);
     }
 
-    @Override
-    public void loadCustomData(CompoundTag tag) {
-        String savedFacing = tag.getString("sofa_facing", "");
-        if (!savedFacing.isEmpty()) {
+    // StoolController.onRemove also dispatches here before CE invalidates the entity.
+    @Override public void onUnload() {
+        if (!loaded) {
+            // A freshly constructed display is active even if CE removes it before first load.
+            if (display != null) display.deactivate();
+            return;
+        }
+        loaded = false;
+        placedOrLoaded = true;
+        var old = entry;
+        entry = null;
+        try {
+            if (old != null) neighborhood.unregister(old);
+        } finally {
+            neighborhood = null;
             try {
-                Direction parsed = Direction.valueOf(savedFacing);
-                if (!parsed.axis().isVertical()) {
-                    this.facing = parsed;
-                    this.facingLoaded = true;
-                }
-            } catch (IllegalArgumentException ignored) { }
-        }
-        String savedConnection = tag.getString("sofa_connection", "");
-        if (SofaRules.CONNECTIONS.contains(savedConnection)) {
-            this.connection = savedConnection;
-        }
-    }
-
-    @Override
-    public void onLoad(){
-        super.onLoad();
-        this.removed = false;
-        display.activate();
-        if (!stateManaged(this.blockEntity.blockState) && this.blockEntity.world != null) {
-            World world = (World) this.blockEntity.world.world().platformWorld();
-            if (!this.facingLoaded) {
-                Direction staged = consumePlacement(world.getUID(), this.blockEntity.pos);
-                if (staged != null && !staged.axis().isVertical()) {
-                    this.facing = staged;
-                    this.facingLoaded = true;
-                    this.blockEntity.world.blockEntityChanged(this.blockEntity.pos);
-                }
+                if (display != null) display.deactivate();
+            } finally {
+                super.onUnload();
             }
-            recomputeConnection();
-            rebuild(this.blockEntity.blockState);
-            refreshNeighborhood(world, this.blockEntity.pos, false);
-        } else {
-            rebuild(blockEntity.blockState);
-        }
-    }
-
-    @Override public void preBlockStateChange(ImmutableBlockState state){super.preBlockStateChange(state);rebuild(state);}
-    @Override public void onUnload(){display.deactivate();super.onUnload();}
-
-    @Override
-    public void onRemove() {
-        this.removed = true;
-        World world = this.blockEntity.world == null ? null : (World) this.blockEntity.world.world().platformWorld();
-        BlockPos pos = this.blockEntity.pos;
-        boolean dynamic = !stateManaged(this.blockEntity.blockState);
-        super.onRemove();
-        if (dynamic && world != null) {
-            refreshNeighborhood(world, pos, false);
         }
     }
 }

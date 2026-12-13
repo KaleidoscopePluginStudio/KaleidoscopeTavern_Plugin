@@ -5,6 +5,7 @@ import io.papermc.paper.event.block.BlockPreDispenseEvent;
 import net.kaleidoscope.lib.item.Items;
 import ict.minesunshineone.tavern.block.behavior.DrinkBehavior;
 import ict.minesunshineone.tavern.block.entity.DrinkController;
+import ict.minesunshineone.tavern.block.entity.DrinkFacing;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
@@ -56,8 +57,11 @@ public final class BottleDispenser implements Listener,AutoCloseable {
         if(closed||!plugin.isEnabled()||!owned(event.getBlock())||event.getBlock().getType()!=Material.DISPENSER)return;
         Key bottle=bottles.get(Items.id(event.getItemStack()));if(bottle==null)return;
         event.setCancelled(true);if(!active())return;
-        Block origin=event.getBlock();var data=(Directional)origin.getBlockData();Direction facing=Direction.valueOf(data.getFacing().name());var target=origin.getRelative(data.getFacing());
-        if(!owned(target)){cue(origin,facing,false);return;}
+        Block origin=event.getBlock();var data=(Directional)origin.getBlockData();Direction facing=Direction.valueOf(data.getFacing().name());
+        Location destination=origin.getLocation().add(facing.stepX(),facing.stepY(),facing.stepZ());
+        if(!Bukkit.isOwnedByCurrentRegion(destination)||!origin.getWorld().isChunkLoaded(destination.getBlockX()>>4,destination.getBlockZ()>>4)
+                ||destination.getBlockY()<origin.getWorld().getMinHeight()||destination.getBlockY()>=origin.getWorld().getMaxHeight()){cue(origin,facing,false);return;}
+        Block target=destination.getBlock();
         if(!(origin.getState(false) instanceof Dispenser tile))return;var inventory=tile.getInventory();int slot=event.getSlot();
         if(slot<0||slot>=inventory.getSize())return;var held=inventory.getItem(slot);
         if(held==null||held.isEmpty()||!held.isSimilar(event.getItemStack()))return;var snapshot=held.clone();if(!busy.add(inventory))return;
@@ -95,7 +99,8 @@ public final class BottleDispenser implements Listener,AutoCloseable {
             };
             if(!context.canPlace())return;var state=new Placement(bottle).prepare(context,definition);
             if(state==null||!unchanged.getAsBoolean()||!target.getBlockData().equals(previous)||CraftEngineBlocks.getCustomBlockState(target)!=previousCustom)return;
-            var receiver=DrinkController.placeDispensed(target.getLocation(),state,before.asOne(),unchanged,()->commitDebit(inventory,before,slot,ready,()->source(origin,inventory)));
+            var receiver = DrinkController.placeDispensed(target.getLocation(), state, DrinkFacing.placement(context),
+                    before.asOne(), unchanged, () -> commitDebit(inventory, before, slot, ready, () -> source(origin, inventory)));
             if(receiver==null)return;committed=true;
             try{
                 DrinkController.publish(target.getLocation(),previous,target.getBlockData());

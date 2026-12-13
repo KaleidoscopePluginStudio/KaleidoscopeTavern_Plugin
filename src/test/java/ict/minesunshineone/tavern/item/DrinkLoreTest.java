@@ -18,7 +18,8 @@ public final class DrinkLoreTest {
     private static final Effect SLOW = new Effect("minecraft:slowness", 600, 0, .15);
     private static final int RED = NamedTextColor.RED.value();
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws Exception {
+        ict.minesunshineone.tavern.block.entity.DrinkFacingTest.main(args);
         qualityAndCustomText();
         projection();
         nonAlcoholicAndCollection();

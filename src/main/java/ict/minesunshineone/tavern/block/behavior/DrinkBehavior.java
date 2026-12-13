@@ -1,6 +1,8 @@
 package ict.minesunshineone.tavern.block.behavior;
 
 import ict.minesunshineone.tavern.block.entity.DrinkController;
+import ict.minesunshineone.tavern.block.entity.DrinkFacing;
+import ict.minesunshineone.tavern.item.DrinkItemBehavior;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import net.momirealms.craftengine.bukkit.block.behavior.WaterloggedBlockBehavior;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
@@ -11,7 +13,6 @@ import net.momirealms.craftengine.core.block.behavior.EntityBlock;
 import net.momirealms.craftengine.core.block.entity.*;
 import net.momirealms.craftengine.core.block.property.Property;
 import net.momirealms.craftengine.core.entity.player.InteractionResult;
-import net.momirealms.craftengine.core.util.Direction;
 import net.momirealms.craftengine.core.util.Key;
 import net.momirealms.craftengine.core.world.context.*;
 import net.momirealms.craftengine.libraries.antigrieflib.Flag;
@@ -41,15 +42,19 @@ public final class DrinkBehavior extends WaterloggedBlockBehavior implements Ent
     @Override public BlockEntityController createBlockEntityController(BlockEntity entity) { return new DrinkController(entity, plugin, maxCount, bottled, storedItem, populateDefault); }
     @Override public ImmutableBlockState updateStateForPlacement(BlockPlaceContext context, ImmutableBlockState state) {
         ImmutableBlockState next = super.updateStateForPlacement(context, state);
-        return next.with(next.<Direction>getProperty("facing"), context.getHorizontalDirection().opposite());
+        return next == null ? null : DrinkFacing.orient(next, context.getHorizontalDirection().opposite());
+    }
+    @Override public void placeMultiState(Object block, Object[] args) {
+        DrinkItemBehavior.verifyPlacement(args[0], LocationUtils.fromBlockPos(args[1]));
+        super.placeMultiState(block, args);
     }
     @Override public boolean canUseOnBlockIfSecondaryUseActive(UseOnContext context, ImmutableBlockState state) { return true; }
     @Override public InteractionResult useOnBlock(UseOnContext context, ImmutableBlockState state) {
         if (!plugin.isEnabled() || context.getPlayer() == null) return InteractionResult.PASS;
         Player player = (Player) context.getPlayer().platformPlayer();
-        if (player.getGameMode() == org.bukkit.GameMode.SPECTATOR) return InteractionResult.FAIL;
+        if (!org.bukkit.Bukkit.isOwnedByCurrentRegion(player) || player.getGameMode() == org.bukkit.GameMode.SPECTATOR) return InteractionResult.FAIL;
         var pos = context.getClickedPos(); var world = (org.bukkit.World) context.getLevel().platformWorld();
-        if(!org.bukkit.Bukkit.isOwnedByCurrentRegion(player)||!org.bukkit.Bukkit.isOwnedByCurrentRegion(world,pos.x()>>4,pos.z()>>4))return InteractionResult.FAIL;
+        if(!org.bukkit.Bukkit.isOwnedByCurrentRegion(world,pos.x()>>4,pos.z()>>4))return InteractionResult.FAIL;
         if (!BukkitCraftEngine.instance().antiGriefProvider().test(player, Flag.INTERACT, new Location(world, pos.x(), pos.y(), pos.z()))) return InteractionResult.FAIL;
         BlockEntity entity = context.getLevel().storageWorld().getBlockEntityAtIfLoaded(pos);
         DrinkController controller = entity == null ? null : entity.controller.get(DrinkController.class, 0);
