@@ -51,6 +51,8 @@ import org.joml.Vector3f;
 
 public final class DrinkController extends WorkstationController {
     private record Pending(UUID world, long pos) { }
+    private record Placement(ImmutableBlockState state, Direction facing, Object token) { }
+    public static final class HandToken { }
     private record Change(boolean committed, DrinkController receiver) { }
     private record MutationContext(
             CEWorld world,
@@ -62,7 +64,8 @@ public final class DrinkController extends WorkstationController {
             BlockData removal,
             Object token) { }
 
-    private static final ThreadLocal<Map<Pending, Object>> PENDING = new ThreadLocal<>();
+    private static final ThreadLocal<Map<Pending, Placement>> PENDING = new ThreadLocal<>();
+    private static final Placement CLAIMED = new Placement(null, null, null);
     private static final Change REFUSED = new Change(false, null);
 
     private final int maxCount;
@@ -71,6 +74,8 @@ public final class DrinkController extends WorkstationController {
     private final boolean populateDefault;
     private final boolean bottled;
     private final ItemDisplaySlots display;
+    private final DrinkFacing drinkFacing = new DrinkFacing();
+    private boolean missingFacingReported;
     private boolean suppressDrops;
     private boolean dirty = true;
     private boolean countDirty;
@@ -89,6 +94,16 @@ public final class DrinkController extends WorkstationController {
 
     public String itemId() { return itemId; }
     public boolean pendingDelivery() { return pendingDelivery; }
+
+    private Direction facing() {
+        return drinkFacing.resolve(blockEntity.blockState);
+    }
+
+    /** Keep the receiver's orientation and fluid across both compact and directional packs. */
+    public ImmutableBlockState replacementState(ImmutableBlockState template) {
+        if (!owned() || pendingDelivery) return null;
+        return drinkFacing.replacement(blockEntity.blockState, template);
+    }
 
     private Location location() {
         return new Location((World) blockEntity.world.world().platformWorld(), blockEntity.pos.x(), blockEntity.pos.y(), blockEntity.pos.z());
@@ -111,10 +126,14 @@ public final class DrinkController extends WorkstationController {
         var pending = PENDING.get();
         if (pending != null) {
             Pending key = new Pending(((World) blockEntity.world.world().platformWorld()).getUID(), blockEntity.pos.asLong());
-            if (pending.containsKey(key)) {
+            Placement placement = pending.get(key);
+            if (placement != null && placement.state() == blockEntity.blockState) {
+                // Only the first matching entity may claim this placement, even during nested events.
+                pending.put(key, CLAIMED);
                 pendingDelivery = true;
                 suppressDrops = true;
-                pendingToken = pending.get(key);
+                pendingToken = placement.token();
+                if (placement.facing() != null) drinkFacing.set(placement.facing());
             }
         }
         display.activate();
@@ -139,7 +158,13 @@ public final class DrinkController extends WorkstationController {
     }
 
     @Override public void onUnload() { display.deactivate(); }
-    @Override public void loadCustomDataFromItem(Item item) { seed((ItemStack) item.platformItem()); }
+    @Override public void loadCustomDataFromItem(Item item) {
+        if (pendingDelivery && !(pendingToken instanceof HandToken)) {
+            throw new IllegalStateException("Cannot seed a reserved drink receiver");
+        }
+        seed((ItemStack) item.platformItem());
+        if (pendingToken instanceof HandToken) allowDrops();
+    }
 
     public boolean add(ItemStack item) {
         if (pendingDelivery || delivering() || !owned() || item.isEmpty() || inputs.size() >= maxCount || !Items.id(item).equals(storedItem)) {
@@ -293,20 +318,37 @@ public final class DrinkController extends WorkstationController {
 
     /** A prepared receiver must not mint default drops before the source transaction commits. */
     public static boolean placePending(Location location, ImmutableBlockState state) {
-        return placePending(location, state, UpdateFlags.UPDATE_ALL, new Object());
+        Direction facing = DrinkFacing.property(state);
+        return facing != null && placePending(location, state, facing, UpdateFlags.UPDATE_ALL, new Object());
     }
 
-    private static boolean placePending(Location location, ImmutableBlockState state, int flags, Object token) {
+    public static boolean placeHand(Location location, ImmutableBlockState state, Direction facing, HandToken token) {
+        return token != null && facing != null && facing.axis().isHorizontal()
+                && placePending(location, state, facing, UpdateFlags.UPDATE_ALL_IMMEDIATE, token);
+    }
+
+    public static boolean ownsHandPlacement(Location location, HandToken token) {
+        if (token == null || !known(location)) return false;
+        var storage = BukkitAdaptor.adapt(location.getWorld()).storageWorld();
+        var entity = storage == null ? null : storage.getBlockEntityAtIfLoaded(LocationUtils.toBlockPos(location), false);
+        var controller = entity == null ? null : entity.controller.get(DrinkController.class, 0);
+        // Water can change during a placement event. Identity, not the original variant, owns rollback.
+        return controller != null && controller.pendingToken == token && entity.isValid()
+                && CraftEngineBlocks.getCustomBlockState(location.getBlock()) == entity.blockState;
+    }
+
+    private static boolean placePending(Location location, ImmutableBlockState state, Direction facing, int flags, Object token) {
+        if (!known(location)) return false;
         var previous = PENDING.get();
-        Map<Pending, Object> targets = previous == null ? new HashMap<>() : previous;
+        Map<Pending, Placement> targets = previous == null ? new HashMap<>() : previous;
         BlockPos pos = new BlockPos(location.getBlockX(), location.getBlockY(), location.getBlockZ());
         Pending target = new Pending(location.getWorld().getUID(), pos.asLong());
-        if (targets.putIfAbsent(target, token) != null) {
+        if (targets.putIfAbsent(target, new Placement(state, facing, token)) != null) {
             return false;
         }
         PENDING.set(targets);
         try {
-            if (!CraftEngineBlocks.place(location, state, flags, false)) {
+            if (!CraftEngineBlocks.place(location, state, flags, false) || !known(location)) {
                 return false;
             }
             var entity = BukkitAdaptor.adapt(location.getWorld()).storageWorld().getBlockEntityAtIfLoaded(pos, true);
@@ -314,8 +356,9 @@ public final class DrinkController extends WorkstationController {
             if (controller != null && controller.pendingToken == token && controller.blockEntity.blockState == state) {
                 controller.inputs.clear();
                 controller.dirty = true;
+                return true;
             }
-            return true;
+            return false;
         } finally {
             targets.remove(target);
             if (previous == null) {
@@ -342,25 +385,30 @@ public final class DrinkController extends WorkstationController {
         if (!sourceOwned()) {
             return null;
         }
-        return mutate(this, location(), next, item, valid, commit, recover).receiver();
+        return mutate(this, location(), next, facing(), item, valid, commit, recover).receiver();
     }
 
     public boolean removeWith(BooleanSupplier valid, BooleanSupplier commit, Runnable recover) {
         if (!sourceOwned()) {
             return false;
         }
-        return mutate(this, location(), null, null, valid, commit, recover).committed();
+        return mutate(this, location(), null, null, null, valid, commit, recover).committed();
     }
 
-    static DrinkController placeWith(Location location, ImmutableBlockState next, ItemStack item, BooleanSupplier valid, BooleanSupplier commit) {
+    static DrinkController placeWith(Location location, ImmutableBlockState next, Direction facing, ItemStack item, BooleanSupplier valid, BooleanSupplier commit) {
         if (!known(location) || !location.getBlock().getType().isAir() || CraftEngineBlocks.getCustomBlockState(location.getBlock()) != null) {
             return null;
         }
-        return mutate(null, location, next, item, valid, commit, () -> { }).receiver();
+        return mutate(null, location, next, facing, item, valid, commit, () -> { }).receiver();
+    }
+
+    /** Compatibility for callers using a directional definition; compact callers must supply a facing. */
+    public static DrinkController placeDispensed(Location location, ImmutableBlockState next, ItemStack item, BooleanSupplier valid, BooleanSupplier commit) {
+        return placeDispensed(location, next, DrinkFacing.property(next), item, valid, commit);
     }
 
     /** The dispenser caller validates CE placement/collision before entering this quiet transaction. */
-    public static DrinkController placeDispensed(Location location, ImmutableBlockState next, ItemStack item, BooleanSupplier valid, BooleanSupplier commit) {
+    public static DrinkController placeDispensed(Location location, ImmutableBlockState next, Direction facing, ItemStack item, BooleanSupplier valid, BooleanSupplier commit) {
         if (!known(location)) {
             return null;
         }
@@ -368,12 +416,12 @@ public final class DrinkController extends WorkstationController {
         if (world == null || world.getBlockEntityAtIfLoaded(LocationUtils.toBlockPos(location), false) != null) {
             return null;
         }
-        return mutate(null, location, next, item, valid, commit, () -> { }).receiver();
+        return mutate(null, location, next, facing, item, valid, commit, () -> { }).receiver();
     }
 
     private static boolean canMutatePrevious(DrinkController previous) {
         return !previous.pendingDelivery
-                && previous.sourceOwned()
+                && previous.owned()
                 && previous.inputs.size() == 1
                 && previous.outputs.isEmpty()
                 && previous.pending == null;
@@ -397,8 +445,8 @@ public final class DrinkController extends WorkstationController {
         return new MutationContext(world, pos, original, originalCustom, originalData, saved, removal, new Object());
     }
 
-    private static DrinkController stagePlacement(MutationContext ctx, Location location, ImmutableBlockState next, ItemStack item) {
-        if (!placePending(location, next, UpdateFlags.UPDATE_SKIP_ALL_SIDEEFFECTS, ctx.token())) {
+    private static DrinkController stagePlacement(MutationContext ctx, Location location, ImmutableBlockState next, Direction facing, ItemStack item) {
+        if (!placePending(location, next, facing, UpdateFlags.UPDATE_SKIP_ALL_SIDEEFFECTS, ctx.token())) {
             return null;
         }
         var entity = ctx.world().getBlockEntityAtIfLoaded(ctx.pos(), false);
@@ -419,11 +467,12 @@ public final class DrinkController extends WorkstationController {
         return true;
     }
 
-    private static boolean verifyStaged(MutationContext ctx, Location location, ImmutableBlockState next, ItemStack item, DrinkController filled) {
+    private static boolean verifyStaged(MutationContext ctx, Location location, ImmutableBlockState next, Direction facing, ItemStack item, DrinkController filled) {
         if (next != null) {
             return ctx.world().getBlockEntityAtIfLoaded(ctx.pos(), false) == filled.blockEntity
                     && filled.blockEntity.blockState == next
                     && filled.pendingToken == ctx.token()
+                    && filled.facing() == facing
                     && filled.inputs.size() == 1
                     && filled.inputs.getFirst().equals(item);
         }
@@ -457,7 +506,7 @@ public final class DrinkController extends WorkstationController {
     }
 
     private static boolean restorePreviousBlock(MutationContext ctx, Location location) {
-        if (!placePending(location, ctx.original(), UpdateFlags.UPDATE_SKIP_ALL_SIDEEFFECTS, ctx.token())) {
+        if (!placePending(location, ctx.original(), null, UpdateFlags.UPDATE_SKIP_ALL_SIDEEFFECTS, ctx.token())) {
             return false;
         }
         var returned = ctx.world().getBlockEntityAtIfLoaded(ctx.pos(), false);
@@ -470,11 +519,12 @@ public final class DrinkController extends WorkstationController {
         return true;
     }
 
-    private static Change mutate(DrinkController previous, Location location, ImmutableBlockState next, ItemStack item,
+    private static Change mutate(DrinkController previous, Location location, ImmutableBlockState next, Direction facing, ItemStack item,
                                  BooleanSupplier valid, BooleanSupplier commit, Runnable recover) {
         if (!known(location) || (previous != null && !canMutatePrevious(previous))) {
             return REFUSED;
         }
+        if (next != null && (facing == null || facing.axis().isVertical())) return REFUSED;
         MutationContext ctx = captureContext(previous, location, next);
         boolean committed = false;
         boolean removed = false;
@@ -484,12 +534,12 @@ public final class DrinkController extends WorkstationController {
             previous.suppressDrops = true;
         }
         try {
-            if (!valid.getAsBoolean()) {
+            if (!valid.getAsBoolean() || !known(location) || (previous != null && !previous.owned())) {
                 return REFUSED;
             }
             if (next != null) {
-                filled = stagePlacement(ctx, location, next, item);
-                if (filled == null) {
+                filled = stagePlacement(ctx, location, next, facing, item);
+                if (filled == null || filled.facing() != facing) {
                     return REFUSED;
                 }
             } else {
@@ -498,7 +548,7 @@ public final class DrinkController extends WorkstationController {
                 }
                 removed = true;
             }
-            if (!valid.getAsBoolean() || !known(location) || !verifyStaged(ctx, location, next, item, filled)) {
+            if (!valid.getAsBoolean() || !known(location) || !verifyStaged(ctx, location, next, facing, item, filled)) {
                 return REFUSED;
             }
             if (!commit.getAsBoolean()) {
@@ -550,8 +600,8 @@ public final class DrinkController extends WorkstationController {
     }
 
     private static boolean known(Location location) {
-        return location.getWorld().isChunkLoaded(location.getBlockX() >> 4, location.getBlockZ() >> 4)
-                && Bukkit.isOwnedByCurrentRegion(location);
+        return Bukkit.isOwnedByCurrentRegion(location)
+                && location.getWorld().isChunkLoaded(location.getBlockX() >> 4, location.getBlockZ() >> 4);
     }
 
     public static void publish(Location location, ImmutableBlockState before, ImmutableBlockState after) {
@@ -592,8 +642,13 @@ public final class DrinkController extends WorkstationController {
         }
     }
 
-    @Override protected void saveProcess(CompoundTag data) { data.putBoolean("drink_pending_delivery", pendingDelivery); }
+    @Override protected void saveProcess(CompoundTag data) {
+        data.putBoolean("drink_pending_delivery", pendingDelivery);
+        drinkFacing.save(blockEntity.blockState, data);
+    }
     @Override protected void loadProcess(CompoundTag data) {
+        drinkFacing.load(blockEntity.blockState, data);
+        invalidateDisplay(blockEntity.blockState);
         pendingDelivery = data.getBoolean("drink_pending_delivery", false);
         suppressDrops = pendingDelivery;
     }
@@ -609,6 +664,16 @@ public final class DrinkController extends WorkstationController {
 
     private void render() {
         if (pendingDelivery || blockEntity.world == null || !dirty) {
+            return;
+        }
+        Direction facing = facing();
+        if (facing == null) {
+            dirty = false;
+            if (!missingFacingReported) {
+                missingFacingReported = true;
+                plugin.getLogger().warning("Missing or invalid drink_facing for " + itemId + " at " + blockEntity.pos
+                        + "; check the offline migration. Contents retained, rendering skipped.");
+            }
             return;
         }
         int count = Math.max(1, Math.min(maxCount, inputs.size()));
@@ -628,13 +693,7 @@ public final class DrinkController extends WorkstationController {
                 helper.setJavaComponent("minecraft:custom_model_data", Map.of("colors", List.of(TavernDataComponents.potionColorRgb(potion))));
             }
         }
-        Direction facing = blockEntity.blockState.get(blockEntity.blockState.<Direction>getProperty("facing"), Direction.NORTH);
-        float yaw = switch (facing) {
-            case EAST -> 90;
-            case SOUTH -> 180;
-            case WEST -> 270;
-            default -> 0;
-        };
+        int yaw = DrinkFacing.yaw(facing);
         display.publish(List.of(new ItemDisplaySlots.Draw(
                 new ItemDisplaySlots.Appearance(helper, new Vector3f(1), new Quaternionf().rotateY((float) Math.toRadians(-yaw)), (byte) 0, -1),
                 new Vector3f())));

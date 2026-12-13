@@ -11,10 +11,8 @@ import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
 import net.momirealms.craftengine.bukkit.util.AdventureModeUtils;
 import net.momirealms.craftengine.bukkit.util.ItemStackUtils;
 import net.momirealms.craftengine.core.plugin.config.Config;
-import net.momirealms.craftengine.core.block.property.Property;
 import net.momirealms.craftengine.core.entity.player.InteractionHand;
 import net.momirealms.craftengine.core.entity.player.InteractionResult;
-import net.momirealms.craftengine.core.util.Direction;
 import net.momirealms.craftengine.core.util.Key;
 import net.momirealms.craftengine.core.world.context.UseOnContext;
 import net.momirealms.craftengine.libraries.antigrieflib.Flag;
@@ -63,11 +61,8 @@ public final class ShakerItemBehavior extends BlockItemBehavior {
         DrinkData.origin(poured, new BrewOrigin(player.getName(), 0).started(world.getFullTime()));
         ItemStack cleared = shaker.clone();
         ShakerData.write(cleared, java.util.List.of(), null, plugin.cocktailIngredients());
-        var next = definition.defaultState();
-        Property<Direction> facing = current.getProperty("facing");
-        if (facing != null) next = next.with(next.<Direction>getProperty("facing"), current.get(facing));
-        Property<Boolean> water = current.getProperty("waterlogged");
-        if (water != null) next = next.with(next.<Boolean>getProperty("waterlogged"), current.get(water));
+        var destination = empty.replacementState(definition.defaultState());
+        if (destination == null) return InteractionResult.FAIL;
         BooleanSupplier active=()->plugin.isEnabled()&&plugin.activation()==activation&&plugin.contentGeneration()==generation&&!CraftEngine.instance().isReloading()
                 &&Bukkit.isOwnedByCurrentRegion(player)&&Bukkit.getPlayer(player.getUniqueId())==player&&player.getInventory()==inventory&&origin.equals(player.getLocation())&&mode==player.getGameMode()&&selected==inventory.getHeldItemSlot()&&known(location);
         BooleanSupplier allowed=()->{
@@ -77,7 +72,7 @@ public final class ShakerItemBehavior extends BlockItemBehavior {
         };
         var after=new ArrayList<>(before);after.set(hand==EquipmentSlot.HAND?selected:40,cleared);
         BooleanSupplier sourceValid=()->active.getAsBoolean()&&PreparedPlayerOutput.same(after,PreparedPlayerOutput.snapshot(inventory));
-        DrinkController[] filled={null};boolean[] attempted={false};var destination=next;UUID playerId=player.getUniqueId();UUID[] ticket={null};
+        DrinkController[] filled={null};boolean[] attempted={false};UUID playerId=player.getUniqueId();UUID[] ticket={null};
         boolean committed=PreparedPlayerOutput.replaceHand(player,hand,shaker,cleared,List.of(),plugin,allowed,()->{
             if(!sourceValid.getAsBoolean()||!empty.matches(current,saved))return false;attempted[0]=true;
             filled[0]=empty.replaceWith(destination,poured,sourceValid,()->{

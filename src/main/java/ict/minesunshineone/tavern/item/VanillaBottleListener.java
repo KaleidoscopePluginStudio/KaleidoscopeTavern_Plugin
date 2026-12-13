@@ -3,7 +3,6 @@ package ict.minesunshineone.tavern.item;
 import net.kaleidoscope.lib.item.Items;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
-import net.momirealms.craftengine.bukkit.item.behavior.BlockItemBehavior;
 import net.momirealms.craftengine.bukkit.util.ItemStackUtils;
 import net.momirealms.craftengine.core.entity.player.InteractionHand;
 import net.momirealms.craftengine.core.util.Direction;
@@ -25,7 +24,7 @@ public final class VanillaBottleListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST)
     public void place(PlayerInteractEvent event) {
         if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getClickedBlock() == null || event.getHand() == null
-                || !event.getPlayer().isSneaking() || event.useItemInHand() == Event.Result.DENY || event.useInteractedBlock() == Event.Result.DENY) return;
+                || !Bukkit.isOwnedByCurrentRegion(event.getPlayer()) || !event.getPlayer().isSneaking() || event.useItemInHand() == Event.Result.DENY || event.useInteractedBlock() == Event.Result.DENY) return;
         var player = event.getPlayer();
         var stack = event.getHand() == EquipmentSlot.HAND ? player.getInventory().getItemInMainHand() : player.getInventory().getItemInOffHand();
         String id = Items.id(stack);
@@ -35,12 +34,12 @@ public final class VanillaBottleListener implements Listener {
         var adapter = BukkitAdaptor.adapt(player);
         if (adapter == null) return;
         var clicked = event.getClickedBlock();
-        if (!Bukkit.isOwnedByCurrentRegion(clicked.getLocation()) || !Bukkit.isOwnedByCurrentRegion(clicked.getRelative(event.getBlockFace()).getLocation())) return;
+        if (!Bukkit.isOwnedByCurrentRegion(clicked.getLocation())) return;
         var point = event.getInteractionPoint();
         if (point == null) point = clicked.getLocation().add(.5, .5, .5);
         var hit = new BlockHitResult(new Vec3d(point.getX(), point.getY(), point.getZ()), Direction.valueOf(event.getBlockFace().name()),
                 new BlockPos(clicked.getX(), clicked.getY(), clicked.getZ()), false);
         var context = new UseOnContext(adapter, event.getHand() == EquipmentSlot.HAND ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND, ItemStackUtils.wrap(stack), hit);
-        if (new BlockItemBehavior(Key.of("kaleidoscope_tavern:" + block)).useOnBlock(context).success()) event.setCancelled(true);
+        if (new DrinkItemBehavior(Key.of("kaleidoscope_tavern:" + block), false).useOnBlock(context).success()) event.setCancelled(true);
     }
 }
