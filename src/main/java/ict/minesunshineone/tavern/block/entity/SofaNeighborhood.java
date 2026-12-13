@@ -2,6 +2,7 @@ package ict.minesunshineone.tavern.block.entity;
 
 import ict.minesunshineone.tavern.item.StoolSeats;
 import java.util.concurrent.ConcurrentHashMap;
+import net.kaleidoscope.lib.block.BlockControllers;
 import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent;
 import net.momirealms.craftengine.core.plugin.CraftEngine;
@@ -114,8 +115,7 @@ public final class SofaNeighborhood implements Listener {
 
     private static boolean ready(CEWorld level, BlockPos pos) {
         // CEWorld uses a concurrent loaded-chunk index and CEChunk publishes activation via volatile.
-        var chunk = level.getChunkAtIfLoaded(pos);
-        return chunk != null && chunk.isActivated();
+        return BlockControllers.activated(level, pos);
     }
 
     private SofaRules.Neighbor view(CEWorld level, BlockPos pos) {
@@ -144,8 +144,7 @@ public final class SofaNeighborhood implements Listener {
         CEWorld level = entry.spot.level;
         BlockPos pos = entry.spot.pos;
         World world = (World) level.world().platformWorld();
-        if (!Bukkit.isOwnedByCurrentRegion(world, entry.owner.x, entry.owner.z)
-                || !world.isChunkLoaded(entry.owner.x, entry.owner.z) || !ready(level, pos)
+        if (!BlockControllers.owned(world, pos) || !ready(level, pos)
                 || BukkitAdaptor.adapt(world).storageWorld() != level) return;
         var entity = level.getBlockEntityAtIfLoaded(pos, false);
         if (entity == null || !entity.isValid() || entity.blockState != level.getBlockStateAtIfLoaded(pos)) return;

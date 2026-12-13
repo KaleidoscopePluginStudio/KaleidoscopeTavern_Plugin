@@ -246,7 +246,7 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
         return java.util.List.of("barrel", "barrel_part", "pressing_tub", "bar_cabinet", "grape_crop");
     }
 
-    @Override protected int requiredLibApiLevel() { return 4; }
+    @Override protected int requiredLibApiLevel() { return 5; }
     protected String recipeHubTitle() { return "森罗酒馆"; }
     protected java.util.List<String> recipeHubDescription() {
         return java.util.List.of("酒桶酿造、压榨桶踩踏、调酒器摇制与龙头采集");

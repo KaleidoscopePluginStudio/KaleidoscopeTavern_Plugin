@@ -4,6 +4,7 @@ import ict.minesunshineone.tavern.TavernIds;
 import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
 import com.destroystokyo.paper.event.player.PlayerLaunchProjectileEvent;
 import net.kaleidoscope.lib.item.Items;
+import net.kaleidoscope.lib.scheduler.SafeScheduler;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import org.bukkit.*;
@@ -11,6 +12,7 @@ import org.bukkit.entity.*;
 import org.bukkit.event.*;
 import org.bukkit.event.entity.*;
 import org.bukkit.event.world.EntitiesLoadEvent;
+import org.bukkit.event.world.EntitiesUnloadEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.projectiles.ProjectileSource;
@@ -29,6 +31,7 @@ public final class MolotovManager implements Listener, AutoCloseable {
         final Snowball projectile;
         volatile ItemDisplay body;
         volatile ScheduledTask task;
+        volatile boolean hitPending, retired;
         Flight(Snowball projectile) { this.projectile = projectile; }
     }
     private final KaleidoscopeTavernPlugin plugin;
@@ -49,9 +52,11 @@ public final class MolotovManager implements Listener, AutoCloseable {
         nativeHit = new NativeMolotovHitBridge(this::nativeHit);
         for (World world : Bukkit.getWorlds()) for (Chunk chunk : world.getLoadedChunks()) {
             int x = chunk.getX(), z = chunk.getZ();
-            Bukkit.getRegionScheduler().execute(plugin, world, x, z, () -> {
-                if (!world.isChunkLoaded(x, z)) return;
-                for (Entity entity : world.getChunkAt(x, z).getEntities()) if (entity instanceof Snowball || entity instanceof ItemDisplay) restore(entity);
+            SafeScheduler.runRegion(plugin, world, x, z, () -> {
+                if (closed || !world.isChunkLoaded(x, z)) return;
+                Chunk loaded = world.getChunkAt(x, z, false);
+                if (!loaded.isEntitiesLoaded()) return;
+                for (Entity entity : loaded.getEntities()) if (entity instanceof Snowball || entity instanceof ItemDisplay) restore(entity);
             });
         }
     }
@@ -72,7 +77,7 @@ public final class MolotovManager implements Listener, AutoCloseable {
             if (!event.callEvent()) { discard(projectile); return new Launch(false, false); }
             consume = event.shouldConsume();
         }
-        if (!projectile.isValid() || closed || !unchanged.getAsBoolean() || !ensureBody(projectile) || !unchanged.getAsBoolean()) { discard(projectile); return new Launch(false, false); }
+        if (!Bukkit.isOwnedByCurrentRegion(projectile) || !projectile.isValid() || closed || !unchanged.getAsBoolean() || ensureBody(projectile) == null || !unchanged.getAsBoolean()) { discard(projectile); return new Launch(false, false); }
         track(projectile);
         return new Launch(true, consume);
     }
@@ -80,14 +85,14 @@ public final class MolotovManager implements Listener, AutoCloseable {
         ItemStack original = Items.create(TavernIds.MOLOTOV, 1);
         Snowball projectile = original == null ? null : create(location, original, actor instanceof Player player ? player.getUniqueId() : null, null);
         if (projectile == null) return;
-        if (closed || !ensureBody(projectile)) { discard(projectile); return; }
+        if (closed || ensureBody(projectile) == null) { discard(projectile); return; }
         track(projectile);
     }
     public boolean launchFromBlock(Location location,ItemStack original,org.bukkit.util.Vector velocity,java.util.function.BooleanSupplier unchanged) {
         if(closed||!Bukkit.isOwnedByCurrentRegion(location)||!unchanged.getAsBoolean()||!Items.id(original).equals(TavernIds.MOLOTOV))return false;
         Snowball projectile=create(location,original,null,null,velocity);
         if(projectile==null)return false;
-        if(closed||!unchanged.getAsBoolean()||!ensureBody(projectile)||!unchanged.getAsBoolean()){discard(projectile);return false;}
+        if(closed||!unchanged.getAsBoolean()||ensureBody(projectile) == null||!unchanged.getAsBoolean()){discard(projectile);return false;}
         track(projectile);return true;
     }
     private Snowball create(Location location, ItemStack original, UUID owner, LivingEntity shooter) {
@@ -109,14 +114,14 @@ public final class MolotovManager implements Listener, AutoCloseable {
         });
         return projectile.isValid() ? projectile : null;
     }
-    private boolean ensureBody(Snowball projectile) {
-        if (closed) return false;
+    private ItemDisplay ensureBody(Snowball projectile) {
+        if (closed || !Bukkit.isOwnedByCurrentRegion(projectile) || !projectile.isValid()) return null;
         for (Entity passenger : projectile.getPassengers()) if (passenger instanceof ItemDisplay body && Bukkit.isOwnedByCurrentRegion(body) && belongs(body, projectile)) {
-            Flight flight = flights.get(projectile.getUniqueId()); if (flight != null) flight.body = body;
-            return true;
+            bindBody(projectile, body);
+            return body;
         }
         ItemStack model = Items.create("show:kaleidoscope_tavern/drink/molotov/1", 1);
-        if (model == null) return false;
+        if (model == null) return null;
         Location location = projectile.getLocation(); location.setYaw(0); location.setPitch(0);
         ItemDisplay body = location.getWorld().spawn(location, ItemDisplay.class, display -> {
             display.getPersistentDataContainer().set(BODY, PersistentDataType.STRING, projectile.getUniqueId().toString());
@@ -126,9 +131,33 @@ public final class MolotovManager implements Listener, AutoCloseable {
             display.setViewRange(1); display.setDisplayWidth(1); display.setDisplayHeight(1);
             pose(projectile, display);
         });
-        if (!body.isValid() || closed || !projectile.addPassenger(body)) { if (body.isValid()) body.remove(); return false; }
-        Flight flight = flights.get(projectile.getUniqueId()); if (flight != null) flight.body = body;
-        return true;
+        if (closed || !Bukkit.isOwnedByCurrentRegion(body) || !body.isValid()
+                || !Bukkit.isOwnedByCurrentRegion(projectile) || !projectile.isValid() || !projectile.addPassenger(body)) {
+            cleanOrphan(body);
+            return null;
+        }
+        bindBody(projectile, body);
+        return body;
+    }
+    private void bindBody(Snowball projectile, ItemDisplay body) {
+        Flight flight = flights.get(projectile.getUniqueId());
+        if (flight == null || flight.projectile != projectile || flight.body == body) return;
+        ItemDisplay old = flight.body;
+        flight.body = body;
+        if (old != null) cleanOrphan(old);
+    }
+    // A saved passenger can already belong to a reloaded carrier. Never remove it by UUID alone.
+    private void cleanOrphan(ItemDisplay body) {
+        // Run under the dependency so a disable between retirement and the next tick cannot strand a display.
+        SafeScheduler.runEntity(Bukkit.getPluginManager().getPlugin("CraftEngine"), body, () -> {
+            if (!body.isValid() || !body.getPersistentDataContainer().has(BODY)) return;
+            if (body.getVehicle() instanceof Snowball carrier) {
+                if (!Bukkit.isOwnedByCurrentRegion(carrier)) return;
+                if (carrier.isValid() && marked(carrier) && !carrier.getPersistentDataContainer().has(DONE)
+                        && belongs(body, carrier)) return;
+            }
+            body.remove();
+        });
     }
     private static void pose(Snowball projectile, ItemDisplay body) {
         float angle = (projectile.getTicksLived() % 180) * (float) Math.PI / 180;
@@ -145,52 +174,75 @@ public final class MolotovManager implements Listener, AutoCloseable {
     }
     private void track(Snowball projectile) {
         synchronized (lifecycle) {
-            if (closed || !projectile.isValid()) return;
-            flights.computeIfAbsent(projectile.getUniqueId(), id -> {
-                Flight flight = new Flight(projectile);
-                flight.task = projectile.getScheduler().runAtFixedRate(plugin, task -> {
-                    if (closed || !projectile.isValid()) { task.cancel(); return; }
-                    if (!ensureBody(projectile)) return;
-                    for (Entity passenger : projectile.getPassengers()) if (passenger instanceof ItemDisplay body && Bukkit.isOwnedByCurrentRegion(body)
-                            && belongs(body, projectile)) { flight.body = body; pose(projectile, body); }
-                }, null, 1, 1);
-                return flight.task == null ? null : flight;
-            });
+            if (closed || !Bukkit.isOwnedByCurrentRegion(projectile) || !projectile.isValid()) return;
+            UUID id = projectile.getUniqueId();
+            Flight old = flights.get(id);
+            if (old != null && old.projectile == projectile) return;
+            if (old != null) retire(id, old);
+            Flight flight = new Flight(projectile);
+            flight.task = SafeScheduler.runEntityAtFixedRate(plugin, projectile, task -> {
+                if (closed || flights.get(id) != flight) { task.cancel(); return; }
+                if (!projectile.isValid()) { retire(id, flight); return; }
+                ItemDisplay body = ensureBody(projectile);
+                if (body != null && Bukkit.isOwnedByCurrentRegion(body)) pose(projectile, body);
+            }, () -> {
+                flight.retired = true;
+                if (!flight.hitPending) retire(id, flight);
+            }, 1, 1);
+            if (flight.task != null) flights.put(id, flight);
             syncNativeHitActive();
         }
     }
+    private void retire(UUID id, Flight flight) {
+        synchronized (lifecycle) {
+            if (!flights.remove(id, flight)) return;
+            syncNativeHitActive();
+        }
+        flight.task.cancel();
+        if (flight.body != null) cleanOrphan(flight.body);
+    }
     private void restore(Entity entity) {
         if (closed || !(entity instanceof Snowball || entity instanceof ItemDisplay)) return;
-        if (!Bukkit.isOwnedByCurrentRegion(entity)) { entity.getScheduler().run(plugin, task -> restore(entity), null); return; }
+        if (!Bukkit.isOwnedByCurrentRegion(entity)) { SafeScheduler.runEntity(plugin, entity, () -> restore(entity)); return; }
         if (marked(entity)) track((Snowball) entity);
         else if (entity instanceof ItemDisplay body && body.getPersistentDataContainer().has(BODY)) {
-            body.getScheduler().runDelayed(plugin, task -> {
-                if (!body.isValid()) return;
+            SafeScheduler.runEntityDelayed(plugin, body, () -> {
+                if (closed || !body.isValid()) return;
                 Entity vehicle = body.getVehicle();
-                if (vehicle instanceof Snowball snowball && marked(snowball) && belongs(body, snowball)) track(snowball);
-                else body.remove();
-            }, null, 2);
+                if (vehicle != null && !Bukkit.isOwnedByCurrentRegion(vehicle)) return;
+                if (vehicle instanceof Snowball snowball && snowball.isValid() && marked(snowball) && belongs(body, snowball)) {
+                    track(snowball);
+                    bindBody(snowball, body);
+                } else body.remove();
+            }, 2);
         }
     }
     @EventHandler(priority = EventPriority.MONITOR) public void added(EntityAddToWorldEvent event) { restore(event.getEntity()); }
     @EventHandler(priority = EventPriority.MONITOR) public void loaded(EntitiesLoadEvent event) { for (Entity entity : event.getEntities()) restore(entity); }
     @EventHandler(priority = EventPriority.MONITOR)
     public void collision(ProjectileHitEvent event) {
-        if (marked(event.getEntity())) event.getEntity().getPersistentDataContainer().set(ALLOWED, PersistentDataType.BYTE, (byte) (event.isCancelled() ? 0 : 1));
+        if (!marked(event.getEntity())) return;
+        UUID id = event.getEntity().getUniqueId();
+        Flight flight = flights.get(id);
+        if (flight != null && flight.projectile == event.getEntity() && !flight.hitPending) {
+            // Removal can precede native onHit exit. Arm the fallback here, not in the
+            // critical retirement callback, so the last hook survives until onHit returns.
+            flight.hitPending = true;
+            if (!SafeScheduler.runRegion(plugin, event.getEntity().getLocation(), () -> {
+                flight.hitPending = false;
+                if (flight.retired) retire(id, flight);
+            })) flight.hitPending = false;
+        }
+        event.getEntity().getPersistentDataContainer().set(ALLOWED, PersistentDataType.BYTE, (byte) (event.isCancelled() ? 0 : 1));
     }
     @EventHandler(priority = EventPriority.MONITOR)
-    public void removed(EntityRemoveEvent event) {
-        if (!marked(event.getEntity()) || event.getCause() == EntityRemoveEvent.Cause.HIT && !closed) return;
-        Flight flight;
-        synchronized (lifecycle) {
-            flight = flights.remove(event.getEntity().getUniqueId());
-            syncNativeHitActive();
-        }
-        if (flight == null) return;
-        if (flight.task != null) flight.task.cancel();
-        if (event.getCause() != EntityRemoveEvent.Cause.UNLOAD && flight.body != null) {
-            var owner = closed ? Bukkit.getPluginManager().getPlugin("CraftEngine") : plugin;
-            if (owner != null && owner.isEnabled()) flight.body.getScheduler().run(owner, task -> { if (flight.body.isValid()) flight.body.remove(); }, null);
+    public void unloaded(EntitiesUnloadEvent event) {
+        if (flights.isEmpty()) return;
+        for (Entity entity : event.getEntities()) {
+            if (!(entity instanceof Snowball)) continue;
+            UUID id = entity.getUniqueId();
+            Flight flight = flights.get(id);
+            if (flight != null && flight.projectile == entity) retire(id, flight);
         }
     }
     /** Called after native onHit finishes, so projectile block behaviors and cancellation already ran. */
@@ -199,19 +251,17 @@ public final class MolotovManager implements Listener, AutoCloseable {
         var data = projectile.getPersistentDataContainer();
         boolean allowed = data.getOrDefault(ALLOWED, PersistentDataType.BYTE, (byte) 0) == 1 && !data.has(DONE);
         data.set(DONE, PersistentDataType.BYTE, (byte) 1);
-        Flight flight;
-        synchronized (lifecycle) {
-            flight = flights.remove(projectile.getUniqueId());
-            syncNativeHitActive();
-        }
-        if (flight != null) {
-            if (flight.task != null) flight.task.cancel();
-            if (flight.body != null && flight.body.isValid() && Bukkit.isOwnedByCurrentRegion(flight.body)) flight.body.remove();
-        }
+        UUID id = projectile.getUniqueId();
+        Flight flight = flights.get(id);
+        if (flight != null && flight.projectile == projectile) retire(id, flight);
         if (allowed) fire.ignite(projectile, player(projectile), NativeMolotov.facing(projectile), projectile.getLocation());
     }
     private void discard(Snowball projectile) {
-        for (Entity passenger : projectile.getPassengers()) if (passenger instanceof ItemDisplay && passenger.getPersistentDataContainer().has(BODY) && Bukkit.isOwnedByCurrentRegion(passenger)) passenger.remove();
+        if (!Bukkit.isOwnedByCurrentRegion(projectile)) {
+            SafeScheduler.runEntity(plugin, projectile, () -> discard(projectile));
+            return;
+        }
+        for (Entity passenger : projectile.getPassengers()) if (passenger instanceof ItemDisplay body && Bukkit.isOwnedByCurrentRegion(body) && belongs(body, projectile)) passenger.remove();
         if (projectile.isValid()) projectile.remove();
     }
     @Override public void close() {
@@ -226,7 +276,7 @@ public final class MolotovManager implements Listener, AutoCloseable {
         var schedulerOwner = Bukkit.getPluginManager().getPlugin("CraftEngine");
         for (Flight flight : closing) {
             if (flight.task != null) flight.task.cancel();
-            if (schedulerOwner != null && schedulerOwner.isEnabled()) flight.projectile.getScheduler().run(schedulerOwner, task -> {
+            SafeScheduler.runEntity(schedulerOwner, flight.projectile, () -> {
                 if (!flight.projectile.isValid()) return;
                 byte[] stored = flight.projectile.getPersistentDataContainer().get(ORIGINAL, PersistentDataType.BYTE_ARRAY);
                 ItemStack returned = null;
@@ -236,9 +286,11 @@ public final class MolotovManager implements Listener, AutoCloseable {
                 Location location = flight.projectile.getLocation();
                 discard(flight.projectile);
                 if (returned != null) location.getWorld().dropItem(location, returned);
-            }, null);
-            if (schedulerOwner != null && schedulerOwner.isEnabled() && flight.body != null)
-                flight.body.getScheduler().run(schedulerOwner, task -> { if (flight.body.isValid()) flight.body.remove(); }, null);
+            });
+            ItemDisplay body = flight.body;
+            if (body != null) SafeScheduler.runEntity(schedulerOwner, body, () -> {
+                if (body.isValid() && belongs(body, flight.projectile)) body.remove();
+            });
         }
         if (nativeHit != null) nativeHit.close();
     }

@@ -31,6 +31,10 @@ public final class BarrelPartController extends BlockEntityController {
         }
     }
 
+    public static void clearStagedPart() {
+        PENDING.remove();
+    }
+
     private static int consumePart(UUID worldId, BlockPos pos) {
         PendingPart pending = PENDING.get();
         if (pending != null && pending.world.equals(worldId) && pending.pos == pos.asLong()) {
