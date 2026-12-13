@@ -38,7 +38,8 @@ public final class TableBehavior extends WaterloggedBlockBehavior implements Con
     private final Map<Spot,Pending> pending=new ConcurrentHashMap<>();
     public TableBehavior(BlockDefinition definition,AddonPlugin plugin){
         super(definition,definition.defaultState().getProperty("waterlogged"));this.plugin=plugin;
-        axis=definition.defaultState().getProperty("axis");position=definition.defaultState().getProperty("position");
+        Property<?> resolvedAxis=definition.defaultState().getProperty("table_axis");
+        axis=resolvedAxis!=null?resolvedAxis:definition.defaultState().getProperty("axis");position=definition.defaultState().getProperty("position");
         if (axis == null || position == null) {
             throw new IllegalArgumentException("Table requires axis and position properties");
         }

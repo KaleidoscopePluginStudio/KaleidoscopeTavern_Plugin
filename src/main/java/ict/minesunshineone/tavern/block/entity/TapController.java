@@ -49,6 +49,8 @@ public final class TapController extends WorkstationController {
     private int elapsed;
     private boolean lavaDrip;
     private int legacyScheduleDelay;
+    private boolean triggered;
+    private boolean triggeredLoaded;
     private boolean busy;
     private long lifecycle;
     private UUID lastUser;
@@ -69,7 +71,16 @@ public final class TapController extends WorkstationController {
         if (!BarrelBehavior.isBarrel(custom)) return null;
         return barrel(source, custom);
     }
-    @Override public void onLoad(){lifecycle++;}
+    @Override public void onLoad(){
+        lifecycle++;
+        if (!triggeredLoaded) {
+            var prop = blockEntity.blockState.<Boolean>getProperty("triggered");
+            if (prop != null) {
+                triggered = blockEntity.blockState.get(prop, false);
+            }
+            triggeredLoaded = true;
+        }
+    }
     @Override public void onUnload(){lifecycle++;}
     private World world() { return (World) blockEntity.world.world().platformWorld(); }
     private Location location() { return new Location(world(), blockEntity.pos.x() + 0.5, blockEntity.pos.y() + 0.5, blockEntity.pos.z() + 0.5); }
@@ -97,14 +108,14 @@ public final class TapController extends WorkstationController {
     }
     private BarrelController barrel(BlockPos attached, ImmutableBlockState state) {
         if (!BarrelBehavior.isBarrel(state)) return null;
-        BlockPos root = BarrelBehavior.origin(attached, state);
+        BlockPos root = BarrelBehavior.origin(world(), attached, state);
         if (!owned(root)) return null;
         ImmutableBlockState rootState = CraftEngineBlocks.getCustomBlockState(world().getBlockAt(root.x(), root.y(), root.z()));
         if (!BarrelBehavior.root(rootState)) return null;
         if (rootState.get(rootState.<Direction>getProperty("facing"), Direction.NORTH) != facing()) return null;
         if (!BarrelBehavior.root(state)) {
             int front = switch (facing()) { case NORTH -> 1; case SOUTH -> 7; case WEST -> 3; case EAST -> 5; default -> -1; };
-            if (BarrelBehavior.layer(state) != 1 || BarrelBehavior.index(state) != front) return null;
+            if (BarrelBehavior.layer(world(), attached, state) != 1 || BarrelBehavior.index(world(), attached, state) != front) return null;
         }
         var entity = blockEntity.world.getBlockEntityAtIfLoaded(root);
         return entity == null ? null : entity.controller.get(BarrelController.class, 0);
@@ -269,22 +280,26 @@ public final class TapController extends WorkstationController {
         try{powerChangedNow(powered);}finally{busy=false;}
     }
     private void powerChangedNow(boolean powered) {
+        if (!plugin.isEnabled()) return;
         var property = blockEntity.blockState.<Boolean>getProperty("triggered");
-        if (property == null || !plugin.isEnabled()) return;
-        boolean triggered = blockEntity.blockState.get(property, false);
-        if (triggered == powered) return;
+        boolean previous = property != null ? blockEntity.blockState.get(property, false) : this.triggered;
+        if (previous == powered) return;
         var current=scope();
-        var event = new BlockRedstoneEvent(location().getBlock(), triggered ? 15 : 0, powered ? 15 : 0);
+        var event = new BlockRedstoneEvent(location().getBlock(), previous ? 15 : 0, powered ? 15 : 0);
         Bukkit.getPluginManager().callEvent(event);
         if (!current.getAsBoolean()) return;
         powered = event.getNewCurrent() > 0;
-        if (powered == triggered) return;
-        boolean start = TapRules.risingEdge(powered, triggered) && !open;
-        var next = blockEntity.blockState.with(property, powered);
+        if (powered == previous) return;
+        boolean start = TapRules.risingEdge(powered, previous) && !open;
+        this.triggered = powered;
+        this.triggeredLoaded = true;
         changed();
-        CraftEngineBlocks.place(location(), next, net.momirealms.craftengine.core.block.UpdateFlags.UPDATE_NONE, false);
-        if(!validRoot()||CraftEngineBlocks.getCustomBlockState(location().getBlock())!=next)return;
-        blockEntity.setBlockState(next);
+        if (property != null) {
+            var next = blockEntity.blockState.with(property, powered);
+            CraftEngineBlocks.place(location(), next, net.momirealms.craftengine.core.block.UpdateFlags.UPDATE_NONE, false);
+            if(!validRoot()||CraftEngineBlocks.getCustomBlockState(location().getBlock())!=next)return;
+            blockEntity.setBlockState(next);
+        }
         if (start) start(null);
     }
     private void close() {
@@ -479,11 +494,12 @@ public final class TapController extends WorkstationController {
     }
     @Override public boolean insert(ItemStack item) { return false; }
     @Override public boolean begin() { return false; }
-    @Override protected void saveProcess(CompoundTag data) { data.putBoolean("tap_open", open); data.putBoolean("empty_turn", emptyTurn); data.putBoolean("lava_drip", lavaDrip); data.putInt("elapsed", elapsed);data.putBoolean("native_extraction", legacyScheduleDelay == 0);data.putString("tap_power_edges",pendingPower.stream().map(value->value?"1":"0").collect(java.util.stream.Collectors.joining())); }
+    @Override protected void saveProcess(CompoundTag data) { data.putBoolean("tap_open", open); data.putBoolean("empty_turn", emptyTurn); data.putBoolean("lava_drip", lavaDrip); data.putInt("elapsed", elapsed);data.putBoolean("native_extraction", legacyScheduleDelay == 0);data.putBoolean("tap_triggered", triggered);data.putString("tap_power_edges",pendingPower.stream().map(value->value?"1":"0").collect(java.util.stream.Collectors.joining())); }
     @Override protected void loadProcess(CompoundTag data) {
         lifecycle++;
         var edges=new ArrayDeque<Boolean>();for(char value:data.getString("tap_power_edges","").toCharArray()){if(value!='0'&&value!='1')throw new IllegalArgumentException("Invalid saved tap power edge");edges.addLast(value=='1');}
         open=data.getBoolean("tap_open",false);emptyTurn=data.getBoolean("empty_turn",false);lavaDrip=data.getBoolean("lava_drip",false);elapsed=Math.clamp(data.getInt("elapsed",0),0,EXTRACTION_TICKS);pendingPower.clear();pendingPower.addAll(edges);
+        if (data.containsKey("tap_triggered")) { triggered = data.getBoolean("tap_triggered", false); triggeredLoaded = true; }
         legacyScheduleDelay = !data.getBoolean("native_extraction", false) && open && !emptyTurn
                 ? Math.max(1, EXTRACTION_TICKS - elapsed) : 0;
     }

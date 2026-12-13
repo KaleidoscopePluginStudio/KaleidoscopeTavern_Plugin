@@ -31,49 +31,41 @@ blocks:
         # The composite uses ItemDisplay NONE: yaw 180 puts its outlet on the north tap face.
         north_false:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/barrel_closed
             yaw: 180
         north_true:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/barrel_open
             yaw: 180
         east_false:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/barrel_closed
             yaw: 270
         east_true:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/barrel_open
             yaw: 270
         south_false:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/barrel_closed
             yaw: 0
         south_true:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/barrel_open
             yaw: 0
         west_false:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/barrel_closed
             yaw: 90
         west_true:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/barrel_open
             yaw: 90
@@ -109,70 +101,8 @@ blocks:
     behavior:
       type: kaleidoscope_tavern:barrel
     loot: {}
-    states:
-      properties:
-        part:
-          type: int
-          min: 0
-          max: 25
-          default: 0
-      appearances:
-        part:
-          state: minecraft:barrier
-          transparent: true
-      variants:
-        part=0:
-          appearance: part
-        part=1:
-          appearance: part
-        part=2:
-          appearance: part
-        part=3:
-          appearance: part
-        part=4:
-          appearance: part
-        part=5:
-          appearance: part
-        part=6:
-          appearance: part
-        part=7:
-          appearance: part
-        part=8:
-          appearance: part
-        part=9:
-          appearance: part
-        part=10:
-          appearance: part
-        part=11:
-          appearance: part
-        part=12:
-          appearance: part
-        part=13:
-          appearance: part
-        part=14:
-          appearance: part
-        part=15:
-          appearance: part
-        part=16:
-          appearance: part
-        part=17:
-          appearance: part
-        part=18:
-          appearance: part
-        part=19:
-          appearance: part
-        part=20:
-          appearance: part
-        part=21:
-          appearance: part
-        part=22:
-          appearance: part
-        part=23:
-          appearance: part
-        part=24:
-          appearance: part
-        part=25:
-          appearance: part
+    state:
+      state: minecraft:barrier
   kaleidoscope_tavern:pressing_tub:
     settings:
       hardness: 0.8
@@ -209,97 +139,81 @@ blocks:
       appearances:
         facing=north,tilt=false,waterlogged=false:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/flat
             yaw: 0
         facing=north,tilt=false,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/flat
             yaw: 0
         facing=north,tilt=true,waterlogged=false:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/tilted
             yaw: 0
         facing=north,tilt=true,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/tilted
             yaw: 0
         facing=east,tilt=false,waterlogged=false:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/flat
             yaw: 90
         facing=east,tilt=false,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/flat
             yaw: 90
         facing=east,tilt=true,waterlogged=false:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/tilted
             yaw: 90
         facing=east,tilt=true,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/tilted
             yaw: 90
         facing=south,tilt=false,waterlogged=false:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/flat
             yaw: 180
         facing=south,tilt=false,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/flat
             yaw: 180
         facing=south,tilt=true,waterlogged=false:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/tilted
             yaw: 180
         facing=south,tilt=true,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/tilted
             yaw: 180
         facing=west,tilt=false,waterlogged=false:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/flat
             yaw: 270
         facing=west,tilt=false,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/flat
             yaw: 270
         facing=west,tilt=true,waterlogged=false:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/tilted
             yaw: 270
         facing=west,tilt=true,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/tilted
             yaw: 270
@@ -371,7 +285,6 @@ blocks:
       station: shaker
     state:
       state: minecraft:barrier
-      transparent: true
     loot:
       pools: []
   kaleidoscope_tavern:tap:
@@ -402,9 +315,6 @@ blocks:
         open:
           type: boolean
           default: false
-        triggered:
-          type: boolean
-          default: false
         waterlogged:
           type: boolean
           default: false
@@ -416,7 +326,6 @@ blocks:
             y: 0
         facing=north,open=false,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/tap/close
             yaw: 180
@@ -427,7 +336,6 @@ blocks:
             y: 0
         facing=north,open=true,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/tap/open
             yaw: 180
@@ -438,7 +346,6 @@ blocks:
             y: 90
         facing=east,open=false,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/tap/close
             yaw: 270
@@ -449,7 +356,6 @@ blocks:
             y: 90
         facing=east,open=true,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/tap/open
             yaw: 270
@@ -460,7 +366,6 @@ blocks:
             y: 180
         facing=south,open=false,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/tap/close
             yaw: 0
@@ -471,7 +376,6 @@ blocks:
             y: 180
         facing=south,open=true,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/tap/open
             yaw: 0
@@ -482,7 +386,6 @@ blocks:
             y: 270
         facing=west,open=false,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/tap/close
             yaw: 90
@@ -493,7 +396,6 @@ blocks:
             y: 270
         facing=west,open=true,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/tap/open
             yaw: 90

@@ -27,8 +27,10 @@ public final class TrellisBehavior extends WaterloggedBlockBehavior implements B
             Key.of("minecraft:coarse_dirt"), Key.of("minecraft:mycelium"), Key.of("minecraft:rooted_dirt"),
             Key.of("minecraft:moss_block"), Key.of("minecraft:mud"), Key.of("minecraft:muddy_mangrove_roots"));
     private static final Object DIRT_STATE = BlockStateUtils.blockDataToBlockState(Material.DIRT.createBlockData());
+    private final Property<String> variant;
     private final Property<String> type;
     private final Property<Integer> age;
+    private final boolean planted;
     private final Property<Boolean> waxed;
     private final Key crop;
     private final GrapeClimate climate;
@@ -37,10 +39,12 @@ public final class TrellisBehavior extends WaterloggedBlockBehavior implements B
     private record Growth(Object pos, ImmutableBlockState state) { }
     public TrellisBehavior(BlockDefinition definition, ConfigSection section) {
         super(definition, BlockBehaviorFactory.getProperty(section.path(), definition, "waterlogged", Boolean.class));
-        type = BlockBehaviorFactory.getProperty(section.path(), definition, "type", String.class);
-        age = BlockBehaviorFactory.getOptionalProperty(definition, "age", Integer.class);
-        waxed = age == null ? BlockBehaviorFactory.getProperty(section.path(), definition, "waxed", Boolean.class) : null;
-        crop = age == null ? null : section.getNonNullIdentifier("crop");
+        variant = BlockBehaviorFactory.getOptionalProperty(definition, "variant", String.class);
+        type = variant == null ? BlockBehaviorFactory.getProperty(section.path(), definition, "type", String.class) : null;
+        age = variant == null ? BlockBehaviorFactory.getOptionalProperty(definition, "age", Integer.class) : null;
+        planted = variant != null || age != null;
+        waxed = planted ? null : BlockBehaviorFactory.getProperty(section.path(), definition, "waxed", Boolean.class);
+        crop = planted ? section.getNonNullIdentifier("crop") : null;
         climate = GrapeClimate.parse(section);
         planting = section.getList("planting", v -> {
             var rule = v.getAsSection();
@@ -51,8 +55,30 @@ public final class TrellisBehavior extends WaterloggedBlockBehavior implements B
             return new Planting(rule.getNonNullIdentifier("trellis"), rule.getList("ground_blocks", value -> value.getAsIdentifier()), List.copyOf(tags), nativeTags);
         });
     }
-    public boolean planted() { return age != null; }
-    public int age(ImmutableBlockState state) { return age == null ? -1 : state.get(age); }
+    public boolean planted() { return planted; }
+    public TrellisType trellisType(ImmutableBlockState state) {
+        if (variant != null) {
+            String value = state.get(variant);
+            return value.startsWith("single_") ? TrellisType.SINGLE : TrellisType.parse(value);
+        }
+        return TrellisType.parse(state.get(type));
+    }
+    public int age(ImmutableBlockState state) {
+        if (!planted) return -1;
+        if (variant != null) {
+            String value = state.get(variant);
+            return value.startsWith("single_") ? Integer.parseInt(value.substring(7)) : 3;
+        }
+        return state.get(age);
+    }
+    private ImmutableBlockState withTypeAndAge(ImmutableBlockState state, TrellisType nextType, int nextAge) {
+        if (variant != null) {
+            String value = nextType == TrellisType.SINGLE ? "single_" + Math.clamp(nextAge, 0, 3) : nextType.id();
+            return state.with(variant, value);
+        }
+        ImmutableBlockState next = state.with(type, nextType.id());
+        return age == null ? next : next.with(age, Math.clamp(nextAge, 0, 3));
+    }
     @Override public boolean canRandomlyTick(ImmutableBlockState state) { return planted(); }
     private boolean neighbor(Object level, Object pos) {
         var state = GrapeAccess.state(level, pos); return state != null && state.behavior().getFirst(TrellisBehavior.class) != null;
@@ -73,18 +99,27 @@ public final class TrellisBehavior extends WaterloggedBlockBehavior implements B
         boolean[] axes = axes(context.getLevel().minecraftWorld(), LocationUtils.toBlockPos(context.getClickedPos()));
         if (axes == null) return null;
         int clicked = switch (context.getClickedFace().axis()) { case X -> 1; case Y -> 2; case Z -> 4; };
-        return state.with(type, TrellisType.placement(axes[0], axes[1], axes[2], clicked).id());
+        TrellisType placedType = TrellisType.placement(axes[0], axes[1], axes[2], clicked);
+        return withTypeAndAge(state, placedType, placedType == TrellisType.SINGLE ? 0 : 3);
     }
     @Override public Object updateShape(Object block, Object[] args) {
         Object wet = super.updateShape(block, args);
         var state = BlockStateUtils.getOptionalCustomBlockState(wet).orElse(null);
         if (state == null) return wet;
         boolean[] axes = axes(args[updateShape$level], args[updateShape$blockPos]);
-        return axes == null ? wet : state.with(type, TrellisType.parse(state.get(type)).update(axes[0], axes[1], axes[2]).id()).customBlockState().minecraftState();
+        if (axes == null) return wet;
+        TrellisType currentType = trellisType(state);
+        TrellisType nextType = currentType.update(axes[0], axes[1], axes[2]);
+        int nextAge = nextType == TrellisType.SINGLE ? (currentType == TrellisType.SINGLE ? Math.max(0, age(state)) : 3) : 3;
+        return withTypeAndAge(state, nextType, nextAge).customBlockState().minecraftState();
     }
     private Growth growth(Object level, Object pos, ImmutableBlockState state) {
-        if (age == null) return null;
-        if (state.get(age) < 3) return new Growth(pos, state.with(age, TrellisType.parse(state.get(type)).nextAge(state.get(age))));
+        if (!planted) return null;
+        int currentAge = age(state);
+        if (currentAge < 3) {
+            TrellisType currentType = trellisType(state);
+            return new Growth(pos, withTypeAndAge(state, currentType, currentType.nextAge(currentAge)));
+        }
         for (int[] step : GROW_ORDER) {
             Object target = GrapeAccess.offset(pos, step[0], step[1], step[2]);
             if (GrapeAccess.outside(level, target)) continue;
@@ -93,8 +128,10 @@ public final class TrellisBehavior extends WaterloggedBlockBehavior implements B
             var neighbor = GrapeAccess.state(level, target);
             var behavior = neighbor == null ? null : neighbor.behavior().getFirst(TrellisBehavior.class);
             if (behavior != null && !behavior.planted() && !neighbor.get(behavior.waxed)) {
-                var next = blockDefinition.defaultState().with(type, neighbor.get(behavior.type))
-                        .with(waterloggedProperty, neighbor.get(behavior.waterloggedProperty)).with(age, step[1] == 1 ? 0 : 3);
+                var next = withTypeAndAge(
+                        blockDefinition.defaultState().with(waterloggedProperty, neighbor.get(behavior.waterloggedProperty)),
+                        behavior.trellisType(neighbor),
+                        step[1] == 1 ? 0 : 3);
                 return new Growth(target, next);
             }
         }
@@ -111,7 +148,7 @@ public final class TrellisBehavior extends WaterloggedBlockBehavior implements B
     }
     @Override public void randomTick(Object block, Object[] args) {
         var state = BlockStateUtils.getOptionalCustomBlockState(args[0]).orElse(null);
-        if (age != null && state != null && GrapeAccess.randomDouble(args[3]) < climate.chance(GrapeAccess.temperature(args[1], args[2]))) grow(args[1], args[2], state);
+        if (planted && state != null && GrapeAccess.randomDouble(args[3]) < climate.chance(GrapeAccess.temperature(args[1], args[2]))) grow(args[1], args[2], state);
     }
     @Override public boolean isValidBonemealTarget(Object block, Object[] args) {
         var state = BlockStateUtils.getOptionalCustomBlockState(args[2]).orElse(null);
@@ -126,10 +163,10 @@ public final class TrellisBehavior extends WaterloggedBlockBehavior implements B
         var player = GrapeAccess.player(context); if (player == null) return InteractionResult.FAIL;
         Object level = context.getLevel().minecraftWorld(), pos = LocationUtils.toBlockPos(context.getClickedPos());
         ItemStack held = player.getInventory().getItem(GrapeAccess.slot(context));
-        if (age != null) {
+        if (planted) {
             if (GrapeAccess.shears(context)) {
                 var bare = GrapeAccess.defaultState(Key.of("kaleidoscope_tavern:trellis"));
-                bare = bare.with(bare.<String>getProperty("type"), state.get(type)).with(bare.<Boolean>getProperty("waterlogged"), state.get(waterloggedProperty));
+                bare = bare.with(bare.<String>getProperty("type"), trellisType(state).id()).with(bare.<Boolean>getProperty("waterlogged"), state.get(waterloggedProperty));
                 GrapeAccess.shear(context, state, bare, List.of(GrapeAccess.item("kaleidoscope_tavern:grapevine", 1)), "minecraft:block.beehive.shear");
                 return InteractionResult.SUCCESS_AND_CANCEL;
             }

@@ -15,14 +15,14 @@ import java.util.List;
 import java.util.Locale;
 import net.kaleidoscope.lib.effect.EffectHud;
 import net.kaleidoscope.lib.hud.BlockHudProvider;
+import net.kaleidoscope.lib.hud.BlockHudAccess;
 import net.kaleidoscope.lib.hud.BlockHudSnapshot;
-import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
 import net.momirealms.craftengine.core.block.entity.BlockEntity;
+import net.momirealms.craftengine.core.util.Direction;
 import net.momirealms.craftengine.core.util.Key;
 import net.momirealms.craftengine.core.world.BlockPos;
-import net.momirealms.craftengine.core.world.CEWorld;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -55,20 +55,14 @@ public final class TavernBlockHud implements BlockHudProvider {
             return null;
         }
         World world = block.getWorld();
-        var adapted = BukkitAdaptor.adapt(world);
-        if (adapted == null) {
-            return null;
-        }
-        CEWorld storage = adapted.storageWorld();
-        if (storage == null) {
-            return null;
-        }
+        BlockHudAccess access = BlockHudAccess.target(player, block);
+        if (access == null) return null;
         BlockPos pos = new BlockPos(block.getX(), block.getY(), block.getZ());
-        BlockEntity entity = storage.getBlockEntityAtIfLoaded(pos);
-        if (entity == null || !entity.isValid()) {
+        BlockEntity entity = access.entity();
+        if (entity == null) {
             ImmutableBlockState state = CraftEngineBlocks.getCustomBlockState(block);
             if (state != null && state.behavior().getFirst(BarrelBehavior.class) != null) {
-                BarrelController barrel = resolveBarrelRoot(world, storage, pos, state);
+                BarrelController barrel = resolveBarrelRoot(player, world, pos, state);
                 if (barrel != null) {
                     return buildBarrel(player, barrel);
                 }
@@ -81,7 +75,7 @@ public final class TavernBlockHud implements BlockHudProvider {
             return buildBarrel(player, barrel);
         }
         if (entity.controller.get(BarrelPartController.class, 0) != null) {
-            BarrelController root = resolveBarrelRoot(world, storage, pos, entity.blockState);
+            BarrelController root = resolveBarrelRoot(player, world, pos, entity.blockState);
             return root == null ? null : buildBarrel(player, root);
         }
         PressingTubController tub = entity.controller.get(PressingTubController.class, 0);
@@ -94,7 +88,7 @@ public final class TavernBlockHud implements BlockHudProvider {
         }
         TapController tap = entity.controller.get(TapController.class, 0);
         if (tap != null) {
-            return buildTap(player, tap);
+            return buildTap(player, world, entity, tap);
         }
         BarCabinetController barCabinet = entity.controller.get(BarCabinetController.class, 0);
         if (barCabinet != null) {
@@ -117,16 +111,14 @@ public final class TavernBlockHud implements BlockHudProvider {
         return null;
     }
 
-    private static BarrelController resolveBarrelRoot(World world, CEWorld storage, BlockPos pos, ImmutableBlockState state) {
+    private static BarrelController resolveBarrelRoot(Player player, World world, BlockPos pos, ImmutableBlockState state) {
         if (state == null) {
             return null;
         }
-        BlockPos root = BarrelBehavior.origin(pos, state);
-        if (!BarrelBehavior.owned(world, root)) {
-            return null;
-        }
-        BlockEntity rootEntity = storage.getBlockEntityAtIfLoaded(root);
-        return rootEntity == null || !rootEntity.isValid() ? null : rootEntity.controller.get(BarrelController.class, 0);
+        BlockPos root = BarrelBehavior.origin(world, pos, state);
+        BlockEntity rootEntity = BlockHudAccess.secondary(player, world, root);
+        return rootEntity == null || !BarrelBehavior.root(rootEntity.blockState) ? null
+                : rootEntity.controller.get(BarrelController.class, 0);
     }
 
     private BlockHudSnapshot buildBarrel(Player player, BarrelController barrel) {
@@ -257,13 +249,25 @@ public final class TavernBlockHud implements BlockHudProvider {
         return builder.build();
     }
 
-    private BlockHudSnapshot buildTap(Player player, TapController tap) {
+    private BlockHudSnapshot buildTap(Player player, World world, BlockEntity entity, TapController tap) {
+        // The tap may expose a barrel across a claim/chunk boundary. Authorize both the attached
+        // part and its origin before asking the controller to validate the physical connection.
+        var state = entity.blockState;
+        Direction facing = state.get(state.<Direction>getProperty("facing"), Direction.NORTH);
+        BlockPos source = entity.pos.relative(facing.opposite());
+        Location at = new Location(world, source.x(), source.y(), source.z());
+        if (!BlockHudAccess.canView(player, at)) return null;
+        ImmutableBlockState attached = CraftEngineBlocks.getCustomBlockState(at.getBlock());
+        BarrelController barrel = null;
+        if (BarrelBehavior.isBarrel(attached)) {
+            barrel = resolveBarrelRoot(player, world, source, attached);
+            if (barrel == null || !entity.isValid() || state != entity.blockState || tap.attachedBarrel() != barrel) return null;
+        }
         boolean zh = isChinese(player);
         BlockHudSnapshot.Builder builder = BlockHudSnapshot.builder(
                         BlockHudSnapshot.tr("block.kaleidoscope_tavern.tap", "龙头"))
                 .accentColor(TAP_ACCENT);
 
-        BarrelController barrel = tap.attachedBarrel();
         if (barrel != null) {
             if (barrel.isBrewing()) {
                 int quality = Math.max(1, Math.min(6, barrel.quality()));

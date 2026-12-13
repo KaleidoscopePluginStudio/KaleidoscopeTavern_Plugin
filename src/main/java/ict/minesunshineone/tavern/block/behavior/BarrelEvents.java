@@ -14,7 +14,7 @@ public final class BarrelEvents implements Listener {
         var block = event.getBlock();
         var state = CraftEngineBlocks.getCustomBlockState(block);
         if (!BarrelBehavior.isBarrel(state)) return;
-        BlockPos origin = BarrelBehavior.origin(new BlockPos(block.getX(), block.getY(), block.getZ()), state);
+        BlockPos origin = BarrelBehavior.origin(block.getWorld(), new BlockPos(block.getX(), block.getY(), block.getZ()), state);
         for (int y = 0; y < 3; y++) for (int z = -1; z <= 1; z++) for (int x = -1; x <= 1; x++) {
             BlockPos pos = origin.offset(x, y, z);
             if (!BarrelBehavior.owned(block.getWorld(), pos) || !BukkitCraftEngine.instance().antiGriefProvider().test(event.getPlayer(), Flag.BREAK,

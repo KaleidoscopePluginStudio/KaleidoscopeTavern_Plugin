@@ -34,7 +34,8 @@ public final class GrapeShapes implements Listener, AutoCloseable {
             var owner = (DelegatingBlock) BlockStateUtils.getBlockOwner(nativeState);
             Object outline, collision;
             if (trellis) {
-                var type = TrellisType.parse(state.get(state.<String>getProperty("type")));
+                var behavior = state.behavior().getFirst(TrellisBehavior.class);
+                var type = behavior.trellisType(state);
                 outline = union(type.boxes(true)); collision = union(type.boxes(false));
             } else {
                 outline = box(fruit ? new double[]{2,6,2,14,16,14} : new double[]{1,0,1,15,16,15}); collision = empty;

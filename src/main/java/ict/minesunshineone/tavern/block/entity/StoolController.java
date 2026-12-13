@@ -6,6 +6,7 @@ import ict.minesunshineone.tavern.item.StoolSeats;
 import java.util.function.Consumer;
 import net.momirealms.craftengine.bukkit.entity.seat.BukkitSeat;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
+import net.momirealms.craftengine.core.block.property.Property;
 import net.momirealms.craftengine.core.block.entity.BlockEntity;
 import net.momirealms.craftengine.core.block.entity.BlockEntityController;
 import net.momirealms.craftengine.core.block.entity.render.element.BlockEntityElement;
@@ -74,6 +75,11 @@ public class StoolController extends BlockEntityController implements SeatOwner 
                 this.blockEntity.pos.x() + 0.5, this.blockEntity.pos.y(), this.blockEntity.pos.z() + 0.5, 0, defaultYaw);
     }
 
+    protected Direction resolveFacing(ImmutableBlockState state) {
+        Property<Direction> property = state.getProperty("facing");
+        return property == null ? Direction.NORTH : state.get(property);
+    }
+
     public boolean sit(Player player) {
         org.bukkit.entity.Player actor = (org.bukkit.entity.Player) player.platformPlayer();
         if (this.busy || !valid() || !Bukkit.isOwnedByCurrentRegion(actor)
@@ -97,7 +103,7 @@ public class StoolController extends BlockEntityController implements SeatOwner 
             }
         }
         ImmutableBlockState state = this.blockEntity.blockState;
-        Direction facing = state.get(state.<Direction>getProperty("facing"));
+        Direction facing = resolveFacing(state);
         int yaw = switch (facing) {
             case EAST -> 90;
             case SOUTH -> 180;
@@ -164,7 +170,7 @@ public class StoolController extends BlockEntityController implements SeatOwner 
         }
         this.dirty = false;
         this.version = this.seats.version();
-        Direction facing = this.blockEntity.blockState.get(this.blockEntity.blockState.<Direction>getProperty("facing"));
+        Direction facing = resolveFacing(this.blockEntity.blockState);
         float yaw = StoolBodyRules.facingYaw(facing);
         if (this.occupied) {
             org.bukkit.entity.Entity entity = this.seat.getSeatEntity();

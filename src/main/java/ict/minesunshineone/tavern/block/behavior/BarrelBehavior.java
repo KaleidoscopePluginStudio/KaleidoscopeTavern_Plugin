@@ -8,6 +8,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.kaleidoscope.lib.item.Items;
+import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.block.behavior.BukkitBlockBehavior;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
@@ -67,6 +68,10 @@ public final class BarrelBehavior extends BukkitBlockBehavior implements EntityB
         return state != null && BARREL_ID.equals(state.owner().value().id());
     }
 
+    private static int slotFromPart(int part) {
+        return part < ROOT_SLOT ? part : part + 1;
+    }
+
     private static int slot(ImmutableBlockState state) {
         if (root(state)) {
             return ROOT_SLOT;
@@ -75,8 +80,50 @@ public final class BarrelBehavior extends BukkitBlockBehavior implements EntityB
         if (partProperty == null) {
             return ROOT_SLOT;
         }
-        int part = state.get(partProperty, 0);
-        return part < ROOT_SLOT ? part : part + 1;
+        return slotFromPart(state.get(partProperty, 0));
+    }
+
+    private static int slot(World world, BlockPos pos, ImmutableBlockState state) {
+        if (root(state)) {
+            return ROOT_SLOT;
+        }
+        Property<Integer> partProperty = state.getProperty("part");
+        if (partProperty != null) {
+            return slotFromPart(state.get(partProperty, 0));
+        }
+        if (world != null && owned(world, pos)) {
+            var storage = BukkitAdaptor.adapt(world).storageWorld();
+            var entity = storage == null ? null : storage.getBlockEntityAtIfLoaded(pos, false);
+            var controller = entity == null ? null : entity.controller.get(BarrelPartController.class, 0);
+            if (controller != null) {
+                int part = controller.part();
+                if (part >= 0) {
+                    return slotFromPart(part);
+                }
+            }
+            for (int dy = 0; dy >= -2; dy--) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    for (int dx = -1; dx <= 1; dx++) {
+                        if (dx == 0 && dy == 0 && dz == 0) {
+                            continue;
+                        }
+                        BlockPos candidate = pos.offset(dx, dy, dz);
+                        if (!owned(world, candidate)) {
+                            continue;
+                        }
+                        ImmutableBlockState candidateState = CraftEngineBlocks.getCustomBlockState(
+                                world.getBlockAt(candidate.x(), candidate.y(), candidate.z()));
+                        if (root(candidateState)) {
+                            int y = -dy;
+                            int col = 1 - dx;
+                            int row = 1 - dz;
+                            return y * 9 + row * 3 + col;
+                        }
+                    }
+                }
+            }
+        }
+        return ROOT_SLOT;
     }
 
     public static int partIndex(int layer, int index) {
@@ -92,12 +139,35 @@ public final class BarrelBehavior extends BukkitBlockBehavior implements EntityB
         return slot(state) % 9;
     }
 
+    public static int layer(World world, BlockPos pos, ImmutableBlockState state) {
+        return slot(world, pos, state) / 9;
+    }
+
+    public static int index(World world, BlockPos pos, ImmutableBlockState state) {
+        return slot(world, pos, state) % 9;
+    }
+
+    public static BlockPos originFromPart(BlockPos pos, int part) {
+        int slot = slotFromPart(part);
+        int idx = slot % 9;
+        return pos.offset(1 - idx % 3, -(slot / 9), 1 - idx / 3);
+    }
+
     public static BlockPos origin(BlockPos pos, ImmutableBlockState state) {
         if (root(state)) {
             return pos;
         }
         int idx = index(state);
         return pos.offset(1 - idx % 3, -layer(state), 1 - idx / 3);
+    }
+
+    public static BlockPos origin(World world, BlockPos pos, ImmutableBlockState state) {
+        if (root(state)) {
+            return pos;
+        }
+        int slot = slot(world, pos, state);
+        int idx = slot % 9;
+        return pos.offset(1 - idx % 3, -(slot / 9), 1 - idx / 3);
     }
 
     public static boolean owned(World world, BlockPos pos) {
@@ -184,18 +254,32 @@ public final class BarrelBehavior extends BukkitBlockBehavior implements EntityB
         ImmutableBlockState partDefault = partDef.defaultState();
         Property<Integer> partProp = partDefault.getProperty("part");
         BlockPos origin = LocationUtils.fromBlockPos(args[1]);
+        World world = LevelProxy.INSTANCE.getWorld(args[0]);
         for (int y = 0; y < 3; y++) {
             for (int row = 0; row < 3; row++) {
                 for (int col = 0; col < 3; col++) {
                     if (y == 0 && row == 1 && col == 1) {
                         continue;
                     }
-                    ImmutableBlockState part = partDefault.with(partProp, partIndex(y, row * 3 + col));
+                    int partIdx = partIndex(y, row * 3 + col);
+                    BlockPos targetPos = origin.offset(col - 1, y, row - 1);
+                    ImmutableBlockState part = partProp != null ? partDefault.with(partProp, partIdx) : partDefault;
+                    if (partProp == null) {
+                        BarrelPartController.stagePart(world, targetPos, partIdx);
+                    }
                     LevelWriterProxy.INSTANCE.setBlock(
                             args[0],
-                            LocationUtils.toBlockPos(origin.offset(col - 1, y, row - 1)),
+                            LocationUtils.toBlockPos(targetPos),
                             part.customBlockState().minecraftState(),
                             UpdateFlags.UPDATE_ALL);
+                    if (partProp == null && world != null && owned(world, targetPos)) {
+                        var storage = BukkitAdaptor.adapt(world).storageWorld();
+                        var entity = storage == null ? null : storage.getBlockEntityAtIfLoaded(targetPos, true);
+                        var controller = entity == null ? null : entity.controller.get(BarrelPartController.class, 0);
+                        if (controller != null) {
+                            controller.setPart(partIdx);
+                        }
+                    }
                 }
             }
         }
@@ -211,7 +295,8 @@ public final class BarrelBehavior extends BukkitBlockBehavior implements EntityB
             return InteractionResult.FAIL;
         }
         World world = (World) context.getLevel().platformWorld();
-        BlockPos pos = origin(context.getClickedPos(), state);
+        BlockPos clicked = context.getClickedPos();
+        BlockPos pos = origin(world, clicked, state);
         if (!owned(world, pos) || !BukkitCraftEngine.instance().antiGriefProvider()
                 .test(player, Flag.INTERACT, new Location(world, pos.x(), pos.y(), pos.z()))) {
             return InteractionResult.FAIL;
@@ -221,11 +306,10 @@ public final class BarrelBehavior extends BukkitBlockBehavior implements EntityB
         if (controller == null) {
             return InteractionResult.PASS;
         }
-        BlockPos clicked = context.getClickedPos();
         if (this.plugin.tryBarrelUse(player, controller, new Location(world, clicked.x(), clicked.y(), clicked.z()))) {
             return InteractionResult.SUCCESS_AND_CANCEL;
         }
-        controller.interactPart(player, layer(state), index(state));
+        controller.interactPart(player, layer(world, clicked, state), index(world, clicked, state));
         return InteractionResult.SUCCESS_AND_CANCEL;
     }
 
@@ -251,7 +335,10 @@ public final class BarrelBehavior extends BukkitBlockBehavior implements EntityB
     }
 
     public void removeOthers(World world, BlockPos removed, ImmutableBlockState state, boolean drop) {
-        BlockPos origin = origin(removed, state);
+        removeOthersFromOrigin(world, removed, origin(world, removed, state), drop);
+    }
+
+    public void removeOthersFromOrigin(World world, BlockPos removed, BlockPos origin, boolean drop) {
         Structure key = new Structure(world.getUID(), origin);
         if (!REMOVING.add(key)) {
             return;
@@ -268,7 +355,7 @@ public final class BarrelBehavior extends BukkitBlockBehavior implements EntityB
                             }
                             Block block = world.getBlockAt(target.x(), target.y(), target.z());
                             ImmutableBlockState current = CraftEngineBlocks.getCustomBlockState(block);
-                            if (!isBarrel(current) || !origin(target, current).equals(origin)) {
+                            if (!isBarrel(current) || !origin(world, target, current).equals(origin)) {
                                 return;
                             }
                             CraftEngineBlocks.remove(block, null, false, drop && root(current), false);

@@ -73,7 +73,7 @@ public final class DrinkController extends WorkstationController {
     private final ItemDisplaySlots display;
     private boolean suppressDrops;
     private boolean dirty = true;
-    private boolean countDirty = true;
+    private boolean countDirty;
     private boolean pendingDelivery;
     private Object pendingToken;
 
@@ -96,8 +96,15 @@ public final class DrinkController extends WorkstationController {
 
     @Override public boolean hasElement() { return true; }
     @Override public void gatherElements(Consumer<BlockEntityElement> consumer) { consumer.accept(display); }
-    @Override protected void processChanged() { dirty = true; countDirty = true; }
-    @Override public void preBlockStateChange(ImmutableBlockState state) { dirty = true; countDirty = true; }
+    // The persisted input stacks drive rendering and drops. Only old/custom packs mirror their
+    // size into a block property; the bundled format does not issue a block update per bottle.
+    private void invalidateDisplay(ImmutableBlockState state) {
+        dirty = true;
+        countDirty = state.getProperty("count") != null;
+    }
+
+    @Override protected void processChanged() { invalidateDisplay(blockEntity.blockState); }
+    @Override public void preBlockStateChange(ImmutableBlockState state) { invalidateDisplay(state); }
 
     @Override
     public void onLoad() {
@@ -126,9 +133,8 @@ public final class DrinkController extends WorkstationController {
         if (inputs.size() > maxCount || inputs.stream().anyMatch(item -> item.getAmount() != 1 || !Items.id(item).equals(storedItem))) {
             throw new IllegalArgumentException("Invalid drink group contents");
         }
-        dirty = true;
-        countDirty = true;
-        syncCount();
+        invalidateDisplay(blockEntity.blockState);
+        syncLegacyCount();
         render();
     }
 
@@ -141,7 +147,7 @@ public final class DrinkController extends WorkstationController {
         }
         inputs.add(item.asOne());
         changed();
-        syncCount();
+        syncLegacyCount();
         return true;
     }
 
@@ -156,11 +162,11 @@ public final class DrinkController extends WorkstationController {
         inputs.add(item.asOne());
         changed();
         if (!pendingDelivery) {
-            syncCount();
+            syncLegacyCount();
         }
     }
 
-    private void syncCount() {
+    private void syncLegacyCount() {
         if (!countDirty || pendingDelivery || delivering() || !owned()) {
             return;
         }
@@ -249,7 +255,7 @@ public final class DrinkController extends WorkstationController {
             })) {
                 return true;
             }
-            syncCount();
+            syncLegacyCount();
         } else {
             if (inputs.size() >= maxCount || !Items.id(held).equals(storedItem)) {
                 return false;
@@ -262,7 +268,7 @@ public final class DrinkController extends WorkstationController {
             })) {
                 return true;
             }
-            syncCount();
+            syncLegacyCount();
         }
         if (Bukkit.isOwnedByCurrentRegion(player) && player.getWorld() == origin.getWorld()) {
             origin.getWorld().playSound(
@@ -641,7 +647,7 @@ public final class DrinkController extends WorkstationController {
             return;
         }
         if (owned()) {
-            syncCount();
+            syncLegacyCount();
             render();
         }
     }

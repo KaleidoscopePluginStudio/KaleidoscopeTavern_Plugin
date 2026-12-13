@@ -241,7 +241,12 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
     public String namespace() { return "kaleidoscope_tavern"; }
     public String commandName() { return "kt"; }
     @Override protected boolean useManagedContentInstaller() { return true; }
-    @Override protected int requiredLibApiLevel() { return 2; }
+    @Override
+    protected java.util.List<String> requiredBlockPaths() {
+        return java.util.List.of("barrel", "barrel_part", "pressing_tub", "bar_cabinet", "grape_crop");
+    }
+
+    @Override protected int requiredLibApiLevel() { return 3; }
     protected String recipeHubTitle() { return "森罗酒馆"; }
     protected java.util.List<String> recipeHubDescription() {
         return java.util.List.of("酒桶酿造、压榨桶踩踏、调酒器摇制与龙头采集");
@@ -368,6 +373,7 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
         try{int count=applyConsumptionGuards(content,java.util.Set.of(namespace()),namespace());if(count>0)getLogger().info("Protected "+count+" Tavern consumables with CE provider guards; original files backed up.");}
         catch(java.io.IOException error){throw new IllegalStateException("Cannot migrate Tavern consumption guards; original configuration retained",error);}
         super.onEnable();
+        if (!isEnabled()) return;
         recipeDiscovery = new net.kaleidoscope.lib.recipe.SourceRecipeDiscovery(this, namespace());
         getServer().getPluginManager().registerEvents(recipeDiscovery, this);
         itemLabels=new ict.minesunshineone.tavern.compat.ItemLabels(this);itemLabels.start();
@@ -392,7 +398,7 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
         incenseParticles=new ict.minesunshineone.tavern.block.entity.IncenseParticles(this);getServer().getPluginManager().registerEvents(incenseParticles,this);
         ict.minesunshineone.tavern.block.entity.IncenseController.validate();
         BlockBehaviors.register(Key.of("kaleidoscope_tavern:stool"),(block,section)->new ict.minesunshineone.tavern.block.behavior.StoolBehavior(block,stoolSeats,section));
-        BlockBehaviors.register(Key.of("kaleidoscope_tavern:sofa"),(block,section)->{var sofa=new ict.minesunshineone.tavern.block.behavior.SofaBehavior(block,stoolSeats,section);connectionUpdates.add(sofa.connectionUpdates());return sofa;});
+        BlockBehaviors.register(Key.of("kaleidoscope_tavern:sofa"),(block,section)->{var sofa=new ict.minesunshineone.tavern.block.behavior.SofaBehavior(block,stoolSeats,section);if(sofa.connectionUpdates()!=null)connectionUpdates.add(sofa.connectionUpdates());return sofa;});
         BlockBehaviors.register(Key.of("kaleidoscope_tavern:bar_counter"),(block,section)->{var counter=new ict.minesunshineone.tavern.block.behavior.BarCounterBehavior(block,this);connectionUpdates.add(counter);return counter;});
         BlockBehaviors.register(Key.of("kaleidoscope_tavern:stepladder"),ict.minesunshineone.tavern.block.behavior.StepladderBehavior::new);
         BlockBehaviors.register(Key.of("kaleidoscope_tavern:table"),(block,section)->{var table=new ict.minesunshineone.tavern.block.behavior.TableBehavior(block,this);connectionUpdates.add(table);return table;});

@@ -140,7 +140,8 @@ public class StoolBehavior extends WaterloggedBlockBehavior implements EntityBlo
             }
         }
         ImmutableBlockState next = super.updateStateForPlacement(context, state);
-        return next.with(next.<Direction>getProperty("facing"), facing);
+        Property<Direction> facingProperty = next.getProperty("facing");
+        return facingProperty == null ? next : next.with(facingProperty, facing);
     }
 
     @Override

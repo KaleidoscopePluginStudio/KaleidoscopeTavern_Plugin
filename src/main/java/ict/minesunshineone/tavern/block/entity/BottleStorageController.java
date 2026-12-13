@@ -53,7 +53,7 @@ public final class BottleStorageController extends BlockEntityController {
     private final Object container;
     private final Inventory inventory;
     private final BottleStorageContents contents;
-    private boolean busy,destroyed,dirty=true;
+    private boolean busy,destroyed,dirty=true,powered,poweredLoaded;
     private Boolean pendingPower;
     private long version=-1,contentVersion=-1,revision;
     private int lastSignal=-1,reservedSlot=-1;
@@ -105,14 +105,20 @@ public final class BottleStorageController extends BlockEntityController {
     }
     public void powerChanged(boolean next) {
         if(busy){pendingPower=next;return;}if(!owned())return;
-        var property=blockEntity.blockState.<Boolean>getProperty("powered");boolean previous=blockEntity.blockState.get(property);if(previous==next)return;
+        var property=blockEntity.blockState.<Boolean>getProperty("powered");
+        boolean previous=property!=null?blockEntity.blockState.get(property):powered;
+        if(previous==next)return;
         busy=true;
         try {
             var event=new BlockRedstoneEvent(location().getBlock(),previous?15:0,next?15:0);event.callEvent();if(!valid())return;
             next=event.getNewCurrent()>0;if(previous==next)return;
-            var state=blockEntity.blockState.with(property,next);
-            if(!LevelWriterProxy.INSTANCE.setBlock(blockEntity.world.world().minecraftWorld(),LocationUtils.toBlockPos(blockEntity.pos),state.customBlockState().minecraftState(),UpdateFlags.UPDATE_CLIENTS))return;
-            if(valid())blockEntity.setBlockState(state);changed();
+            powered=next;poweredLoaded=true;
+            if(property!=null) {
+                var state=blockEntity.blockState.with(property,next);
+                if(!LevelWriterProxy.INSTANCE.setBlock(blockEntity.world.world().minecraftWorld(),LocationUtils.toBlockPos(blockEntity.pos),state.customBlockState().minecraftState(),UpdateFlags.UPDATE_CLIENTS))return;
+                if(valid())blockEntity.setBlockState(state);
+            }
+            changed();
             if(CellarRules.rising(previous,next))emit();
         } finally {busy=false;}
         sync();
@@ -198,13 +204,22 @@ public final class BottleStorageController extends BlockEntityController {
             }
         }
     }
-    @Override public void onLoad(){LOADED.add(this);contents.display.activate();dirty=true;if(kind==BottleStorageKind.CIRCULAR){particleWorld=world().getUID();particles();}sync();}
+    @Override public void onLoad(){
+        LOADED.add(this);contents.display.activate();dirty=true;
+        if(!poweredLoaded&&blockEntity.world!=null){
+            var property=blockEntity.blockState.<Boolean>getProperty("powered");
+            powered=property!=null?blockEntity.blockState.get(property):SignalGetterProxy.INSTANCE.hasNeighborSignal(blockEntity.world.world().minecraftWorld(),LocationUtils.toBlockPos(blockEntity.pos));
+            poweredLoaded=true;
+        }
+        if(kind==BottleStorageKind.CIRCULAR){particleWorld=world().getUID();particles();}sync();
+    }
     @Override public void onUnload(){LOADED.remove(this);contents.display.deactivate();if(particleWorld!=null){plugin.circularRackParticles().update(particleWorld,blockEntity.pos,this,false);particleWorld=null;}Arrays.fill(removed,null);Arrays.fill(admitted,null);}
     @Override public void onRemove(){if(destroyed)return;destroyed=true;onUnload();ItemStack[] drops=Arrays.stream(items).map(BottleStorageController::copy).toArray(ItemStack[]::new);Arrays.fill(items,ItemStack.empty());if(blockEntity.world!=null&&GameRuleCompat.blockDrops(world()))for(var item:drops)if(!item.isEmpty())world().dropItem(location(),item);}
-    @Override public void saveCustomData(CompoundTag tag){var data=new CompoundTag();data.putInt("version",1);for(int slot=0;slot<size;slot++){var item=slot==reservedSlot&&!reserved.isEmpty()?reserved:items[slot];if(!item.isEmpty())data.putString("slot"+slot,Items.encodeBytes(item));}tag.put(kind.dataKey,data);}
+    @Override public void saveCustomData(CompoundTag tag){var data=new CompoundTag();data.putInt("version",1);data.putBoolean("powered",powered);for(int slot=0;slot<size;slot++){var item=slot==reservedSlot&&!reserved.isEmpty()?reserved:items[slot];if(!item.isEmpty())data.putString("slot"+slot,Items.encodeBytes(item));}tag.put(kind.dataKey,data);}
     @Override public void loadCustomData(CompoundTag tag) {
         if(busy)throw new IllegalStateException("Cannot replace bottle inventory during an item transfer");
         var data=tag.getCompound(kind.dataKey);if(data==null)return;if(data.getInt("version",0)!=1)throw new IllegalArgumentException("Unknown bottle storage data version");var restored=new ItemStack[size];
+        if(data.containsKey("powered")){powered=data.getBoolean("powered",false);poweredLoaded=true;}
         for(int slot=0;slot<size;slot++){String value=data.getString("slot"+slot,"");restored[slot]=value.isEmpty()?ItemStack.empty():copy(Items.decodeBytes(value));}
         System.arraycopy(restored,0,items,0,size);for(int slot=0;slot<size;slot++)epochs[slot]++;Arrays.fill(removed,null);Arrays.fill(admitted,null);dirty=true;particles();if(LOADED.contains(this))sync();
     }

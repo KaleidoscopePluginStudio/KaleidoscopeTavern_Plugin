@@ -25,7 +25,10 @@ public final class TavernRecipeHub {
         Objects.requireNonNull(fluidId, "fluidId");
         Objects.requireNonNull(label, "label");
         EXTRA_FLUID_LABELS.put(fluidId, label);
-        return () -> EXTRA_FLUID_LABELS.remove(fluidId, label);
+        RecipeHub.invalidateRecipes();
+        return () -> {
+            if (EXTRA_FLUID_LABELS.remove(fluidId, label)) RecipeHub.invalidateRecipes();
+        };
     }
 
     public static void registerBaseStations(KaleidoscopeTavernPlugin plugin,
@@ -35,28 +38,32 @@ public final class TavernRecipeHub {
                 "酒桶酿造",
                 "kaleidoscope_tavern:barrel",
                 List.of("4000 mB 液体 + 0~4 格原料", "关盖发酵，共 1~6 阶品质"),
-                () -> barrelEntries(plugin)
+                RecipeHub.indexed(() -> plugin.barrelRecipes() == null ? null : plugin.barrelRecipes().all(),
+                        () -> barrelEntries(plugin))
         ));
         stations.add(RecipeHub.Station.of(
                 "pressing_tub",
                 "压榨桶踩踏",
                 "kaleidoscope_tavern:pressing_tub",
                 List.of("放入果实后跳踩压榨", "满 1000 mB 用空桶取出"),
-                () -> pressingEntries(plugin)
+                RecipeHub.indexed(() -> plugin.pressingRecipes() == null ? null : plugin.pressingRecipes().all(),
+                        () -> pressingEntries(plugin))
         ));
         stations.add(RecipeHub.Station.of(
                 "shaker",
                 "调酒器摇制",
                 TavernIds.SHAKER,
                 List.of("装入 3 份对应色系原料", "长按右键摇制，节奏区间内松手出酒"),
-                () -> shakerEntries(plugin)
+                RecipeHub.indexed(() -> plugin.recipes() == null ? null : plugin.recipes().forStation("shaker"),
+                        () -> shakerEntries(plugin))
         ));
         stations.add(RecipeHub.Station.of(
                 "tap",
                 "龙头采集",
                 "kaleidoscope_tavern:tap",
                 List.of("装在流体源方块侧面", "下方放置空瓶子后打开接取"),
-                () -> tapEntries(plugin)
+                RecipeHub.indexed(() -> plugin.tapSources() == null ? null : plugin.tapSources().all(),
+                        () -> tapEntries(plugin))
         ));
     }
 
@@ -177,10 +184,7 @@ public final class TavernRecipeHub {
             return List.of();
         }
         List<RecipeEntry> entries = new ArrayList<>();
-        for (StationRecipe recipe : book.all()) {
-            if (!"shaker".equals(recipe.station())) {
-                continue;
-            }
+        for (StationRecipe recipe : book.forStation("shaker")) {
             RecipeEntry.Builder builder = RecipeEntry.builder(recipe.id(), recipe.result(), recipe.count())
                     .carrier(TavernIds.EMPTY_GLASSWARE)
                     .note("需放置雪克杯装入 3 份对应色系原料（瓶装酒需发酵品质 >= 4/6）")
