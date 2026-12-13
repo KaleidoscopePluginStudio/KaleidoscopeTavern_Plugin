@@ -207,9 +207,7 @@ blocks:
             item: show:kaleidoscope_tavern/pressing_tub/flat
             yaw: 0
         facing=north,tilt=false,waterlogged=true:
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/flat
@@ -221,9 +219,7 @@ blocks:
             item: show:kaleidoscope_tavern/pressing_tub/tilted
             yaw: 0
         facing=north,tilt=true,waterlogged=true:
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/tilted
@@ -235,9 +231,7 @@ blocks:
             item: show:kaleidoscope_tavern/pressing_tub/flat
             yaw: 90
         facing=east,tilt=false,waterlogged=true:
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/flat
@@ -249,9 +243,7 @@ blocks:
             item: show:kaleidoscope_tavern/pressing_tub/tilted
             yaw: 90
         facing=east,tilt=true,waterlogged=true:
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/tilted
@@ -263,9 +255,7 @@ blocks:
             item: show:kaleidoscope_tavern/pressing_tub/flat
             yaw: 180
         facing=south,tilt=false,waterlogged=true:
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/flat
@@ -277,9 +267,7 @@ blocks:
             item: show:kaleidoscope_tavern/pressing_tub/tilted
             yaw: 180
         facing=south,tilt=true,waterlogged=true:
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/tilted
@@ -291,9 +279,7 @@ blocks:
             item: show:kaleidoscope_tavern/pressing_tub/flat
             yaw: 270
         facing=west,tilt=false,waterlogged=true:
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/flat
@@ -305,9 +291,7 @@ blocks:
             item: show:kaleidoscope_tavern/pressing_tub/tilted
             yaw: 270
         facing=west,tilt=true,waterlogged=true:
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/tilted

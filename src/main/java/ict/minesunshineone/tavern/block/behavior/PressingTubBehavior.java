@@ -58,9 +58,10 @@ public final class PressingTubBehavior extends WaterloggedBlockBehavior implemen
         var entity = EntityProxy.INSTANCE.getBukkitEntity(args[3]);
         var world = LevelProxy.INSTANCE.getWorld(args[0]); var pos = LocationUtils.fromBlockPos(args[2]);
         if (plugin.isEnabled() && entity instanceof LivingEntity living && Bukkit.isOwnedByCurrentRegion(living)) {
-            boolean permitted = !(living instanceof Player player) || BukkitCraftEngine.instance().antiGriefProvider().test(player, Flag.INTERACT, new Location(world, pos.x(), pos.y(), pos.z()));
+            Player actor = living instanceof Player player ? player : null;
+            boolean permitted = actor == null || BukkitCraftEngine.instance().antiGriefProvider().test(actor, Flag.INTERACT, new Location(world, pos.x(), pos.y(), pos.z()));
             var controller = permitted ? controller(world, pos) : null;
-            if (controller != null && controller.press(((Number) args[4]).doubleValue())) return;
+            if (controller != null && controller.press(((Number) args[4]).doubleValue(), actor)) return;
         }
         super.fallOn(block, args);
     }

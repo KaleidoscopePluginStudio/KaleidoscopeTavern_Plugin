@@ -15,6 +15,16 @@ import java.util.function.BiPredicate;
 
 /** Presentation only: the stored level, batch facts and consumption profiles supply all values. */
 public final class DrinkTooltipText {
+    public enum DrinkStyle {
+        BARREL_WINE,
+        VINEGAR,
+        NON_ALCOHOLIC_BREW,
+        FRESH_JUICE,
+        SOFT_DRINK,
+        COCKTAIL,
+        NONE
+    }
+
     private DrinkTooltipText() { }
 
     private static Component plain(Component value) { return value.decoration(TextDecoration.ITALIC, false); }
@@ -34,33 +44,131 @@ public final class DrinkTooltipText {
                 .append(name.color(TextColor.color(rgb))));
     }
 
-    static Component grade(int quality) {
-        // Let the existing language pack translate the tier, with readable defaults if it is missing.
-        var tier = Component.translatable("message.kaleidoscope_tavern.barrel.brew_level." + quality);
-        Component name = switch (quality) {
-            case 1 -> tier.fallback("难以下咽").color(NamedTextColor.DARK_GRAY);
-            case 2 -> tier.fallback("劣质").color(NamedTextColor.GRAY);
-            case 3 -> tier.fallback("普通").color(NamedTextColor.DARK_AQUA);
-            case 4 -> tier.fallback("优质").color(NamedTextColor.AQUA);
-            case 5 -> tier.fallback("精酿").color(NamedTextColor.RED);
-            case 6 -> tier.fallback("典藏").color(NamedTextColor.GOLD).decorate(TextDecoration.BOLD);
-            default -> throw new IllegalArgumentException("Not a bottle grade: " + quality);
-        };
-        return plain(Component.translatable("tooltip.kaleidoscope_tavern.bottle_block.brew_level", name)
-                .fallback("品质：%s").color(NamedTextColor.DARK_GRAY)
-                .append(Component.text("  " + quality + "/6", NamedTextColor.GRAY)));
+    static String sanitizeCollectionName(Object raw) {
+        if (!(raw instanceof String value)) return "";
+        String trimmed = value.trim();
+        if (trimmed.isEmpty() || trimmed.length() > 32) return "";
+        for (int i = 0; i < trimmed.length();) {
+            int c = trimmed.codePointAt(i);
+            if (Character.isISOControl(c) || c == '<' || c == '>' || c == '\u00A7') return "";
+            i += Character.charCount(c);
+        }
+        return trimmed;
     }
 
-    private static Component field(String label, String value) {
-        return plain(Component.text(label, NamedTextColor.DARK_GRAY).append(Component.text(value, NamedTextColor.GRAY)));
+    static Component grade(int quality) {
+        return grade(quality, "");
+    }
+
+    public static Component tier(int quality) {
+        int clamped = Math.max(1, Math.min(6, quality));
+        var label = Component.translatable("message.kaleidoscope_tavern.barrel.brew_level." + clamped);
+        return switch (clamped) {
+            case 1 -> label.fallback("难以下咽").color(NamedTextColor.DARK_GRAY);
+            case 2 -> label.fallback("劣质").color(NamedTextColor.GRAY);
+            case 3 -> label.fallback("普通").color(NamedTextColor.DARK_AQUA);
+            case 4 -> label.fallback("优质").color(NamedTextColor.AQUA);
+            case 5 -> label.fallback("精酿").color(NamedTextColor.RED);
+            case 6 -> label.fallback("典藏").color(NamedTextColor.GOLD).decorate(TextDecoration.BOLD);
+            default -> throw new IllegalArgumentException("Not a bottle grade: " + clamped);
+        };
+    }
+
+    static Component grade(int quality, String collectionName) {
+        int clamped = Math.max(1, Math.min(6, quality));
+        // Let the existing language pack translate the tier, with readable defaults if it is missing.
+        String cleanCollection = clamped == 6 ? sanitizeCollectionName(collectionName) : "";
+        Component name = cleanCollection.isEmpty()
+                ? tier(clamped)
+                : Component.translatable("tooltip.kaleidoscope_tavern.label.collection_format",
+                        Component.translatable("message.kaleidoscope_tavern.barrel.brew_level.6").fallback("典藏"),
+                        Component.text(cleanCollection))
+                        .fallback("%s·%s").color(NamedTextColor.GOLD).decorate(TextDecoration.BOLD);
+        return plain(Component.translatable("tooltip.kaleidoscope_tavern.bottle_block.brew_level", name)
+                .fallback("品质：%s").color(NamedTextColor.DARK_GRAY)
+                .append(Component.text("  " + clamped + "/6", NamedTextColor.GRAY)));
+    }
+
+    private static Component field(String labelKey, String labelFallback, Component value) {
+        return plain(Component.translatable(labelKey).fallback(labelFallback).color(NamedTextColor.DARK_GRAY)
+                .append(value.color(NamedTextColor.GRAY)));
+    }
+
+    static int abvPercent(int quality) {
+        int clamped = Math.max(1, Math.min(6, quality));
+        return 6 + 2 * (clamped - 1);
+    }
+
+    static List<Component> cardFacts(DrinkStyle style, int quality) {
+        if (style == null || style == DrinkStyle.NONE) return List.of();
+        List<Component> rows = new ArrayList<>(3);
+        switch (style) {
+            case BARREL_WINE -> {
+                rows.add(field("tooltip.kaleidoscope_tavern.label.process", "酿造工艺：",
+                        Component.translatable("tooltip.kaleidoscope_tavern.label.process.barrel").fallback("果汁入桶发酵，六段陈化")));
+                rows.add(field("tooltip.kaleidoscope_tavern.label.aging", "桶陈：",
+                        Component.translatable("tooltip.kaleidoscope_tavern.label.aging.oak_barrel").fallback("橡木桶")));
+                rows.add(field("tooltip.kaleidoscope_tavern.label.abv", "度数：",
+                        Component.text(quality > 0 ? abvPercent(quality) + "%vol" : "—")));
+            }
+            case VINEGAR -> {
+                rows.add(field("tooltip.kaleidoscope_tavern.label.process", "酿造工艺：",
+                        Component.translatable("tooltip.kaleidoscope_tavern.label.process.vinegar").fallback("橡木桶发酵酿制")));
+                rows.add(field("tooltip.kaleidoscope_tavern.label.aging", "桶陈：",
+                        Component.translatable("tooltip.kaleidoscope_tavern.label.aging.oak_barrel").fallback("橡木桶")));
+                rows.add(field("tooltip.kaleidoscope_tavern.label.abv", "度数：", Component.text("0%vol")));
+            }
+            case NON_ALCOHOLIC_BREW -> {
+                rows.add(field("tooltip.kaleidoscope_tavern.label.process", "酿造工艺：",
+                        Component.translatable("tooltip.kaleidoscope_tavern.label.process.infused").fallback("入桶浸泡调配")));
+                rows.add(field("tooltip.kaleidoscope_tavern.label.aging", "桶陈：",
+                        Component.translatable("tooltip.kaleidoscope_tavern.label.aging.none").fallback("无")));
+                rows.add(field("tooltip.kaleidoscope_tavern.label.abv", "度数：", Component.text("0%vol")));
+            }
+            case FRESH_JUICE -> {
+                rows.add(field("tooltip.kaleidoscope_tavern.label.process", "酿造工艺：",
+                        Component.translatable("tooltip.kaleidoscope_tavern.label.process.fresh").fallback("鲜果采集压榨")));
+                rows.add(field("tooltip.kaleidoscope_tavern.label.aging", "桶陈：",
+                        Component.translatable("tooltip.kaleidoscope_tavern.label.aging.none").fallback("无")));
+                rows.add(field("tooltip.kaleidoscope_tavern.label.abv", "度数：", Component.text("0%vol")));
+            }
+            case SOFT_DRINK -> {
+                rows.add(field("tooltip.kaleidoscope_tavern.label.process", "酿造工艺：",
+                        Component.translatable("tooltip.kaleidoscope_tavern.label.process.soft").fallback("调配饮品")));
+                rows.add(field("tooltip.kaleidoscope_tavern.label.aging", "桶陈：",
+                        Component.translatable("tooltip.kaleidoscope_tavern.label.aging.none").fallback("无")));
+                rows.add(field("tooltip.kaleidoscope_tavern.label.abv", "度数：", Component.text("0%vol")));
+            }
+            case COCKTAIL -> {
+                rows.add(field("tooltip.kaleidoscope_tavern.label.mix_process", "调制工艺：",
+                        Component.translatable("tooltip.kaleidoscope_tavern.label.process.shaker").fallback("摇酒壶调制")));
+                rows.add(field("tooltip.kaleidoscope_tavern.label.aging", "桶陈：",
+                        Component.translatable("tooltip.kaleidoscope_tavern.label.aging.none").fallback("无")));
+                rows.add(field("tooltip.kaleidoscope_tavern.label.abv", "度数：", Component.text("10%vol")));
+            }
+            case NONE -> { }
+        }
+        return List.copyOf(rows);
     }
 
     static List<Component> origin(BrewOrigin origin) {
-        if (origin.equals(BrewOrigin.UNKNOWN)) return List.of();
-        List<Component> rows = new ArrayList<>(3);
-        rows.add(field("酿造工艺：", "酒桶发酵"));
-        if (origin.year() > 0) rows.add(field("年份：", "游戏第 " + origin.year() + " 年"));
-        if (!origin.brewer().isEmpty()) rows.add(field("酿造者：", origin.brewer()));
+        return origin(origin, false);
+    }
+
+    static List<Component> origin(BrewOrigin origin, boolean cocktail) {
+        BrewOrigin safe = origin == null ? BrewOrigin.UNKNOWN : origin;
+        List<Component> rows = new ArrayList<>(2);
+        Component yearValue = safe.year() > 0
+                ? Component.translatable("tooltip.kaleidoscope_tavern.label.year_value",
+                        Component.text(safe.year())).fallback("第 %s 年")
+                : Component.text("—");
+        rows.add(field("tooltip.kaleidoscope_tavern.label.year", "年份：", yearValue));
+        Component makerValue = !safe.brewer().isEmpty() ? Component.text(safe.brewer()) : Component.text("—");
+        if (cocktail) {
+            rows.add(field("tooltip.kaleidoscope_tavern.label.bartender", "调酒师：", makerValue));
+        } else {
+            rows.add(field("tooltip.kaleidoscope_tavern.label.brewer", "酿造者：", makerValue));
+        }
         return List.copyOf(rows);
     }
 
@@ -92,7 +200,8 @@ public final class DrinkTooltipText {
         if (rows.isEmpty()) return List.of();
         List<Component> section = new ArrayList<>();
         if (hasHeader) section.add(Component.empty());
-        section.add(plain(Component.text("饮用效果：", NamedTextColor.DARK_GRAY)));
+        section.add(plain(Component.translatable("tooltip.kaleidoscope_tavern.label.effects")
+                .fallback("饮用效果：").color(NamedTextColor.DARK_GRAY)));
         section.addAll(rows);
         section.addAll(attributes);
         return List.copyOf(section);

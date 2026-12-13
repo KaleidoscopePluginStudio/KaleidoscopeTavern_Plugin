@@ -37,9 +37,7 @@ blocks:
           state: minecraft:barrier
           transparent: true
         wet:
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
       variants:
         half=lower,waterlogged=false:

@@ -7,6 +7,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.security.*;
 import java.util.*;
+import net.kaleidoscope.lib.plugin.ContentInstaller;
 import org.yaml.snakeyaml.*;
 import org.yaml.snakeyaml.nodes.*;
 import static ict.minesunshineone.tavern.compat.ItemLabels.*;
@@ -53,13 +54,15 @@ public final class LightMiningMigration {
             }
             if(blocksChanged)put(document,"blocks",blocks);
         }
-        if(count==0)return 0;put(document,"items",items);var output=new StringWriter();yaml.serialize(document,output);save(file,before,output.toString());return count;
+        if(count==0)return 0;put(document,"items",items);var output=new StringWriter();yaml.serialize(document,output);save(root,file,before,output.toString());return count;
     }
     private static String text(Node node){return node instanceof ScalarNode scalar?scalar.getValue():null;}
     private static SequenceNode sequence(SequenceNode node){var copy=new SequenceNode(node.getTag(),new ArrayList<>(node.getValue()),node.getFlowStyle());copy.setBlockComments(node.getBlockComments());copy.setInLineComments(node.getInLineComments());copy.setEndComments(node.getEndComments());return copy;}
-    private static void save(Path file,byte[] before,String value)throws IOException{
+    private static void save(Path root,Path file,byte[] before,String value)throws IOException{
         String hash;try{hash=HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(before)).substring(0,16);}catch(NoSuchAlgorithmException error){throw new IllegalStateException(error);}
         Path backup=file.resolveSibling(file.getFileName()+".pre-light-mining-"+hash+".bak");if(Files.exists(backup)){if(!Arrays.equals(Files.readAllBytes(backup),before))throw new IOException("Conflicting lamp mining backup");}else Files.write(backup,before,StandardOpenOption.CREATE_NEW);
-        Path temp=Files.createTempFile(file.getParent(),"light-mining-",".tmp");try{Files.writeString(temp,value,StandardCharsets.UTF_8);if(!Arrays.equals(Files.readAllBytes(file),before))throw new IOException("Lamp configuration changed during upgrade");try{Files.move(temp,file,StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);}catch(AtomicMoveNotSupportedException unsupported){Files.move(temp,file,StandardCopyOption.REPLACE_EXISTING);}}finally{Files.deleteIfExists(temp);}
+        byte[] after=value.getBytes(StandardCharsets.UTF_8);
+        Path temp=Files.createTempFile(file.getParent(),"light-mining-",".tmp");try{Files.write(temp,after);if(!Arrays.equals(Files.readAllBytes(file),before))throw new IOException("Lamp configuration changed during upgrade");try{Files.move(temp,file,StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);}catch(AtomicMoveNotSupportedException unsupported){Files.move(temp,file,StandardCopyOption.REPLACE_EXISTING);}}finally{Files.deleteIfExists(temp);}
+        ContentInstaller.recordMigration(root,file,before,after);
     }
 }

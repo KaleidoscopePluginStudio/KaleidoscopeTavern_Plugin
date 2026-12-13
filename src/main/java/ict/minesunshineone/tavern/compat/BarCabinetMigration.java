@@ -1,5 +1,6 @@
 package ict.minesunshineone.tavern.compat;
 
+import net.kaleidoscope.lib.plugin.ContentInstaller;
 import net.kaleidoscope.lib.util.AtomicFiles;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -53,6 +54,7 @@ public final class BarCabinetMigration {
             if(Files.exists(backup)){if(!Arrays.equals(Files.readAllBytes(backup),before))throw new IOException("Conflicting pendant asset backup");}else Files.write(backup,before,StandardOpenOption.CREATE_NEW);
             Path temporary=Files.createTempFile(file.getParent(),"tavern-pendant-",".tmp");
             try{Files.write(temporary,replacement);if(!Arrays.equals(Files.readAllBytes(file),before))throw new IOException("Pendant asset changed during upgrade");AtomicFiles.moveReplace(temporary,file);}finally{Files.deleteIfExists(temporary);}
+            ContentInstaller.recordMigration(root,file,before,replacement);
             changed++;
         }
         return changed;
@@ -121,12 +123,14 @@ public final class BarCabinetMigration {
         Path backup=file.resolveSibling(file.getFileName()+".pre-bar-cabinet-"+digest(original)+".bak");
         if(Files.exists(backup)){if(!Arrays.equals(Files.readAllBytes(backup),original))throw new IOException("Conflicting cabinet backup: "+backup);}
         else Files.write(backup,original,StandardOpenOption.CREATE_NEW);
+        byte[] after=current.saveToString().getBytes(StandardCharsets.UTF_8);
         Path temporary=Files.createTempFile(file.getParent(),"tavern-cabinet-",".tmp");
         try {
-            Files.writeString(temporary,current.saveToString(),StandardCharsets.UTF_8);
+            Files.write(temporary,after);
             if(!Arrays.equals(Files.readAllBytes(file),original))throw new IOException("Cabinet configuration changed during migration; backup preserved");
             AtomicFiles.moveReplace(temporary,file);
         } finally {Files.deleteIfExists(temporary);}
+        ContentInstaller.recordMigration(root,file,original,after);
         return migrated==0?1:migrated;
     }
     private static boolean canonicalStaticSofa(ConfigurationSection block,String id,ConfigurationSection defaults){

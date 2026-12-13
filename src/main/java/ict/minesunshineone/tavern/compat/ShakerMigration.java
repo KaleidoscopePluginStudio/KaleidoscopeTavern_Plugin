@@ -1,5 +1,6 @@
 package ict.minesunshineone.tavern.compat;
 
+import net.kaleidoscope.lib.plugin.ContentInstaller;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import java.io.*;
@@ -83,7 +84,7 @@ public final class ShakerMigration {
             }
             if(count>0)changes.add(new Change(file,before,current,count));
         }
-        int count=0;for(var change:changes){save(change);count+=change.count;}return count;
+        int count=0;for(var change:changes){save(root,change);count+=change.count;}return count;
     }
     private static int migrateComponents(YamlConfiguration current, YamlConfiguration fresh, String path) throws IOException {
         ConfigurationSection defaults = fresh.getConfigurationSection(path);
@@ -144,9 +145,11 @@ public final class ShakerMigration {
         var guard=Map.of("type","cancel_event","conditions",List.of(Map.of("type","!kaleidoscope_tavern:enabled")));
         return guard.equals(functions.getFirst())&&functions.get(1) instanceof Map<?,?> run&&run.keySet().equals(Set.of("type","conditions","functions"))&&"run".equals(run.get("type"))&&List.of(Map.of("type","kaleidoscope_tavern:enabled")).equals(run.get("conditions"))&&Objects.equals(run.get("functions"),actual);
     }
-    private static void save(Change change)throws IOException{
+    private static void save(Path root,Change change)throws IOException{
         String hash;try{hash=HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(change.before)).substring(0,16);}catch(NoSuchAlgorithmException error){throw new IllegalStateException(error);}
         Path backup=change.file.resolveSibling(change.file.getFileName()+".pre-shaker-"+hash+".bak");if(Files.exists(backup)){if(!Arrays.equals(Files.readAllBytes(backup),change.before))throw new IOException("Conflicting shaker backup");}else Files.write(backup,change.before,StandardOpenOption.CREATE_NEW);
-        Path temporary=Files.createTempFile(change.file.getParent(),"shaker-upgrade-",".tmp");try{Files.writeString(temporary,change.after.saveToString(),StandardCharsets.UTF_8);if(!Arrays.equals(Files.readAllBytes(change.file),change.before))throw new IOException("Shaker configuration changed during migration");try{Files.move(temporary,change.file,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);}catch(AtomicMoveNotSupportedException unsupported){Files.move(temporary,change.file,StandardCopyOption.REPLACE_EXISTING);}}finally{Files.deleteIfExists(temporary);}
+        byte[] after=change.after.saveToString().getBytes(StandardCharsets.UTF_8);
+        Path temporary=Files.createTempFile(change.file.getParent(),"shaker-upgrade-",".tmp");try{Files.write(temporary,after);if(!Arrays.equals(Files.readAllBytes(change.file),change.before))throw new IOException("Shaker configuration changed during migration");try{Files.move(temporary,change.file,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);}catch(AtomicMoveNotSupportedException unsupported){Files.move(temporary,change.file,StandardCopyOption.REPLACE_EXISTING);}}finally{Files.deleteIfExists(temporary);}
+        ContentInstaller.recordMigration(root,change.file,change.before,after);
     }
 }

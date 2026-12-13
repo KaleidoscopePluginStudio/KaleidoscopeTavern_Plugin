@@ -4,6 +4,7 @@ import net.kaleidoscope.lib.block.WorkstationController;
 import net.kaleidoscope.lib.plugin.AddonPlugin;
 import net.kaleidoscope.lib.item.Items;
 import net.kaleidoscope.lib.util.PreparedEntityOutput;
+import net.kyori.adventure.text.Component;
 import ict.minesunshineone.tavern.block.entity.render.PressingTubContents;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import ict.minesunshineone.tavern.recipe.PressingTank;
@@ -90,20 +91,50 @@ public final class PressingTubController extends WorkstationController {
                     sound("minecraft:item.bucket.fill", 1, 1);
                 return true;
             }
+        } else if (tank.amount() > 0 && "minecraft:bucket".equals(Items.id(held))) {
+            player.sendActionBar(Component.translatable("message.kaleidoscope_tavern.pressing_tub.not_full",
+                    Component.text(tank.amount()), Component.text(1000))
+                    .fallback("果汁未满（%s / %s mB），需要 1000 mB 才能取汁"));
+            return true;
         }
-        var prepared=prepareAddition(held);if(prepared==null)return false;var before=copyItems(inputs);String fluid=tank.fluid();int amount=tank.amount();
+        var prepared=prepareAddition(held);
+        if (prepared == null) {
+            ItemStack existing = stack();
+            if (!existing.isEmpty() && !existing.isSimilar(held)) {
+                player.sendActionBar(Component.translatable("message.kaleidoscope_tavern.pressing_tub.item_mismatch")
+                        .fallback("果盆内已有其他物品，请先取出再放入新水果"));
+                return true;
+            }
+            return false;
+        }
+        var before=copyItems(inputs);String fluid=tank.fluid();int amount=tank.amount();
         // Forge's addIngredient moves the complete accepted portion, even for creative players.
         if(replaceHand(player,hand,held,held.asQuantity(held.getAmount()-prepared.accepted),()->present()&&!scattering&&before.equals(inputs)&&fluid.equals(tank.fluid())&&amount==tank.amount(),()->{inputs.clear();inputs.add(prepared.result);return true;}))
             sound("minecraft:entity.item_frame.add_item", .5f + random(), .6f + random() * .7f);return true;
     }
     @Override public void interact(Player player) { interact(player, org.bukkit.inventory.EquipmentSlot.HAND); }
-    public boolean press(double fallDistance) {
+    public boolean press(double fallDistance) { return press(fallDistance, null); }
+    public boolean press(double fallDistance, Player actor) {
         boolean tilted = blockEntity.blockState.get(blockEntity.blockState.<Boolean>getProperty("tilt"), false);
         if (!owned() || !PressingTank.canPress(fallDistance, tilted)) return false;
         ItemStack ingredient = stack();
-        if (ingredient.isEmpty()) { feedback(tank.amount() > 0 ? "minecraft:block.slime_block.fall" : "minecraft:block.wood.fall", null); return false; }
+        if (ingredient.isEmpty()) {
+            feedback(tank.amount() > 0 ? "minecraft:block.slime_block.fall" : "minecraft:block.wood.fall", null);
+            if (actor != null && tank.canExtract()) {
+                actor.sendActionBar(Component.translatable("message.kaleidoscope_tavern.pressing_tub.full_ready")
+                        .fallback("压榨完成（1000 / 1000 mB），拿空桶右键可取汁"));
+            }
+            return false;
+        }
         var recipe = tavern().pressingRecipes().match(Items.id(ingredient));
-        if (recipe == null) { failed(ingredient); return false; }
+        if (recipe == null) {
+            failed(ingredient);
+            if (actor != null) {
+                actor.sendActionBar(Component.translatable("message.kaleidoscope_tavern.pressing_tub.not_pressable")
+                        .fallback("该物品无法榨汁"));
+            }
+            return false;
+        }
         if (tank.amount() < 1000 && (tank.amount() == 0 || tank.fluid().equals(recipe.fluid()))) {
             var bucket = tavern().barrelFluids().empty("minecraft:bucket", recipe.fluid(), 1000);
             if (bucket == null || bucket.amount() != 1000 || Items.create(bucket.filled(), 1) == null) {
@@ -111,11 +142,36 @@ public final class PressingTubController extends WorkstationController {
             }
         }
         var outcome = tank.press(recipe.fluid(), recipe.amount());
-        if (outcome == PressingTank.Result.DIFFERENT_FLUID) { failed(ingredient); return false; }
-        if (outcome == PressingTank.Result.FULL) { feedback("minecraft:block.honey_block.hit", null); return false; }
+        if (outcome == PressingTank.Result.DIFFERENT_FLUID) {
+            failed(ingredient);
+            if (actor != null) {
+                actor.sendActionBar(Component.translatable("message.kaleidoscope_tavern.pressing_tub.fluid_mismatch")
+                        .fallback("果盆内已有不同果汁，请先用空桶取出"));
+            }
+            return false;
+        }
+        if (outcome == PressingTank.Result.FULL) {
+            feedback("minecraft:block.honey_block.hit", null);
+            if (actor != null) {
+                actor.sendActionBar(Component.translatable("message.kaleidoscope_tavern.pressing_tub.full_ready")
+                        .fallback("压榨完成（1000 / 1000 mB），拿空桶右键可取汁"));
+            }
+            return false;
+        }
         ItemStack particles = ingredient.asOne(); ingredient.subtract(1);
         if (ingredient.isEmpty()) inputs.clear();
-        changed(); feedback("minecraft:block.slime_block.fall", particles); return true;
+        changed(); feedback("minecraft:block.slime_block.fall", particles);
+        if (actor != null) {
+            if (tank.canExtract()) {
+                actor.sendActionBar(Component.translatable("message.kaleidoscope_tavern.pressing_tub.full_ready")
+                        .fallback("压榨完成（1000 / 1000 mB），拿空桶右键可取汁"));
+            } else {
+                actor.sendActionBar(Component.translatable("message.kaleidoscope_tavern.pressing_tub.progress",
+                        Component.text(tank.amount()), Component.text(1000))
+                        .fallback("已榨出 %s / %s mB"));
+            }
+        }
+        return true;
     }
     private void failed(ItemStack ingredient) {
         feedback("minecraft:block.wood.fall", ingredient.asOne());
