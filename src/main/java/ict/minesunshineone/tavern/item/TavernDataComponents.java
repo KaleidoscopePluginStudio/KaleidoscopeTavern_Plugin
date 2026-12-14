@@ -6,6 +6,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
 import net.kaleidoscope.lib.compat.DataComponentCompat;
 import net.kaleidoscope.lib.compat.ItemCompat;
 import net.kaleidoscope.lib.item.Items;
@@ -13,6 +16,8 @@ import net.momirealms.craftengine.core.item.Item;
 import net.momirealms.craftengine.core.item.component.DataComponentKeys;
 import net.momirealms.craftengine.core.util.Key;
 import net.momirealms.craftengine.core.util.VersionHelper;
+import net.momirealms.craftengine.proxy.minecraft.world.item.ItemStackTemplateProxy;
+import net.momirealms.craftengine.proxy.minecraft.world.item.component.UseRemainderProxy;
 import org.bukkit.inventory.ItemStack;
 
 /**
@@ -140,12 +145,19 @@ public final class TavernDataComponents {
             if (wrapped == null) {
                 return null;
             }
-            Optional<Item> remainder = wrapped.useRemainder();
-            if (remainder.isPresent()) {
-                Object nms = remainder.get().minecraftItem();
-                return nms == null ? null : ItemCompat.asBukkitCopy(nms);
+            Object exact = wrapped.getExactComponent(DataComponentKeys.USE_REMAINDER);
+            if (exact == null) {
+                return null;
             }
-            return null;
+            boolean isOrAbove26_1 = VersionHelper.isOrAbove26_1;
+            return resolveUseRemainderComponent(
+                    exact,
+                    true,
+                    isOrAbove26_1,
+                    UseRemainderHolder::convertInto,
+                    isOrAbove26_1 ? TemplateHolder::isTemplate : null,
+                    isOrAbove26_1 ? TemplateHolder::create : null,
+                    ItemCompat::asBukkitCopy);
         }
         Object rawFood = DataComponentCompat.getJavaComponent(stack, DataComponentKeys.FOOD);
         if (rawFood instanceof Map<?, ?> food && food.get("using_converts_to") instanceof Map<?, ?> convert
@@ -162,6 +174,58 @@ public final class TavernDataComponents {
             }
         }
         return null;
+    }
+
+    static ItemStack resolveUseRemainderComponent(
+            Object exact,
+            boolean isOrAbove1_21_2,
+            boolean isOrAbove26_1,
+            UnaryOperator<Object> convertIntoExtractor,
+            Predicate<Object> templateChecker,
+            UnaryOperator<Object> templateCreator,
+            Function<Object, ItemStack> toBukkitCopy) {
+        if (!isOrAbove1_21_2 || exact == null) {
+            return null;
+        }
+        Object convertInto = convertIntoExtractor.apply(exact);
+        if (convertInto == null) {
+            return null;
+        }
+        if (convertInto instanceof ItemStack bukkit) {
+            return bukkit.isEmpty() ? null : bukkit.clone();
+        }
+        Object nms = convertInto;
+        if (isOrAbove26_1 && templateChecker != null && templateCreator != null && templateChecker.test(convertInto)) {
+            nms = templateCreator.apply(convertInto);
+            if (nms == null) {
+                return null;
+            }
+            if (nms instanceof ItemStack bukkit) {
+                return bukkit.isEmpty() ? null : bukkit.clone();
+            }
+        }
+        ItemStack copy = toBukkitCopy.apply(nms);
+        return copy == null || copy.isEmpty() ? null : copy;
+    }
+
+    private static final class UseRemainderHolder {
+        private UseRemainderHolder() { }
+
+        static Object convertInto(Object exact) {
+            return UseRemainderProxy.INSTANCE.getConvertInto(exact);
+        }
+    }
+
+    private static final class TemplateHolder {
+        private TemplateHolder() { }
+
+        static boolean isTemplate(Object value) {
+            return ItemStackTemplateProxy.CLASS != null && ItemStackTemplateProxy.CLASS.isInstance(value);
+        }
+
+        static Object create(Object template) {
+            return ItemStackTemplateProxy.INSTANCE.create(template);
+        }
     }
 
     public static boolean copyExactComponent(ItemStack source, ItemStack target, Key key) {
