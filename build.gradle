@@ -88,32 +88,6 @@ sourceSets.named('compat') {
     runtimeClasspath = output + compileClasspath
 }
 
-// Standalone JVM contracts exercise the actual display math and brewing data without a server.
-sourceSets.named('test') {
-    compileClasspath += sourceSets.main.compileClasspath
-    runtimeClasspath += sourceSets.main.compileClasspath
-}
-tasks.named('test') { failOnNoDiscoveredTests = false }
-['block.entity.BarrelFermentationTest', 'block.entity.SofaRuntimeTest', 'block.entity.render.BoardTextElementTest', 'item.DrinkLoreTest', 'item.TavernBlockHudTest', 'item.TavernDataComponentsTest'].each { entry ->
-    def contract = tasks.register('verify' + entry.tokenize('.').last(), JavaExec) {
-        classpath = sourceSets.test.runtimeClasspath
-        mainClass.set('ict.minesunshineone.tavern.' + entry)
-        javaLauncher.set(javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) })
-    }
-    tasks.named('check') { dependsOn contract }
-}
-
-sourceSets.named('test') {
-    java.srcDir('tests')
-}
-def verifyItemLabelsMigration = tasks.register('verifyItemLabelsMigration', JavaExec) {
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass.set('ict.minesunshineone.tavern.compat.ItemLabelsMigrationTest')
-    args layout.projectDirectory.dir('pack').asFile.absolutePath
-    javaLauncher.set(javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) })
-}
-tasks.named('check') { dependsOn verifyItemLabelsMigration }
-
 tasks.named('compileCompatJava') {
     doFirst {
         if (!serverDir.isPresent() || !new File(serverHome, 'plugins/CraftEngine/libs').isDirectory()
@@ -165,4 +139,9 @@ publishing {
             version = project.version
         }
     }
+}
+
+// Optional local checks are not part of a distribution checkout.
+if (file('local-tests.gradle').isFile()) {
+    apply from: 'local-tests.gradle'
 }
