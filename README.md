@@ -69,6 +69,14 @@
 
 - [配置与开发手册（`docs/CONFIGURATION_GUIDE.md`）](docs/CONFIGURATION_GUIDE.md) —— `config.yml`、指令与权限、目录结构、酿造/调酒/家具行为参数、`CabinetItems` 与公开扩展 API / SPI 完整参考
 
+## 统计数据
+
+<p align="center">
+  <a href="https://bstats.org/plugin/bukkit/KaleidoscopeTavernPlugin/36050">
+    <img src="https://bstats.org/signatures/bukkit/KaleidoscopeTavernPlugin.svg" alt="bStats 统计曲线" />
+  </a>
+</p>
+
 ## 版权、许可与致谢
 
 - **服务端移植维护**：[KaleidoscopePluginStudio](https://github.com/KaleidoscopePluginStudio)（`MineSunshineOne`）
