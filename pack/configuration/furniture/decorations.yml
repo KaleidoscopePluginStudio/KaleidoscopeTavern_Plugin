@@ -3091,6 +3091,8 @@ blocks:
     behavior:
       type: kaleidoscope_tavern:stool
       body: show:kaleidoscope_tavern/bar_stool/white/body
+      idle_model: kaleidoscope_tavern:white_bar_stool
+      base_model: show:kaleidoscope_tavern/bar_stool/white/base
       seat:
         position: 0,0.3125,0
         yaw: 180
@@ -3106,44 +3108,20 @@ blocks:
       appearances:
         facing=east,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/white/base
-            yaw: 270
         facing=east,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/white/base
-            yaw: 270
         facing=north,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/white/base
-            yaw: 180
         facing=north,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/white/base
-            yaw: 180
         facing=south,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/white/base
-            yaw: 0
         facing=south,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/white/base
-            yaw: 0
         facing=west,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/white/base
-            yaw: 90
         facing=west,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/white/base
-            yaw: 90
       variants:
         facing=east,waterlogged=false:
           appearance: facing=east,waterlogged=false
@@ -3205,6 +3183,8 @@ blocks:
     behavior:
       type: kaleidoscope_tavern:stool
       body: show:kaleidoscope_tavern/bar_stool/orange/body
+      idle_model: kaleidoscope_tavern:orange_bar_stool
+      base_model: show:kaleidoscope_tavern/bar_stool/orange/base
       seat:
         position: 0,0.3125,0
         yaw: 180
@@ -3220,44 +3200,20 @@ blocks:
       appearances:
         facing=east,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/orange/base
-            yaw: 270
         facing=east,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/orange/base
-            yaw: 270
         facing=north,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/orange/base
-            yaw: 180
         facing=north,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/orange/base
-            yaw: 180
         facing=south,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/orange/base
-            yaw: 0
         facing=south,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/orange/base
-            yaw: 0
         facing=west,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/orange/base
-            yaw: 90
         facing=west,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/orange/base
-            yaw: 90
       variants:
         facing=east,waterlogged=false:
           appearance: facing=east,waterlogged=false
@@ -3319,6 +3275,8 @@ blocks:
     behavior:
       type: kaleidoscope_tavern:stool
       body: show:kaleidoscope_tavern/bar_stool/magenta/body
+      idle_model: kaleidoscope_tavern:magenta_bar_stool
+      base_model: show:kaleidoscope_tavern/bar_stool/magenta/base
       seat:
         position: 0,0.3125,0
         yaw: 180
@@ -3334,44 +3292,20 @@ blocks:
       appearances:
         facing=east,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/magenta/base
-            yaw: 270
         facing=east,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/magenta/base
-            yaw: 270
         facing=north,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/magenta/base
-            yaw: 180
         facing=north,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/magenta/base
-            yaw: 180
         facing=south,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/magenta/base
-            yaw: 0
         facing=south,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/magenta/base
-            yaw: 0
         facing=west,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/magenta/base
-            yaw: 90
         facing=west,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/magenta/base
-            yaw: 90
       variants:
         facing=east,waterlogged=false:
           appearance: facing=east,waterlogged=false
@@ -3433,6 +3367,8 @@ blocks:
     behavior:
       type: kaleidoscope_tavern:stool
       body: show:kaleidoscope_tavern/bar_stool/light_blue/body
+      idle_model: kaleidoscope_tavern:light_blue_bar_stool
+      base_model: show:kaleidoscope_tavern/bar_stool/light_blue/base
       seat:
         position: 0,0.3125,0
         yaw: 180
@@ -3448,44 +3384,20 @@ blocks:
       appearances:
         facing=east,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/light_blue/base
-            yaw: 270
         facing=east,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/light_blue/base
-            yaw: 270
         facing=north,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/light_blue/base
-            yaw: 180
         facing=north,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/light_blue/base
-            yaw: 180
         facing=south,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/light_blue/base
-            yaw: 0
         facing=south,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/light_blue/base
-            yaw: 0
         facing=west,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/light_blue/base
-            yaw: 90
         facing=west,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/light_blue/base
-            yaw: 90
       variants:
         facing=east,waterlogged=false:
           appearance: facing=east,waterlogged=false
@@ -3547,6 +3459,8 @@ blocks:
     behavior:
       type: kaleidoscope_tavern:stool
       body: show:kaleidoscope_tavern/bar_stool/yellow/body
+      idle_model: kaleidoscope_tavern:yellow_bar_stool
+      base_model: show:kaleidoscope_tavern/bar_stool/yellow/base
       seat:
         position: 0,0.3125,0
         yaw: 180
@@ -3562,44 +3476,20 @@ blocks:
       appearances:
         facing=east,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/yellow/base
-            yaw: 270
         facing=east,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/yellow/base
-            yaw: 270
         facing=north,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/yellow/base
-            yaw: 180
         facing=north,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/yellow/base
-            yaw: 180
         facing=south,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/yellow/base
-            yaw: 0
         facing=south,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/yellow/base
-            yaw: 0
         facing=west,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/yellow/base
-            yaw: 90
         facing=west,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/yellow/base
-            yaw: 90
       variants:
         facing=east,waterlogged=false:
           appearance: facing=east,waterlogged=false
@@ -3661,6 +3551,8 @@ blocks:
     behavior:
       type: kaleidoscope_tavern:stool
       body: show:kaleidoscope_tavern/bar_stool/lime/body
+      idle_model: kaleidoscope_tavern:lime_bar_stool
+      base_model: show:kaleidoscope_tavern/bar_stool/lime/base
       seat:
         position: 0,0.3125,0
         yaw: 180
@@ -3676,44 +3568,20 @@ blocks:
       appearances:
         facing=east,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/lime/base
-            yaw: 270
         facing=east,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/lime/base
-            yaw: 270
         facing=north,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/lime/base
-            yaw: 180
         facing=north,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/lime/base
-            yaw: 180
         facing=south,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/lime/base
-            yaw: 0
         facing=south,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/lime/base
-            yaw: 0
         facing=west,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/lime/base
-            yaw: 90
         facing=west,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/lime/base
-            yaw: 90
       variants:
         facing=east,waterlogged=false:
           appearance: facing=east,waterlogged=false
@@ -3775,6 +3643,8 @@ blocks:
     behavior:
       type: kaleidoscope_tavern:stool
       body: show:kaleidoscope_tavern/bar_stool/pink/body
+      idle_model: kaleidoscope_tavern:pink_bar_stool
+      base_model: show:kaleidoscope_tavern/bar_stool/pink/base
       seat:
         position: 0,0.3125,0
         yaw: 180
@@ -3790,44 +3660,20 @@ blocks:
       appearances:
         facing=east,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/pink/base
-            yaw: 270
         facing=east,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/pink/base
-            yaw: 270
         facing=north,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/pink/base
-            yaw: 180
         facing=north,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/pink/base
-            yaw: 180
         facing=south,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/pink/base
-            yaw: 0
         facing=south,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/pink/base
-            yaw: 0
         facing=west,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/pink/base
-            yaw: 90
         facing=west,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/pink/base
-            yaw: 90
       variants:
         facing=east,waterlogged=false:
           appearance: facing=east,waterlogged=false
@@ -3889,6 +3735,8 @@ blocks:
     behavior:
       type: kaleidoscope_tavern:stool
       body: show:kaleidoscope_tavern/bar_stool/gray/body
+      idle_model: kaleidoscope_tavern:gray_bar_stool
+      base_model: show:kaleidoscope_tavern/bar_stool/gray/base
       seat:
         position: 0,0.3125,0
         yaw: 180
@@ -3904,44 +3752,20 @@ blocks:
       appearances:
         facing=east,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/gray/base
-            yaw: 270
         facing=east,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/gray/base
-            yaw: 270
         facing=north,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/gray/base
-            yaw: 180
         facing=north,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/gray/base
-            yaw: 180
         facing=south,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/gray/base
-            yaw: 0
         facing=south,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/gray/base
-            yaw: 0
         facing=west,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/gray/base
-            yaw: 90
         facing=west,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/gray/base
-            yaw: 90
       variants:
         facing=east,waterlogged=false:
           appearance: facing=east,waterlogged=false
@@ -4003,6 +3827,8 @@ blocks:
     behavior:
       type: kaleidoscope_tavern:stool
       body: show:kaleidoscope_tavern/bar_stool/light_gray/body
+      idle_model: kaleidoscope_tavern:light_gray_bar_stool
+      base_model: show:kaleidoscope_tavern/bar_stool/light_gray/base
       seat:
         position: 0,0.3125,0
         yaw: 180
@@ -4018,44 +3844,20 @@ blocks:
       appearances:
         facing=east,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/light_gray/base
-            yaw: 270
         facing=east,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/light_gray/base
-            yaw: 270
         facing=north,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/light_gray/base
-            yaw: 180
         facing=north,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/light_gray/base
-            yaw: 180
         facing=south,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/light_gray/base
-            yaw: 0
         facing=south,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/light_gray/base
-            yaw: 0
         facing=west,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/light_gray/base
-            yaw: 90
         facing=west,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/light_gray/base
-            yaw: 90
       variants:
         facing=east,waterlogged=false:
           appearance: facing=east,waterlogged=false
@@ -4117,6 +3919,8 @@ blocks:
     behavior:
       type: kaleidoscope_tavern:stool
       body: show:kaleidoscope_tavern/bar_stool/cyan/body
+      idle_model: kaleidoscope_tavern:cyan_bar_stool
+      base_model: show:kaleidoscope_tavern/bar_stool/cyan/base
       seat:
         position: 0,0.3125,0
         yaw: 180
@@ -4132,44 +3936,20 @@ blocks:
       appearances:
         facing=east,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/cyan/base
-            yaw: 270
         facing=east,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/cyan/base
-            yaw: 270
         facing=north,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/cyan/base
-            yaw: 180
         facing=north,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/cyan/base
-            yaw: 180
         facing=south,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/cyan/base
-            yaw: 0
         facing=south,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/cyan/base
-            yaw: 0
         facing=west,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/cyan/base
-            yaw: 90
         facing=west,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/cyan/base
-            yaw: 90
       variants:
         facing=east,waterlogged=false:
           appearance: facing=east,waterlogged=false
@@ -4231,6 +4011,8 @@ blocks:
     behavior:
       type: kaleidoscope_tavern:stool
       body: show:kaleidoscope_tavern/bar_stool/purple/body
+      idle_model: kaleidoscope_tavern:purple_bar_stool
+      base_model: show:kaleidoscope_tavern/bar_stool/purple/base
       seat:
         position: 0,0.3125,0
         yaw: 180
@@ -4246,44 +4028,20 @@ blocks:
       appearances:
         facing=east,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/purple/base
-            yaw: 270
         facing=east,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/purple/base
-            yaw: 270
         facing=north,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/purple/base
-            yaw: 180
         facing=north,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/purple/base
-            yaw: 180
         facing=south,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/purple/base
-            yaw: 0
         facing=south,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/purple/base
-            yaw: 0
         facing=west,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/purple/base
-            yaw: 90
         facing=west,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/purple/base
-            yaw: 90
       variants:
         facing=east,waterlogged=false:
           appearance: facing=east,waterlogged=false
@@ -4345,6 +4103,8 @@ blocks:
     behavior:
       type: kaleidoscope_tavern:stool
       body: show:kaleidoscope_tavern/bar_stool/blue/body
+      idle_model: kaleidoscope_tavern:blue_bar_stool
+      base_model: show:kaleidoscope_tavern/bar_stool/blue/base
       seat:
         position: 0,0.3125,0
         yaw: 180
@@ -4360,44 +4120,20 @@ blocks:
       appearances:
         facing=east,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/blue/base
-            yaw: 270
         facing=east,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/blue/base
-            yaw: 270
         facing=north,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/blue/base
-            yaw: 180
         facing=north,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/blue/base
-            yaw: 180
         facing=south,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/blue/base
-            yaw: 0
         facing=south,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/blue/base
-            yaw: 0
         facing=west,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/blue/base
-            yaw: 90
         facing=west,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/blue/base
-            yaw: 90
       variants:
         facing=east,waterlogged=false:
           appearance: facing=east,waterlogged=false
@@ -4459,6 +4195,8 @@ blocks:
     behavior:
       type: kaleidoscope_tavern:stool
       body: show:kaleidoscope_tavern/bar_stool/brown/body
+      idle_model: kaleidoscope_tavern:brown_bar_stool
+      base_model: show:kaleidoscope_tavern/bar_stool/brown/base
       seat:
         position: 0,0.3125,0
         yaw: 180
@@ -4474,44 +4212,20 @@ blocks:
       appearances:
         facing=east,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/brown/base
-            yaw: 270
         facing=east,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/brown/base
-            yaw: 270
         facing=north,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/brown/base
-            yaw: 180
         facing=north,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/brown/base
-            yaw: 180
         facing=south,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/brown/base
-            yaw: 0
         facing=south,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/brown/base
-            yaw: 0
         facing=west,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/brown/base
-            yaw: 90
         facing=west,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/brown/base
-            yaw: 90
       variants:
         facing=east,waterlogged=false:
           appearance: facing=east,waterlogged=false
@@ -4573,6 +4287,8 @@ blocks:
     behavior:
       type: kaleidoscope_tavern:stool
       body: show:kaleidoscope_tavern/bar_stool/green/body
+      idle_model: kaleidoscope_tavern:green_bar_stool
+      base_model: show:kaleidoscope_tavern/bar_stool/green/base
       seat:
         position: 0,0.3125,0
         yaw: 180
@@ -4588,44 +4304,20 @@ blocks:
       appearances:
         facing=east,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/green/base
-            yaw: 270
         facing=east,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/green/base
-            yaw: 270
         facing=north,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/green/base
-            yaw: 180
         facing=north,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/green/base
-            yaw: 180
         facing=south,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/green/base
-            yaw: 0
         facing=south,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/green/base
-            yaw: 0
         facing=west,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/green/base
-            yaw: 90
         facing=west,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/green/base
-            yaw: 90
       variants:
         facing=east,waterlogged=false:
           appearance: facing=east,waterlogged=false
@@ -4687,6 +4379,8 @@ blocks:
     behavior:
       type: kaleidoscope_tavern:stool
       body: show:kaleidoscope_tavern/bar_stool/red/body
+      idle_model: kaleidoscope_tavern:red_bar_stool
+      base_model: show:kaleidoscope_tavern/bar_stool/red/base
       seat:
         position: 0,0.3125,0
         yaw: 180
@@ -4702,44 +4396,20 @@ blocks:
       appearances:
         facing=east,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/red/base
-            yaw: 270
         facing=east,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/red/base
-            yaw: 270
         facing=north,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/red/base
-            yaw: 180
         facing=north,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/red/base
-            yaw: 180
         facing=south,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/red/base
-            yaw: 0
         facing=south,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/red/base
-            yaw: 0
         facing=west,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/red/base
-            yaw: 90
         facing=west,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/red/base
-            yaw: 90
       variants:
         facing=east,waterlogged=false:
           appearance: facing=east,waterlogged=false
@@ -4801,6 +4471,8 @@ blocks:
     behavior:
       type: kaleidoscope_tavern:stool
       body: show:kaleidoscope_tavern/bar_stool/black/body
+      idle_model: kaleidoscope_tavern:black_bar_stool
+      base_model: show:kaleidoscope_tavern/bar_stool/black/base
       seat:
         position: 0,0.3125,0
         yaw: 180
@@ -4816,44 +4488,20 @@ blocks:
       appearances:
         facing=east,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/black/base
-            yaw: 270
         facing=east,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/black/base
-            yaw: 270
         facing=north,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/black/base
-            yaw: 180
         facing=north,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/black/base
-            yaw: 180
         facing=south,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/black/base
-            yaw: 0
         facing=south,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/black/base
-            yaw: 0
         facing=west,waterlogged=false:
           state: minecraft:barrier
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/black/base
-            yaw: 90
         facing=west,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
-          entity_renderer:
-            item: show:kaleidoscope_tavern/bar_stool/black/base
-            yaw: 90
       variants:
         facing=east,waterlogged=false:
           appearance: facing=east,waterlogged=false

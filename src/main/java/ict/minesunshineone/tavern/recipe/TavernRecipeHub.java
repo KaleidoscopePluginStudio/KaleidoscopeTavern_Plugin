@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import net.kaleidoscope.lib.recipe.FluidContainers;
 import net.kaleidoscope.lib.recipe.RecipeBook;
 import net.kaleidoscope.lib.recipe.RecipeEntry;
 import net.kaleidoscope.lib.recipe.RecipeHub;
@@ -97,10 +98,14 @@ public final class TavernRecipeHub {
             case "kaleidoscope_tavern:ice_grape_juice" -> "冰葡萄汁";
             case "kaleidoscope_tavern:sweet_berries_juice" -> "甜浆果汁";
             case "kaleidoscope_tavern:glow_berries_juice" -> "发光浆果汁";
-            case "kaleidoscope_grilling:canola_oil" -> "菜籽油";
-            case "kaleidoscope_grilling:secret_chili_oil" -> "秘制红油";
-            case "kaleidoscope_grilling:premium_chili_oil" -> "特级红油";
-            default -> EXTRA_FLUID_LABELS.getOrDefault(fluid, fluid);
+            default -> {
+                String label = EXTRA_FLUID_LABELS.get(fluid);
+                if (label != null) yield label;
+                for (var mapping : FluidContainers.shared()) {
+                    if (mapping.fluid().equals(fluid)) yield mapping.label();
+                }
+                yield fluid;
+            }
         };
     }
 
@@ -116,12 +121,15 @@ public final class TavernRecipeHub {
 
     private static List<RecipeEntry> barrelEntries(KaleidoscopeTavernPlugin plugin) {
         BarrelRecipes registry = plugin.barrelRecipes();
-        if (registry == null) {
+        BarrelFluids fluids = plugin.barrelFluids();
+        if (registry == null || fluids == null) {
             return List.of();
         }
         List<RecipeEntry> entries = new ArrayList<>();
         for (BarrelRecipe recipe : registry.all()) {
-            String icon = fluidIcon(plugin, recipe.fluid());
+            var container = fluids.byFluid(recipe.fluid());
+            if (container == null) continue;
+            String icon = container.filled();
             String label = fluidLabel(recipe.fluid());
             RecipeEntry.Builder builder = RecipeEntry.builder(recipe.id(), recipe.result(), 1)
                     .liquid(icon, label, BARREL_FLUID_MB)
@@ -151,16 +159,19 @@ public final class TavernRecipeHub {
     private static List<RecipeEntry> pressingEntries(KaleidoscopeTavernPlugin plugin) {
         PressingRecipes registry = plugin.pressingRecipes();
         BarrelFluids fluids = plugin.barrelFluids();
-        if (registry == null) {
+        if (registry == null || fluids == null) {
             return List.of();
         }
         List<RecipeEntry> entries = new ArrayList<>();
         int index = 0;
         for (PressingRecipes.Recipe recipe : registry.all()) {
             index++;
-            String icon = fluidIcon(plugin, recipe.fluid());
+            // Match the pressing tub's actual pickup contract; never advertise an empty bucket as juice.
+            var bucket = fluids.empty("minecraft:bucket", recipe.fluid(), 1000);
+            if (bucket == null || bucket.amount() != 1000) continue;
+            String icon = bucket.filled();
             String label = fluidLabel(recipe.fluid());
-            String empty = fluids != null ? fluids.emptyForFluid(recipe.fluid()) : "minecraft:bucket";
+            String empty = bucket.empty();
             int needed = Math.max(1, (1000 + recipe.amount() - 1) / recipe.amount());
             List<String> choices = sortedList(recipe.ingredients());
             RecipeEntry.Builder builder = RecipeEntry.builder("pressing_tub:" + index + ":" + recipe.fluid(), icon, 1)

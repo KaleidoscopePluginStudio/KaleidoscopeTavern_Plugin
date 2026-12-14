@@ -17,6 +17,7 @@ import net.momirealms.craftengine.core.block.entity.render.element.BlockEntityEl
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import org.bukkit.Location;
 import net.momirealms.craftengine.core.block.entity.BlockEntity;
+import net.momirealms.craftengine.core.plugin.CraftEngine;
 import net.momirealms.craftengine.libraries.nbt.CompoundTag;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -24,7 +25,10 @@ import java.util.*;
 
 public final class BarrelController extends WorkstationController {
     public static final int CAPACITY = 4000;
+    private static final String FAILED_BATCH = "kaleidoscope_tavern:empty";
+    private static final String VINEGAR = "kaleidoscope_tavern:vinegar";
     private final BarrelFermentation brew = new BarrelFermentation();
+    private boolean clockSaved;
     private String fluid = "";
     private int fluidAmount;
     private String recipeId = "";
@@ -146,14 +150,19 @@ public final class BarrelController extends WorkstationController {
         if (delivering() || legacy || recoverInputs) return false;
         closeLid(); return true;
     }
+    private boolean missingFluid() {
+        return fluidAmount > 0 && tavern().barrelFluids().byFluid(fluid) == null;
+    }
     private boolean acceptsFluid(BarrelFluids.Container container) {
         return !legacy && !recoverInputs && brew.open && brew.quality == 0 && inputs.isEmpty()
+                && !CraftEngine.instance().isReloading() && container.equals(tavern().barrelFluids().filled(container.filled()))
                 && fluidAmount + container.amount() <= CAPACITY && (fluidAmount == 0 || fluid.equals(container.fluid()));
     }
     private void addFluid(BarrelFluids.Container container) { fluid = container.fluid(); fluidAmount += container.amount(); changed(); }
     private int ingredientRoom(ItemStack item) {
         if (item == null || item.isEmpty()) return 0;
-        if (legacy || recoverInputs || !brew.open || brew.quality > 0 || fluidAmount != CAPACITY || tavern().barrelFluids().container(Items.id(item))) return 0;
+        if (legacy || recoverInputs || !brew.open || brew.quality > 0 || fluidAmount != CAPACITY
+                || CraftEngine.instance().isReloading() || missingFluid() || tavern().barrelFluids().container(Items.id(item))) return 0;
         int capacity = Math.min(16, item.getMaxStackSize());
         for (ItemStack input : inputs) if (input.isSimilar(item) && input.getAmount() < capacity) return capacity - input.getAmount();
         return inputs.size() < 4 ? capacity : 0;
@@ -206,6 +215,11 @@ public final class BarrelController extends WorkstationController {
             if (!inputs.isEmpty()) {var before=copyItems(inputs);if(claim(player,List.of(before.getLast()),()->brew.open&&brew.quality==0&&before.equals(inputs),()->inputs.removeLast()))sound(player, "minecraft:entity.item_frame.remove_item");}
             info(player); return;
         }
+        if (CraftEngine.instance().isReloading()) return;
+        if (missingFluid()) {
+            message(player, "液体容器暂不可用，已保留桶内液体和原料。请恢复对应容器后再取用");
+            return;
+        }
         String id = Items.id(held);
         BarrelFluids.Container filled = tavern().barrelFluids().filled(id);
         if (filled != null) {
@@ -241,7 +255,10 @@ public final class BarrelController extends WorkstationController {
             ItemStack result = Items.create(empty.filled(), 1);
             if (result == null) { message(player, "液体容器未注册，桶内存量已保留"); return; }
             String originalFluid=fluid;int originalAmount=fluidAmount;
-            if(exchange(player,org.bukkit.inventory.EquipmentSlot.HAND,result,()->brew.open&&brew.quality==0&&inputs.isEmpty()&&originalFluid.equals(fluid)&&originalAmount==fluidAmount,()->{fluidAmount-=empty.amount();if(fluidAmount==0)fluid="";})) {
+            if (exchange(player, org.bukkit.inventory.EquipmentSlot.HAND, result,
+                    () -> brew.open && brew.quality == 0 && inputs.isEmpty() && originalFluid.equals(fluid) && originalAmount == fluidAmount
+                            && !CraftEngine.instance().isReloading() && empty.equals(tavern().barrelFluids().empty(id, fluid, fluidAmount)),
+                    () -> { fluidAmount -= empty.amount(); if (fluidAmount == 0) fluid = ""; })) {
                 sound(player, "minecraft:item.bucket.fill");
                 player.sendActionBar(Component.translatable("message.kaleidoscope_tavern.barrel.fluid_level",
                         Component.text(fluidAmount / 1000), Component.text(CAPACITY / 1000))
@@ -291,12 +308,21 @@ public final class BarrelController extends WorkstationController {
         world.playSound(at,sound,org.bukkit.SoundCategory.BLOCKS,transfer?.5f+random.nextFloat():1,transfer?.6f+random.nextFloat()*.7f:1);
     }
     private void startBatch(org.bukkit.World world) {
-        BarrelRecipe recipe = tavern().barrelRecipes().match(fluid, inputs.stream().map(Items::id).toList());
+        // A sealed save can outlive its fluid provider. Do not turn an unavailable batch into vinegar.
+        if (CraftEngine.instance().isReloading() || missingFluid()) return;
+        var recipes = tavern().barrelRecipes();
+        var ingredients = inputs.stream().map(Items::id).toList();
+        BarrelRecipe recipe = recipes.match(fluid, ingredients);
+        if (recipe == null) {
+            if (recipes.unavailable(fluid, ingredients)) return;
+            var manager = CraftEngine.instance().itemManager();
+            for (var item : inputs) if (manager.getBuildableItem(Items.key(item)).isEmpty()) return;
+        }
         int count = recipe == null ? 16 : BarrelRecipe.yield(inputs.stream().map(ItemStack::getAmount).toList());
-        ItemStack result = Items.create(recipe == null ? "kaleidoscope_tavern:vinegar" : recipe.result(), count);
+        ItemStack result = Items.create(recipe == null ? VINEGAR : recipe.result(), count);
         if (result == null) return; // Retain every input until CE can build the output.
         if (!brew.start(recipe == null ? 2400 : recipe.unitTime(), world.getFullTime())) return;
-        recipeId = recipe == null ? "kaleidoscope_tavern:empty" : recipe.id();
+        recipeId = recipe == null ? FAILED_BATCH : recipe.id();
         batchSerial++;
         outputs.clear(); outputs.add(result); inputs.clear(); fluid = ""; fluidAmount = 0; changed();
     }
@@ -305,8 +331,13 @@ public final class BarrelController extends WorkstationController {
         renderContents();
         if (legacy) { legacyTick(); return; }
         if (recoverInputs || brew.open || brew.quality >= 6) return;
-        org.bukkit.World world = (org.bukkit.World) blockEntity.world.world().platformWorld();
-        if (Math.floorMod(world.getGameTime() + blockEntity.pos.hashCode(), BarrelFermentation.INTERVAL) != 0) return;
+        if (brew.quality == 0 && fluidAmount != CAPACITY) return;
+        // Save the partial interval even when unloading before the next check. No per-tick render refresh.
+        if (clockSaved) {
+            clockSaved = false;
+            blockEntity.world.blockEntityChanged(blockEntity.pos);
+        }
+        if (!brew.tickLoaded(blockEntity.pos.hashCode())) return;
         if (brew.quality > 0) {
             if (brew.remaining <= 0) {
                 BarrelRecipe recipe = tavern().barrelRecipes().get(recipeId);
@@ -314,17 +345,22 @@ public final class BarrelController extends WorkstationController {
             }
             if (brew.check()) changed();
         }
-        else if (fluidAmount == CAPACITY) startBatch(world);
+        else startBatch((org.bukkit.World) blockEntity.world.world().platformWorld());
     }
     public Set<String> carriers() {
         if (brew.quality == 0 || outputs.isEmpty()) return Set.of();
         BarrelRecipe recipe = tavern().barrelRecipes().get(recipeId);
-        return recipe == null ? Set.of(TavernIds.EMPTY_BOTTLE) : recipe.carriers();
+        if (recipe != null) return recipe.carriers();
+        return FAILED_BATCH.equals(recipeId) ? Set.of(TavernIds.EMPTY_BOTTLE) : Set.of();
     }
     public Serving offerServing() {
         if (delivering() || !sourceOwned() || legacy || recoverInputs || brew.quality <= 0 || outputs.isEmpty()) return null;
         BarrelRecipe recipe = tavern().barrelRecipes().get(recipeId);
-        ItemStack result = Items.create(recipe == null ? "kaleidoscope_tavern:vinegar" : recipe.result(), 1);
+        // An absent/retargeted recipe must never convert an existing batch into a different drink.
+        if (CraftEngine.instance().isReloading() || (recipe == null ? !FAILED_BATCH.equals(recipeId) : recipe.carriers().isEmpty())) return null;
+        String resultId = recipe == null ? VINEGAR : recipe.result();
+        if (!resultId.equals(outputId())) return null;
+        ItemStack result = Items.create(resultId, 1);
         if (result == null) return null;
         if (DrinkData.bottled(tavern(),Items.id(result))) DrinkData.bottle(result, brew.quality, brew.origin);
         return new Serving(batchSerial, brew.quality, outputs.getFirst().getAmount(), result);
@@ -376,12 +412,16 @@ public final class BarrelController extends WorkstationController {
         if (!brew.origin.brewer().isEmpty()) data.putString("brewer_name", brew.origin.brewer());
         if (brew.origin.year() > 0) data.putInt("brew_year", brew.origin.year());
         data.putBoolean("open", brew.open); data.putInt("quality", brew.quality); data.putInt("brew_time", brew.remaining); data.putInt("unit_time", brew.unitTime);
+        data.putInt("brew_check_in", brew.ticksToCheck());
+        clockSaved = true;
         data.putString("fluid", fluid); data.putInt("fluid_amount", fluidAmount); data.putString("recipe_id", recipeId);
         data.putInt("legacy_quality", legacyQuality); data.putInt("legacy_unit_time", legacyUnitTime); data.putInt("legacy_ageing", legacyAgeing);
     }
     @Override protected void loadProcess(CompoundTag data) {
         batchSerial++;
         brew.origin = BrewOrigin.UNKNOWN;
+        brew.restoreClock(0);
+        clockSaved = true;
         if (data.getInt("barrel_version", 0) < 2) {
             legacy = pending != null || !outputs.isEmpty(); recoverInputs = !legacy && !inputs.isEmpty();
             legacyQuality = Math.clamp(data.getInt("quality", pending == null ? 2 : 1), 0, 6);
@@ -394,6 +434,7 @@ public final class BarrelController extends WorkstationController {
         fluid = data.getString("fluid", ""); fluidAmount = data.getInt("fluid_amount", 0); recipeId = data.getString("recipe_id", "");
         // A sealed full barrel can be saved before its first fermentation check. Never date an active old batch on load.
         if (!legacy && !recoverInputs && !brew.open && (brew.quality > 0 || fluidAmount == CAPACITY)) {
+            brew.restoreClock(data.getInt("brew_check_in", 0));
             brew.origin = new BrewOrigin(data.getString("brewer_name", ""), brew.quality > 0 ? data.getInt("brew_year", 0) : 0);
         }
         legacyQuality = Math.clamp(data.getInt("legacy_quality", 0), 0, 6); legacyUnitTime = Math.clamp(data.getInt("legacy_unit_time", 2400), 1, Integer.MAX_VALUE / 6);

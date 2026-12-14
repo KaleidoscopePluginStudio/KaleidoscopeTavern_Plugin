@@ -1,28 +1,49 @@
 package ict.minesunshineone.tavern.item;
 
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
-import net.momirealms.craftengine.bukkit.entity.seat.BukkitSeat;
-import org.bukkit.Bukkit;
-import org.bukkit.entity.Entity;
-import org.bukkit.event.*;
-import org.bukkit.event.world.EntitiesUnloadEvent;
-import net.kaleidoscope.lib.scheduler.SafeScheduler;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
-import java.util.*;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
+import net.kaleidoscope.lib.scheduler.SafeScheduler;
+import net.momirealms.craftengine.bukkit.entity.seat.BukkitSeat;
+import net.momirealms.craftengine.bukkit.entity.seat.BukkitSeatManager;
+import net.momirealms.craftengine.core.world.BlockPos;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.entity.ArmorStand;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.ItemDisplay;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.HandlerList;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDismountEvent;
+import org.bukkit.event.world.EntitiesUnloadEvent;
+import org.bukkit.persistence.PersistentDataType;
 
 /** Track only spawned seats, so disable can remove them on their owning region. */
 public final class StoolSeats implements Listener,AutoCloseable {
     private final KaleidoscopeTavernPlugin plugin;
     private static final class Tracked {
         final Entity entity;
+        final BlockPos origin;
+        boolean leaving;
         final Runnable retired;
         volatile ScheduledTask watch;
-        Tracked(Entity entity, Runnable retired) { this.entity = entity; this.retired = retired; }
+        Tracked(Entity entity, BlockPos origin, Runnable retired) {
+            this.entity = entity;
+            this.origin = origin;
+            this.retired = retired;
+        }
     }
     private final Map<UUID,Tracked> active=new ConcurrentHashMap<>();
+    private final Map<EntityDismountEvent, Byte> exiting = new ConcurrentHashMap<>();
     private final List<Consumer<Entity>> removalHooks=new CopyOnWriteArrayList<>();
     private volatile boolean closed;
     public StoolSeats(KaleidoscopeTavernPlugin plugin){this.plugin=plugin;}
@@ -38,17 +59,21 @@ public final class StoolSeats implements Listener,AutoCloseable {
     public boolean active(){return !closed&&plugin.isEnabled();}
     public KaleidoscopeTavernPlugin plugin(){return plugin;}
     public long version(){return plugin.contentGeneration();}
-    public boolean track(Entity entity,Runnable retired) {
+    public boolean track(Entity entity, Runnable retired) {
+        return track(entity, null, retired);
+    }
+
+    public boolean track(Entity entity, BlockPos origin, Runnable retired) {
         if(!active())return false;
         UUID id = entity.getUniqueId();
-        Tracked tracked = new Tracked(entity, retired);
+        Tracked tracked = new Tracked(entity, origin, retired);
         Tracked previous = active.put(id, tracked);
         if (previous != null) finish(previous);
         // Only watch actual seats. Retirement may run inside entity removal: no world access there.
         ScheduledTask watch = SafeScheduler.runEntityAtFixedRate(plugin, entity, task -> {
             if (active.get(id) != tracked) task.cancel();
             else if (!entity.isValid()) retire(id, tracked);
-            else if (entity.getPassengers().isEmpty()) destroy(entity);
+            else if (!tracked.leaving && entity.getPassengers().isEmpty()) destroy(entity);
         }, () -> retire(id, tracked), 20, 20);
         tracked.watch = watch;
         if (watch == null || !active() || active.get(id) != tracked) {
@@ -57,6 +82,50 @@ public final class StoolSeats implements Listener,AutoCloseable {
         }
         return true;
     }
+    // CE 26.11 removes marked seats at NORMAL, before vanilla sends the empty passenger list.
+    // Temporarily take over just this exit, not mounting, unrelated seats or custom seat carriers.
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void beginExit(EntityDismountEvent event) {
+        if (active.isEmpty() || !active() || !(event.getEntity() instanceof Player)) return;
+        Entity seat = event.getDismounted();
+        if (!(seat instanceof ItemDisplay || seat instanceof ArmorStand) || !Bukkit.isOwnedByCurrentRegion(seat)) return;
+        Tracked tracked = active.get(seat.getUniqueId());
+        if (tracked == null || tracked.origin == null || tracked.entity != seat || !seat.isValid()) return;
+        var data = seat.getPersistentDataContainer();
+        Byte marker = data.get(BukkitSeatManager.SEAT_KEY, PersistentDataType.BYTE);
+        if (marker == null) return;
+        exiting.put(event, marker);
+        data.remove(BukkitSeatManager.SEAT_KEY);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void finishExit(EntityDismountEvent event) {
+        Byte marker = exiting.remove(event);
+        if (marker == null) return;
+        Entity seat = event.getDismounted();
+        if (!seat.isValid()) return;
+        seat.getPersistentDataContainer().set(BukkitSeatManager.SEAT_KEY, PersistentDataType.BYTE, marker);
+        if (event.isCancelled()) return;
+        Player player = (Player) event.getEntity();
+        Tracked tracked = active.get(seat.getUniqueId());
+        if (tracked == null || tracked.entity != seat) return;
+        // Let vanilla send its empty passenger list before retiring this carrier. The periodic
+        // orphan check must not race the one-tick handoff, including on long rides.
+        Location anchor = seat.getLocation();
+        tracked.leaving = true;
+        if (!SafeScheduler.runEntity(plugin, seat, () -> {
+            tracked.leaving = false;
+            if (active.get(seat.getUniqueId()) != tracked || !seat.getPassengers().isEmpty()) return;
+            destroy(seat);
+            if (!Bukkit.isOwnedByCurrentRegion(player) || !player.isOnline() || player.isDead()
+                    || player.isInsideVehicle() || player.getWorld() != anchor.getWorld()) return;
+            Location current = player.getLocation();
+            if (current.getBlockX() != tracked.origin.x() || current.getBlockZ() != tracked.origin.z()
+                    || Math.abs(current.getY() - anchor.getY()) > 2) return;
+            SeatExit.dismount(player, tracked.origin, current, anchor, seat instanceof ArmorStand);
+        })) tracked.leaving = false;
+    }
+
     private void finish(Tracked tracked) {
         if (tracked.watch != null) tracked.watch.cancel();
         tracked.retired.run();
@@ -98,6 +167,7 @@ public final class StoolSeats implements Listener,AutoCloseable {
     @Override public void close() {
         closed = true;
         HandlerList.unregisterAll(this);
+        exiting.clear();
         active.forEach((id, tracked) -> {
             if (retire(id, tracked)) remove(tracked.entity);
         });

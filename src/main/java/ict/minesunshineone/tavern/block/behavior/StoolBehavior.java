@@ -34,6 +34,8 @@ public class StoolBehavior extends WaterloggedBlockBehavior implements EntityBlo
     protected final StoolSeats seats;
     protected final SeatConfig seat;
     public final Key body;
+    private final Key idleModel;
+    private final Key baseModel;
     protected final StoolVariantExtension extension;
     private int controllerId;
 
@@ -91,6 +93,11 @@ public class StoolBehavior extends WaterloggedBlockBehavior implements EntityBlo
         }
         String model = config.getString("body", "");
         this.body = model.isEmpty() ? null : Key.of(model);
+        this.idleModel = config.getIdentifier("idle_model");
+        this.baseModel = config.getIdentifier("base_model");
+        if ((idleModel == null) != (baseModel == null) || (idleModel != null && body == null)) {
+            throw new IllegalArgumentException("A folding stool requires body, idle_model and base_model together");
+        }
         this.seat = SeatConfig.fromConfig(config.getNonNullValue("seat", "map"));
         var position = this.seat.position();
         // Keep mounting inside the block's owning chunk, including boundary blocks.
@@ -112,7 +119,7 @@ public class StoolBehavior extends WaterloggedBlockBehavior implements EntityBlo
 
     @Override
     public BlockEntityController createBlockEntityController(BlockEntity entity) {
-        return new StoolController(entity, this.seats, this.seat, this.body, this.extension);
+        return new StoolController(entity, this.seats, this.seat, this.body, this.extension, idleModel, baseModel);
     }
 
     @Override

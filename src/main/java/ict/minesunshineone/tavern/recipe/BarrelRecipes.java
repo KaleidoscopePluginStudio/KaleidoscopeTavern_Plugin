@@ -10,15 +10,17 @@ import net.momirealms.craftengine.core.plugin.config.ConfigSection;
 import net.momirealms.craftengine.core.util.Key;
 
 public final class BarrelRecipes extends ItemRecipeCatalog<BarrelRecipe, BarrelRecipes.Index> {
-    record Index(Map<String, BarrelRecipe> byId, FluidRecipeIndex<BarrelRecipe> byInput) {
-        Index(Map<String, BarrelRecipe> recipes) {
-            this(Collections.unmodifiableMap(recipes),
-                    new FluidRecipeIndex<>(recipes.values(), BarrelRecipe::fluid, recipe -> recipe.ingredients().size()));
+    record Index(Map<String, BarrelRecipe> byId, List<BarrelRecipe> active,
+                 FluidRecipeIndex<BarrelRecipe> byInput, FluidRecipeIndex<BarrelRecipe> unavailable) {
+        Index(Map<String, BarrelRecipe> recipes, List<BarrelRecipe> active, List<BarrelRecipe> unavailable) {
+            this(Map.copyOf(recipes), List.copyOf(active),
+                    new FluidRecipeIndex<>(active, BarrelRecipe::fluid, recipe -> recipe.ingredients().size()),
+                    new FluidRecipeIndex<>(unavailable, BarrelRecipe::fluid, recipe -> recipe.ingredients().size()));
         }
     }
 
     public BarrelRecipes(AddonPlugin plugin) {
-        super(plugin, "kaleidoscope_tavern:barrel_recipes", "tavern barrel recipes", new Index(Map.of()));
+        super(plugin, "kaleidoscope_tavern:barrel_recipes", "tavern barrel recipes", new Index(Map.of(), List.of(), List.of()));
     }
 
     @Override
@@ -33,8 +35,17 @@ public final class BarrelRecipes extends ItemRecipeCatalog<BarrelRecipe, BarrelR
     @Override
     protected Index compile(Map<Key, BarrelRecipe> source, IngredientSelectors selectors) {
         Map<String, BarrelRecipe> result = new LinkedHashMap<>();
-        for (BarrelRecipe recipe : source.values()) result.put(recipe.id(), resolve(recipe, selectors));
-        return new Index(result);
+        List<BarrelRecipe> active = new ArrayList<>();
+        List<BarrelRecipe> unavailable = new ArrayList<>();
+        for (BarrelRecipe recipe : source.values()) {
+            // Keep the old ID for already ageing barrels, but never start a new batch with absent inputs.
+            var resolved = resolve(recipe, selectors);
+            result.put(recipe.id(), resolved);
+            if (selectors.available(recipe.result()) && !resolved.carriers().isEmpty()
+                    && resolved.ingredients().stream().noneMatch(Set::isEmpty)) active.add(resolved);
+            else unavailable.add(resolved);
+        }
+        return new Index(result, active, unavailable);
     }
 
     static BarrelRecipe resolve(BarrelRecipe source,Function<String,List<String>> tags) {
@@ -51,6 +62,14 @@ public final class BarrelRecipes extends ItemRecipeCatalog<BarrelRecipe, BarrelR
         return null;
     }
 
+    /** Missing outputs or carriers are not a failed brew. Leave the sealed inputs intact. */
+    public boolean unavailable(String fluid, List<String> ingredients) {
+        for (var recipe : index().unavailable().candidates(fluid, ingredients.size())) {
+            if (recipe.matches(fluid, ingredients)) return true;
+        }
+        return false;
+    }
+
     public BarrelRecipe get(String id) { return index().byId().get(id); }
-    public Collection<BarrelRecipe> all() { return index().byId().values(); }
+    public Collection<BarrelRecipe> all() { return index().active(); }
 }

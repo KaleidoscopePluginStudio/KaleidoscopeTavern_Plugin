@@ -11,6 +11,23 @@ public final class BarrelFermentation {
     public boolean open = true;
     BrewOrigin origin = BrewOrigin.UNKNOWN;
 
+    // Zero means an unseeded clock, including saves written before this field existed.
+    private int ticksToCheck;
+
+    int ticksToCheck() { return ticksToCheck; }
+
+    void restoreClock(int ticks) {
+        ticksToCheck = ticks >= 1 && ticks <= INTERVAL ? ticks : 0;
+    }
+
+    boolean tickLoaded(int positionHash) {
+        // Folia world time can repeat or skip between block entity ticks. Stagger only the first check.
+        if (ticksToCheck == 0) ticksToCheck = 1 + Math.floorMod(positionHash, INTERVAL);
+        if (--ticksToCheck != 0) return false;
+        ticksToCheck = INTERVAL;
+        return true;
+    }
+
     void seal(String brewer) {
         if (open && quality == 0) origin = new BrewOrigin(brewer, 0);
         open = false;
@@ -36,6 +53,7 @@ public final class BarrelFermentation {
         if (quality > 0) return false;
         origin = BrewOrigin.UNKNOWN;
         open = true;
+        ticksToCheck = 0;
         return true;
     }
     public boolean accelerate() { return accelerate(false); }
@@ -43,5 +61,5 @@ public final class BarrelFermentation {
         if(quality<=0 || quality>=6) return false;
         quality=maximum?6:quality+1;remaining=quality>=6?-1:unitTime*quality;return true;
     }
-    public void reset() { quality = 0; remaining = -1; unitTime = 2400; origin = BrewOrigin.UNKNOWN; }
+    public void reset() { ticksToCheck = 0; quality = 0; remaining = -1; unitTime = 2400; origin = BrewOrigin.UNKNOWN; }
 }

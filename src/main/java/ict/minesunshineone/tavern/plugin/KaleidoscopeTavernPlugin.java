@@ -246,7 +246,7 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
         return java.util.List.of("barrel", "barrel_part", "pressing_tub", "bar_cabinet", "grape_crop");
     }
 
-    @Override protected int requiredLibApiLevel() { return 7; }
+    @Override protected int requiredLibApiLevel() { return 8; }
     @Override protected int bstatsPluginId() { return 36050; }
     @Override
     protected net.kaleidoscope.lib.plugin.KaleidoscopeUpdateChecker.ReleaseTarget updateCheckTarget() {
@@ -345,6 +345,7 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
         catch(java.io.IOException error){throw new IllegalStateException("Cannot migrate Tavern consumption guards; original configuration retained",error);}
         super.onEnable();
         if (!isEnabled()) return;
+        ict.minesunshineone.tavern.crop.GrapeShapes.registerCrops(this);
         manage(net.kaleidoscope.lib.block.ClientShapes.instance().register(this,
                 ict.minesunshineone.tavern.block.behavior.TapBehavior.class,
                 ict.minesunshineone.tavern.block.behavior.GrapeCropBehavior.class,
@@ -437,6 +438,8 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
         tapSources = new TapSources(this);
         registerManagedParser(barrelRecipes);
         registerManagedParser(barrelFluids);
+        net.kaleidoscope.lib.plugin.IntegrationStatus.register(this, "液体容器", barrelFluids::sharingStatus);
+        net.kaleidoscope.lib.plugin.IntegrationStatus.register(this, "酿造", () -> "酒桶配方 " + barrelRecipes.all().size() + "，酒头接收器 " + tapSinks.size());
         registerManagedParser(cocktailIngredients);
         registerManagedParser(pressingRecipes);
         registerManagedParser(tapSources);

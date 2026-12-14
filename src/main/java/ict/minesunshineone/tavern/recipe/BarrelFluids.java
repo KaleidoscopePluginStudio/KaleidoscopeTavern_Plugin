@@ -1,47 +1,128 @@
 package ict.minesunshineone.tavern.recipe;
 
-import net.kaleidoscope.lib.plugin.RetainingSectionParser;
-
-import net.kaleidoscope.lib.plugin.AddonPlugin;
-import net.momirealms.craftengine.core.pack.Pack;
-import net.momirealms.craftengine.core.plugin.config.*;
-import net.momirealms.craftengine.core.plugin.config.lifecycle.*;
-import net.momirealms.craftengine.core.util.Key;
 import java.nio.file.Path;
-import java.util.*;
-import java.util.function.Consumer;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import net.kaleidoscope.lib.plugin.AddonPlugin;
+import net.kaleidoscope.lib.plugin.RetainingSectionParser;
+import net.kaleidoscope.lib.recipe.AvailableIngredients;
+import net.kaleidoscope.lib.recipe.FluidContainers;
+import net.kaleidoscope.lib.recipe.RecipeHub;
+import net.momirealms.craftengine.core.pack.CachedConfigSection;
+import net.momirealms.craftengine.core.pack.Pack;
+import net.momirealms.craftengine.core.plugin.config.ConfigSection;
+import net.momirealms.craftengine.core.plugin.config.lifecycle.LoadingStage;
+import net.momirealms.craftengine.core.plugin.config.lifecycle.LoadingStages;
+import net.momirealms.craftengine.core.util.Key;
 
-/** Container mappings are CE data, including other addons' liquids that can become vinegar. */
+/** Local CE mappings take precedence over live, optional providers. Never rewrite an operator's pack. */
 public final class BarrelFluids extends RetainingSectionParser {
-    public record Container(String fluid, String filled, String empty, int amount) {
-        public Container { if (amount < 1 || amount > 4000) throw new IllegalArgumentException("Fluid container amount must be 1..4000 mB"); }
+    private static final int CAPACITY = 4000;
+    public record Container(String fluid, String filled, String empty, int amount) implements FluidContainers.Container {
+        public Container { if (amount < 1 || amount > CAPACITY) throw new IllegalArgumentException("Fluid container amount must be 1..4000 mB"); }
     }
+    private record View(List<FluidContainers.Mapping> shared, FluidContainers<Container> index, int imported, int unavailable) { }
+
     private final AddonPlugin plugin;
     private final LoadingStage stage = new LoadingStage("tavern fluid containers");
-    private final Map<String, Container> pending = new LinkedHashMap<>();
-    private volatile List<Container> containers = List.of();
-    private boolean failed;
+    private final List<Container> pending = new ArrayList<>();
+    private final Set<String> disabled = new HashSet<>();
+    private List<Container> accepted = List.of();
+    private Set<String> excluded = Set.of();
+    private List<Container> local = List.of();
+    private volatile View active;
+
     public BarrelFluids(AddonPlugin plugin) { this.plugin = plugin; }
     @Override public Key type() { return Key.of("kaleidoscope_tavern:barrel_fluids"); }
     @Override public String[] sectionId() { return new String[]{type().asString()}; }
     @Override public LoadingStage loadingStage() { return stage; }
     @Override public List<LoadingStage> dependencies() { return List.of(LoadingStages.ITEM); }
     @Override public int count() { return pending.size(); }
-    @Override public void preProcess() { pending.clear(); clearIdToPath(); failed = false; }
-    @Override public void setErrorHandler(Consumer<ResourceException> handler) { super.setErrorHandler(error -> { failed = true; handler.accept(error); }); }
-    @Override protected void parseSection(Pack pack, Path path, Key id, ConfigSection data) {
+    @Override public void preProcess() { pending.clear(); clearIdToPath(); }
+    @Override public void clearConfigs() { super.clearConfigs(); disabled.clear(); }
 
-        pending.put(id.asString(), new Container(data.getNonNullIdentifier("fluid").asString(), id.asString(), data.getNonNullIdentifier("empty").asString(), data.getInt("amount", 1000)));
+    @Override public void addConfig(CachedConfigSection section) {
+        // The parent removes literal opt-outs before CE parses the section. Don't reimport those IDs.
+        section.config().values().forEach((id, raw) -> {
+            if (raw instanceof Map<?, ?> data && Boolean.FALSE.equals(data.get("enable"))) {
+                disabled.add(Key.withDefaultNamespace(id, section.pack().namespace()).asString());
+            }
+        });
+        super.addConfig(section);
     }
+
+    @Override protected void parseSection(Pack pack, Path path, Key id, ConfigSection data) {
+        Container value = new Container(data.getNonNullIdentifier("fluid").asString(), id.asString(),
+                data.getNonNullIdentifier("empty").asString(), data.getInt("amount", 1000));
+        if (legacyDefault(value)) {
+            idToPath.remove(id);
+            return;
+        }
+        pending.add(value);
+    }
+
+    // Old managed files may still be present alongside .new files, even with orphaned CE items.
+    // Only these exact stock tuples moved to their provider, not arbitrary mappings in that namespace.
+    static boolean legacyDefault(Container value) {
+        return value.amount == 1000 && value.empty.equals("minecraft:bucket") && value.filled.equals(value.fluid + "_bucket")
+                && switch (value.fluid) {
+                    case "kaleidoscope_grilling:canola_oil", "kaleidoscope_grilling:secret_chili_oil",
+                            "kaleidoscope_grilling:premium_chili_oil" -> true;
+                    default -> false;
+                };
+    }
+
     @Override public void postProcess() {
-        if (!failed) containers = List.copyOf(pending.values());
-        else plugin.getLogger().warning("CE barrel fluid reload failed; retaining previous containers.");
+        if (loadFailed()) plugin.getLogger().warning("CE barrel fluid reload failed; retaining previous containers.");
+        publish(AvailableIngredients.ce(ignored -> List.of()));
     }
-    public Container filled(String item) { return containers.stream().filter(value -> value.filled.equals(item)).findFirst().orElse(null); }
-    public Container empty(String item, String fluid, int amount) { return containers.stream().filter(value -> value.empty.equals(item) && value.fluid.equals(fluid) && value.amount <= amount).findFirst().orElse(null); }
-    public boolean container(String item) { return containers.stream().anyMatch(value -> value.empty.equals(item) || value.filled.equals(item)); }
-    public List<Container> all() { return containers; }
-    public Container byFluid(String fluid) { return containers.stream().filter(value -> value.fluid.equals(fluid)).findFirst().orElse(null); }
+
+    synchronized void publish(AvailableIngredients items) {
+        if (!loadFailed()) {
+            accepted = List.copyOf(pending);
+            var reserved = new HashSet<>(disabled);
+            for (Container value : accepted) reserved.add(value.filled);
+            excluded = Set.copyOf(reserved);
+        }
+        // Missing items disable only that entry, not the other containers. Retry on every CE reload.
+        local = accepted.stream().filter(value -> value.available(items)).toList();
+        active = merge(FluidContainers.shared());
+        RecipeHub.invalidateRecipes();
+    }
+
+    private View merge(List<FluidContainers.Mapping> shared) {
+        var merged = new ArrayList<>(local);
+        for (var value : shared) {
+            if (value.amount() <= CAPACITY && !excluded.contains(value.filled())) {
+                merged.add(new Container(value.fluid(), value.filled(), value.empty(), value.amount()));
+            }
+        }
+        return new View(shared, new FluidContainers<>(merged), merged.size() - local.size(), accepted.size() - local.size());
+    }
+
+    // CE parser order is unspecified. Rebuild only when a provider publishes or closes, never per tick.
+    private View view() {
+        View current = active;
+        if (current != null && current.shared == FluidContainers.shared()) return current;
+        synchronized (this) {
+            var shared = FluidContainers.shared();
+            if (active == null || active.shared != shared) active = merge(shared);
+            return active;
+        }
+    }
+
+    public String sharingStatus() {
+        View current = view();
+        return "可用 " + current.index.all().size() + "，其中共享 " + current.imported + "，缺失物品停用 " + current.unavailable;
+    }
+    public Container filled(String item) { return view().index.filled(item); }
+    public Container empty(String item, String fluid, int amount) { return view().index.empty(item, fluid, amount); }
+    public boolean container(String item) { return view().index.container(item); }
+    public List<Container> all() { return view().index.all(); }
+    public Container byFluid(String fluid) { return view().index.byFluid(fluid); }
     public String iconForFluid(String fluid) {
         Container match = byFluid(fluid);
         if (match != null) return match.filled();
