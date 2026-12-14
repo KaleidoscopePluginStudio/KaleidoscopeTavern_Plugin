@@ -245,6 +245,12 @@ plugins/CraftEngine/resources/kaleidoscope_tavern/
 | 📋 **告示板与黑板** `board_anchor` / `*_sandwich_board` / `chalkboard` | 方块：`kaleidoscope_tavern:board_anchor`；家具：`kaleidoscope_tavern:text_board` / `chalkboard`；物品：`kaleidoscope_tavern:sandwich_board` | `board_anchor`: `waterlogged`(bool) | 支持 14 种花饰立式招牌与多格拼接墙面黑板编辑文字（附带对应掉落容器 `board_anchor` / `text_board` / `chalkboard_group`）。 |
 | 🖼️ **挂画（14 幅）** `*_painting` | 默认配置使用 `furniture_item`（`ground`/`wall`/`ceiling` 三变体）；同时注册固体方块行为 `kaleidoscope_tavern:source_painting` | `source_painting`: `face`, `facing`, `waterlogged` | 收录星空、蒙娜丽莎、神奈川冲浪里等 14 幅装饰画作，支持地板/墙面/天花板摆放。 |
 
+**垂灯资源包兼容。** 三种垂灯的上半格默认共用 `kaleidoscope_tavern:block/deco/yellow_pendant_lamp/top`。`lamp_axis=x` 使用 `kaleidoscope_tavern/yellow_pendant_lamp_top_ew`（Y 轴旋转 90°），`lamp_axis=z` 使用 `kaleidoscope_tavern/yellow_pendant_lamp_top_ns`（不旋转）。这样 6 个上半格外观只需 2 个 `higher_tripwire` 槽；下半格仍分色、亮度 13，只有下半格掉落物品。上下格都不阻挡移动。
+
+- 统一修改吊索几何：编辑 `models/block/deco/pendant_lamp/top.json`。三个原有的 `*_pendant_lamp/top.json` 路径继续可用，默认继承同一几何并各自指定纹理和粒子。
+- 单独修改某一款：在 `configuration/furniture/decorations.yml` 将其两个 `half=upper` 的 `auto_state` 改为标量 `higher_tripwire` 或分配各自唯一的 ID，`model.path` 改为对应款式的 `.../<款式>_pendant_lamp/top`，保留上述旋转。不同模型不能使用相同的共享 ID。每拆出一款需额外 2 个槽。
+- 启动迁移会检查本地各款上半模型、方块纹理和元数据。检测到非默认资源时，只将仍完全匹配默认共享配置的相关上半格拆回独立外观，保留自定义文件和已修改的外观配置。若资源仅由外部资源包提供，插件无法检查其内容，需手动拆分；恢复默认资源后可手动合并。
+
 ### 4. 葡萄栽培与野生葡萄藤
 
 | 方块 | 行为 Key | 当前状态属性 | 关键参数与说明 |
@@ -253,6 +259,12 @@ plugins/CraftEngine/resources/kaleidoscope_tavern/
 | 🍇 **带藤葡萄架** `grapevine_trellis` / `ice_grapevine_trellis` / `gold_grapevine_trellis` | `kaleidoscope_tavern:trellis` | **`variant`**（10 态：`single_0..3`, `north_south`, `east_west`, `six_direction`, `cross_north_south`, `cross_east_west`, `cross_up_down`）, `waterlogged`(bool) | 参数：`crop`（下方结果方块）、`chance`（默认 `0.25`）、以及可选温度加成 `cold_below: 0.15` / `hot_above: 1.0` + `boosted_chance: 0.8`。 |
 | 🫐 **葡萄串作物** `grape_crop` / `ice_grape_crop` / `gold_grape_crop` | `kaleidoscope_tavern:grape_crop` | `age`(int `0..5`) | 参数：`fruit`、`light_requirement`(0)、`bone_meal_age_bonus`（1–2）、`chance` 及可选温区加成；成熟收割掉落对应葡萄并有 30% 概率额外掉落 `green_grape`。 |
 | 🌿 **野生葡萄藤** `wild_grapevine` / `wild_grapevine_plant` | `kaleidoscope_tavern:wild_grapevine` | `wild_grapevine`: `age`, `sheared`；`wild_grapevine_plant`: 单状态 | 参数：`head`、`body`、`chance`(0.15)；自然生成由 `worldgen/grapes.yml` 控制。 |
+
+### 5. 服务端形状与原版客户端
+
+- 服务端龙头的选取、碰撞、支撑使用同一盒。朝北为 `(5,5,6)–(11,13,16)`（单位 1/16 格），其余朝向水平旋转，开关与含水不改变几何。葡萄架沿连接轴组合杆件，碰撞与支撑宽 4、选取宽 8；交叉处不是整格包围盒。
+- 龙头和葡萄架的默认载体是 `barrier`（含水态保留 `waterlogged=true`），外观由 `entity_renderer` 绘制。原版客户端仍按整格预测碰撞和选取，可能被模型外的空隙挡住。改成 `higher_tripwire` 会失去客户端碰撞和含水能力，还可能因穿入服务端实心部分而被纠正位置。
+- 垂灯保留 `higher_tripwire`（`tripwire[attached=false]`）：原版客户端无碰撞，选取范围是每格底部 `Y=0..8` 的整片，不能覆盖整根吊索。服务端使用上下半格各自的定向选取盒。资源包模型或服务端形状本身不能改变原版客户端的物理和射线判定。
 
 ---
 

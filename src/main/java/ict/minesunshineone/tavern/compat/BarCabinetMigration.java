@@ -14,8 +14,12 @@ import java.util.zip.ZipInputStream;
 /** Keep legacy furniture IDs/controllers while moving owned cabinets and stools to block placement. */
 public final class BarCabinetMigration {
     private static final String FILE="configuration/furniture/decorations.yml";
-    private static final Set<String> LAMP_MODELS=Set.of("bell_pendant_lamp","yellow_pendant_lamp","blue_pendant_lamp").stream()
-            .flatMap(name->java.util.stream.Stream.of("top","bottom").map(part->"resourcepack/assets/kaleidoscope_tavern/models/block/deco/"+name+"/"+part+".json"))
+    private static final String ASSETS = "resourcepack/assets/kaleidoscope_tavern/";
+    private static final Set<String> LAMPS = Set.of("bell_pendant_lamp", "yellow_pendant_lamp", "blue_pendant_lamp");
+    private static final Set<String> LAMP_MODELS=LAMPS.stream()
+            .flatMap(name->java.util.stream.Stream.of("top","bottom").map(part->ASSETS+"models/block/deco/"+name+"/"+part+".json"))
+            .collect(java.util.stream.Collectors.toUnmodifiableSet());
+    private static final Set<String> LAMP_TEXTURES = LAMPS.stream().map(name -> ASSETS + "textures/block/deco/" + name + ".png")
             .collect(java.util.stream.Collectors.toUnmodifiableSet());
     private static final List<String> IDS=ids();
     private static List<String> ids() {
@@ -31,14 +35,40 @@ public final class BarCabinetMigration {
         String definitions=null;var models=new LinkedHashMap<String,byte[]>();
         try(var zip=new ZipInputStream(bundle)) {
             java.util.zip.ZipEntry entry;
-            while((entry=zip.getNextEntry())!=null)if(entry.getName().equals(FILE)||LAMP_MODELS.contains(entry.getName())) {
+            while((entry=zip.getNextEntry())!=null)if(entry.getName().equals(FILE)||LAMP_MODELS.contains(entry.getName())||LAMP_TEXTURES.contains(entry.getName())) {
                 byte[] bytes=zip.readNBytes(8_388_609);if(bytes.length>8_388_608)throw new IOException("Oversized cabinet migration template");
                 if(entry.getName().equals(FILE))definitions=new String(bytes,StandardCharsets.UTF_8);else models.put(entry.getName(),bytes);
             }
         }
         if(definitions==null)throw new IOException("Missing cabinet migration template in pack.zip");
-        return apply(pack,definitions)+assets(pack,models);
+        var separate = separateLampTops(pack.toRealPath(), models);
+        models.keySet().removeAll(LAMP_TEXTURES);
+        return apply(pack,definitions,separate)+assets(pack,models);
     }
+    // ContentInstaller can update stock YAML while preserving a locally edited model or PNG.
+    // A shared visual state cannot represent two models, so split only stock upper appearances.
+    private static Set<String> separateLampTops(Path root, Map<String,byte[]> bundle) throws IOException {
+        var separate = new HashSet<String>();
+        for (String lamp : LAMPS) {
+            String top = ASSETS + "models/block/deco/" + lamp + "/top.json";
+            String texture = ASSETS + "textures/block/deco/" + lamp + ".png";
+            for (String name : List.of(top, texture)) {
+                Path file = root.resolve(name);
+                if (!Files.exists(file)) continue; // A slim pack may provide assets externally.
+                file = file.toRealPath();
+                if (!file.startsWith(root)) throw new IOException("Pendant asset points outside pack");
+                byte[] stock = bundle.get(name);
+                if (stock == null || Files.size(file) != stock.length || !Arrays.equals(stock, Files.readAllBytes(file))
+                        || Files.exists(root.resolve(name + ".mcmeta"))) {
+                    separate.add(lamp);
+                    break;
+                }
+            }
+        }
+        if (separate.contains("yellow_pendant_lamp")) return LAMPS;
+        return separate;
+    }
+
     static int assets(Path pack,Map<String,byte[]> models)throws IOException{
         Path root=pack.toRealPath();int changed=0;
         for(var entry:models.entrySet()){
@@ -60,6 +90,9 @@ public final class BarCabinetMigration {
         return changed;
     }
     static int apply(Path pack,String template) throws IOException {
+        return apply(pack, template, Set.of());
+    }
+    private static int apply(Path pack,String template,Set<String> separate) throws IOException {
         Path root=pack.toRealPath(),logical=root.resolve(FILE).normalize();
         if(!logical.startsWith(root))throw new IOException("Cabinet path escapes content pack");
         if(!Files.exists(logical))return 0;
@@ -104,6 +137,18 @@ public final class BarCabinetMigration {
                 }
             }
             if(id.endsWith("_pendant_lamp")){
+                String lamp = id.substring(id.indexOf(':') + 1);
+                if (!lamp.equals("yellow_pendant_lamp") && separate.contains(lamp)) {
+                    for (String axis : List.of("x", "z")) {
+                        String appearance = "states.appearances.lamp_axis=" + axis + ",half=upper";
+                        String target = block + "." + appearance;
+                        if (!current.contains(target) || !Objects.equals(value(current.get(target)), value(defaultBlock.get(appearance)))) continue;
+                        current.set(target + ".auto_state", "higher_tripwire");
+                        current.set(target + ".model.path", "kaleidoscope_tavern:block/deco/" + lamp + "/top");
+                        changed = true;
+                        migrated++;
+                    }
+                }
                 var templates=defaultBlock.getConfigurationSection("states.variants");
                 for(String state:templates.getKeys(false)){
                     String target=block+".states.variants."+state+".settings";int level=templates.getInt(state+".settings.luminance");

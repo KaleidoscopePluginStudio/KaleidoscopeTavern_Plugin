@@ -6678,18 +6678,22 @@ blocks:
             path: kaleidoscope_tavern:block/deco/bell_pendant_lamp/bottom
             y: 90
         lamp_axis=x,half=upper:
-          auto_state: higher_tripwire
+          auto_state:
+            type: higher_tripwire
+            id: kaleidoscope_tavern/yellow_pendant_lamp_top_ew
           model:
-            path: kaleidoscope_tavern:block/deco/bell_pendant_lamp/top
+            path: kaleidoscope_tavern:block/deco/yellow_pendant_lamp/top
             y: 90
         lamp_axis=z,half=lower:
           auto_state: higher_tripwire
           model:
             path: kaleidoscope_tavern:block/deco/bell_pendant_lamp/bottom
         lamp_axis=z,half=upper:
-          auto_state: higher_tripwire
+          auto_state:
+            type: higher_tripwire
+            id: kaleidoscope_tavern/yellow_pendant_lamp_top_ns
           model:
-            path: kaleidoscope_tavern:block/deco/bell_pendant_lamp/top
+            path: kaleidoscope_tavern:block/deco/yellow_pendant_lamp/top
       variants:
         lamp_axis=x,half=lower:
           appearance: lamp_axis=x,half=lower
@@ -6842,18 +6846,22 @@ blocks:
             path: kaleidoscope_tavern:block/deco/blue_pendant_lamp/bottom
             y: 90
         lamp_axis=x,half=upper:
-          auto_state: higher_tripwire
+          auto_state:
+            type: higher_tripwire
+            id: kaleidoscope_tavern/yellow_pendant_lamp_top_ew
           model:
-            path: kaleidoscope_tavern:block/deco/blue_pendant_lamp/top
+            path: kaleidoscope_tavern:block/deco/yellow_pendant_lamp/top
             y: 90
         lamp_axis=z,half=lower:
           auto_state: higher_tripwire
           model:
             path: kaleidoscope_tavern:block/deco/blue_pendant_lamp/bottom
         lamp_axis=z,half=upper:
-          auto_state: higher_tripwire
+          auto_state:
+            type: higher_tripwire
+            id: kaleidoscope_tavern/yellow_pendant_lamp_top_ns
           model:
-            path: kaleidoscope_tavern:block/deco/blue_pendant_lamp/top
+            path: kaleidoscope_tavern:block/deco/yellow_pendant_lamp/top
       variants:
         lamp_axis=x,half=lower:
           appearance: lamp_axis=x,half=lower

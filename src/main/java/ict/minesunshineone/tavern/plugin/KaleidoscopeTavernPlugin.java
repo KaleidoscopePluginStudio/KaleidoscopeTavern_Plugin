@@ -246,7 +246,7 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
         return java.util.List.of("barrel", "barrel_part", "pressing_tub", "bar_cabinet", "grape_crop");
     }
 
-    @Override protected int requiredLibApiLevel() { return 5; }
+    @Override protected int requiredLibApiLevel() { return 6; }
     protected String recipeHubTitle() { return "森罗酒馆"; }
     protected java.util.List<String> recipeHubDescription() {
         return java.util.List.of("酒桶酿造、压榨桶踩踏、调酒器摇制与龙头采集");
@@ -337,6 +337,10 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
         catch(java.io.IOException error){throw new IllegalStateException("Cannot migrate Tavern consumption guards; original configuration retained",error);}
         super.onEnable();
         if (!isEnabled()) return;
+        manage(net.kaleidoscope.lib.block.ClientShapes.instance().register(this,
+                ict.minesunshineone.tavern.block.behavior.TapBehavior.class,
+                ict.minesunshineone.tavern.block.behavior.TrellisBehavior.class,
+                ict.minesunshineone.tavern.block.behavior.PendantLampBehavior.class));
         recipeDiscovery = new net.kaleidoscope.lib.recipe.SourceRecipeDiscovery(this, namespace());
         getServer().getPluginManager().registerEvents(recipeDiscovery, this);
         itemLabels=new ict.minesunshineone.tavern.compat.ItemLabels(this);itemLabels.start();
