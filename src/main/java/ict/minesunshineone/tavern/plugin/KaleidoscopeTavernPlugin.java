@@ -246,7 +246,15 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
         return java.util.List.of("barrel", "barrel_part", "pressing_tub", "bar_cabinet", "grape_crop");
     }
 
-    @Override protected int requiredLibApiLevel() { return 6; }
+    @Override protected int requiredLibApiLevel() { return 7; }
+    @Override protected int bstatsPluginId() { return 36050; }
+    @Override
+    protected net.kaleidoscope.lib.plugin.KaleidoscopeUpdateChecker.ReleaseTarget updateCheckTarget() {
+        return new net.kaleidoscope.lib.plugin.KaleidoscopeUpdateChecker.ReleaseTarget(
+                "森罗物语 · 酒馆",
+                "KaleidoscopePluginStudio/KaleidoscopeTavern_Plugin",
+                "https://www.minebbs.com/resources/kaleidoscope-tavern.19363/");
+    }
     protected String recipeHubTitle() { return "森罗酒馆"; }
     protected java.util.List<String> recipeHubDescription() {
         return java.util.List.of("酒桶酿造、压榨桶踩踏、调酒器摇制与龙头采集");
@@ -339,6 +347,8 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
         if (!isEnabled()) return;
         manage(net.kaleidoscope.lib.block.ClientShapes.instance().register(this,
                 ict.minesunshineone.tavern.block.behavior.TapBehavior.class,
+                ict.minesunshineone.tavern.block.behavior.GrapeCropBehavior.class,
+                ict.minesunshineone.tavern.block.behavior.WildGrapevineBehavior.class,
                 ict.minesunshineone.tavern.block.behavior.TrellisBehavior.class,
                 ict.minesunshineone.tavern.block.behavior.PendantLampBehavior.class));
         recipeDiscovery = new net.kaleidoscope.lib.recipe.SourceRecipeDiscovery(this, namespace());

@@ -1,0 +1,92 @@
+# Reserve exact CE cache keys before allocating new terrain models.
+reserve:
+  tripwire:
+    - 'higher_tripwire[id=kaleidoscope_tavern/yellow_pendant_lamp_top_ew]'
+    - 'higher_tripwire[id=kaleidoscope_tavern/yellow_pendant_lamp_top_ns]'
+    - 'kaleidoscope_tavern:bell_pendant_lamp[appearance=lamp_axis=x,half=lower]'
+    - 'kaleidoscope_tavern:bell_pendant_lamp[appearance=lamp_axis=z,half=lower]'
+    - 'kaleidoscope_tavern:blue_pendant_lamp[appearance=lamp_axis=x,half=lower]'
+    - 'kaleidoscope_tavern:blue_pendant_lamp[appearance=lamp_axis=z,half=lower]'
+    - 'kaleidoscope_tavern:gold_grape_crop[appearance=kaleidoscope_tavern:block/plant/gold_grape_crop/stage0]'
+    - 'kaleidoscope_tavern:gold_grape_crop[appearance=kaleidoscope_tavern:block/plant/gold_grape_crop/stage1]'
+    - 'kaleidoscope_tavern:gold_grape_crop[appearance=kaleidoscope_tavern:block/plant/gold_grape_crop/stage2]'
+    - 'kaleidoscope_tavern:gold_grape_crop[appearance=kaleidoscope_tavern:block/plant/gold_grape_crop/stage3]'
+    - 'kaleidoscope_tavern:gold_grape_crop[appearance=kaleidoscope_tavern:block/plant/gold_grape_crop/stage4]'
+    - 'kaleidoscope_tavern:gold_grape_crop[appearance=kaleidoscope_tavern:block/plant/gold_grape_crop/stage5]'
+    - 'kaleidoscope_tavern:grape_crop[appearance=kaleidoscope_tavern:block/plant/grape_crop/stage0]'
+    - 'kaleidoscope_tavern:grape_crop[appearance=kaleidoscope_tavern:block/plant/grape_crop/stage1]'
+    - 'kaleidoscope_tavern:grape_crop[appearance=kaleidoscope_tavern:block/plant/grape_crop/stage2]'
+    - 'kaleidoscope_tavern:grape_crop[appearance=kaleidoscope_tavern:block/plant/grape_crop/stage3]'
+    - 'kaleidoscope_tavern:grape_crop[appearance=kaleidoscope_tavern:block/plant/grape_crop/stage4]'
+    - 'kaleidoscope_tavern:grape_crop[appearance=kaleidoscope_tavern:block/plant/grape_crop/stage5]'
+    - 'kaleidoscope_tavern:ice_grape_crop[appearance=kaleidoscope_tavern:block/plant/ice_grape_crop/stage0]'
+    - 'kaleidoscope_tavern:ice_grape_crop[appearance=kaleidoscope_tavern:block/plant/ice_grape_crop/stage1]'
+    - 'kaleidoscope_tavern:ice_grape_crop[appearance=kaleidoscope_tavern:block/plant/ice_grape_crop/stage2]'
+    - 'kaleidoscope_tavern:ice_grape_crop[appearance=kaleidoscope_tavern:block/plant/ice_grape_crop/stage3]'
+    - 'kaleidoscope_tavern:ice_grape_crop[appearance=kaleidoscope_tavern:block/plant/ice_grape_crop/stage4]'
+    - 'kaleidoscope_tavern:ice_grape_crop[appearance=kaleidoscope_tavern:block/plant/ice_grape_crop/stage5]'
+    - 'kaleidoscope_tavern:wild_grapevine[appearance=kaleidoscope_tavern:block/plant/wild_grapevine]'
+    - 'kaleidoscope_tavern:wild_grapevine_plant'
+    - 'kaleidoscope_tavern:yellow_pendant_lamp[appearance=lamp_axis=x,half=lower]'
+    - 'kaleidoscope_tavern:yellow_pendant_lamp[appearance=lamp_axis=z,half=lower]'
+entries:
+  - file: configuration/crop/crops.yml
+    block: kaleidoscope_tavern:grapevine_trellis
+    group: trellis
+    pool: non_tintable_leaves
+    models:
+      kaleidoscope_tavern:block/plant/grapevine_trellis/cross_east_west/dry: kaleidoscope_tavern:block/plant/grapevine_trellis/cross_east_west
+      kaleidoscope_tavern:block/plant/grapevine_trellis/cross_north_south/dry: kaleidoscope_tavern:block/plant/grapevine_trellis/cross_north_south
+      kaleidoscope_tavern:block/plant/grapevine_trellis/cross_up_down/dry: kaleidoscope_tavern:block/plant/grapevine_trellis/cross_up_down
+      kaleidoscope_tavern:block/plant/grapevine_trellis/east_west/dry: kaleidoscope_tavern:block/plant/grapevine_trellis/east_west
+      kaleidoscope_tavern:block/plant/grapevine_trellis/north_south/dry: kaleidoscope_tavern:block/plant/grapevine_trellis/north_south
+      kaleidoscope_tavern:block/plant/grapevine_trellis/single_stage0/dry: kaleidoscope_tavern:block/plant/grapevine_trellis/single_stage0
+      kaleidoscope_tavern:block/plant/grapevine_trellis/six_direction/dry: kaleidoscope_tavern:block/plant/grapevine_trellis/six_direction
+      kaleidoscope_tavern:block/plant/grapevine_trellis/single_stage1/dry: kaleidoscope_tavern:block/plant/grapevine_trellis/single_stage1
+      kaleidoscope_tavern:block/plant/grapevine_trellis/single_stage2/dry: kaleidoscope_tavern:block/plant/grapevine_trellis/single_stage2
+      kaleidoscope_tavern:block/plant/grapevine_trellis/single_stage3/dry: kaleidoscope_tavern:block/plant/grapevine_trellis/single_stage3
+
+  - file: configuration/crop/crops.yml
+    block: kaleidoscope_tavern:ice_grapevine_trellis
+    group: trellis
+    pool: non_tintable_leaves
+    models:
+      kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_east_west/dry: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_east_west
+      kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_north_south/dry: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_north_south
+      kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_up_down/dry: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_up_down
+      kaleidoscope_tavern:block/plant/ice_grapevine_trellis/east_west/dry: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/east_west
+      kaleidoscope_tavern:block/plant/ice_grapevine_trellis/north_south/dry: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/north_south
+      kaleidoscope_tavern:block/plant/ice_grapevine_trellis/single_stage0/dry: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/single_stage0
+      kaleidoscope_tavern:block/plant/ice_grapevine_trellis/six_direction/dry: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/six_direction
+      kaleidoscope_tavern:block/plant/ice_grapevine_trellis/single_stage1/dry: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/single_stage1
+      kaleidoscope_tavern:block/plant/ice_grapevine_trellis/single_stage2/dry: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/single_stage2
+      kaleidoscope_tavern:block/plant/ice_grapevine_trellis/single_stage3/dry: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/single_stage3
+
+  - file: configuration/crop/crops.yml
+    block: kaleidoscope_tavern:gold_grapevine_trellis
+    group: trellis
+    pool: non_tintable_leaves
+    models:
+      kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_east_west/dry: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_east_west
+      kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_north_south/dry: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_north_south
+      kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_up_down/dry: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_up_down
+      kaleidoscope_tavern:block/plant/gold_grapevine_trellis/east_west/dry: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/east_west
+      kaleidoscope_tavern:block/plant/gold_grapevine_trellis/north_south/dry: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/north_south
+      kaleidoscope_tavern:block/plant/gold_grapevine_trellis/single_stage0/dry: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/single_stage0
+      kaleidoscope_tavern:block/plant/gold_grapevine_trellis/six_direction/dry: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/six_direction
+      kaleidoscope_tavern:block/plant/gold_grapevine_trellis/single_stage1/dry: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/single_stage1
+      kaleidoscope_tavern:block/plant/gold_grapevine_trellis/single_stage2/dry: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/single_stage2
+      kaleidoscope_tavern:block/plant/gold_grapevine_trellis/single_stage3/dry: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/single_stage3
+
+  - file: configuration/crop/crops.yml
+    block: kaleidoscope_tavern:trellis
+    group: trellis
+    pool: non_tintable_leaves
+    models:
+      kaleidoscope_tavern:block/plant/trellis/cross_east_west/dry: kaleidoscope_tavern:block/plant/trellis/cross_east_west
+      kaleidoscope_tavern:block/plant/trellis/cross_north_south/dry: kaleidoscope_tavern:block/plant/trellis/cross_north_south
+      kaleidoscope_tavern:block/plant/trellis/cross_up_down/dry: kaleidoscope_tavern:block/plant/trellis/cross_up_down
+      kaleidoscope_tavern:block/plant/trellis/east_west/dry: kaleidoscope_tavern:block/plant/trellis/east_west
+      kaleidoscope_tavern:block/plant/trellis/north_south/dry: kaleidoscope_tavern:block/plant/trellis/north_south
+      kaleidoscope_tavern:block/plant/trellis/single/dry: kaleidoscope_tavern:block/plant/trellis/single
+      kaleidoscope_tavern:block/plant/trellis/six_direction/dry: kaleidoscope_tavern:block/plant/trellis/six_direction
