@@ -293,6 +293,9 @@ blocks:
       resistance: 6
       push_reaction: immoveable
       item: kaleidoscope_tavern:tap
+      is_suffocating: false
+      is_view_blocking: false
+      particle: show:kaleidoscope_tavern/tap/close
       sounds:
         break: minecraft:block.metal.break
         step: minecraft:block.metal.step
@@ -320,80 +323,80 @@ blocks:
           default: false
       appearances:
         facing=north,open=false,waterlogged=false:
-          auto_state: higher_tripwire
-          model:
-            path: kaleidoscope_tavern:block/brew/tap/close
-            y: 0
+          state: minecraft:barrier
+          entity_renderer:
+            item: show:kaleidoscope_tavern/tap/close
+            yaw: 180
         facing=north,open=false,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
           entity_renderer:
             item: show:kaleidoscope_tavern/tap/close
             yaw: 180
         facing=north,open=true,waterlogged=false:
-          auto_state: higher_tripwire
-          model:
-            path: kaleidoscope_tavern:block/brew/tap/open
-            y: 0
+          state: minecraft:barrier
+          entity_renderer:
+            item: show:kaleidoscope_tavern/tap/open
+            yaw: 180
         facing=north,open=true,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
           entity_renderer:
             item: show:kaleidoscope_tavern/tap/open
             yaw: 180
         facing=east,open=false,waterlogged=false:
-          auto_state: higher_tripwire
-          model:
-            path: kaleidoscope_tavern:block/brew/tap/close
-            y: 90
+          state: minecraft:barrier
+          entity_renderer:
+            item: show:kaleidoscope_tavern/tap/close
+            yaw: 270
         facing=east,open=false,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
           entity_renderer:
             item: show:kaleidoscope_tavern/tap/close
             yaw: 270
         facing=east,open=true,waterlogged=false:
-          auto_state: higher_tripwire
-          model:
-            path: kaleidoscope_tavern:block/brew/tap/open
-            y: 90
+          state: minecraft:barrier
+          entity_renderer:
+            item: show:kaleidoscope_tavern/tap/open
+            yaw: 270
         facing=east,open=true,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
           entity_renderer:
             item: show:kaleidoscope_tavern/tap/open
             yaw: 270
         facing=south,open=false,waterlogged=false:
-          auto_state: higher_tripwire
-          model:
-            path: kaleidoscope_tavern:block/brew/tap/close
-            y: 180
+          state: minecraft:barrier
+          entity_renderer:
+            item: show:kaleidoscope_tavern/tap/close
+            yaw: 0
         facing=south,open=false,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
           entity_renderer:
             item: show:kaleidoscope_tavern/tap/close
             yaw: 0
         facing=south,open=true,waterlogged=false:
-          auto_state: higher_tripwire
-          model:
-            path: kaleidoscope_tavern:block/brew/tap/open
-            y: 180
+          state: minecraft:barrier
+          entity_renderer:
+            item: show:kaleidoscope_tavern/tap/open
+            yaw: 0
         facing=south,open=true,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
           entity_renderer:
             item: show:kaleidoscope_tavern/tap/open
             yaw: 0
         facing=west,open=false,waterlogged=false:
-          auto_state: higher_tripwire
-          model:
-            path: kaleidoscope_tavern:block/brew/tap/close
-            y: 270
+          state: minecraft:barrier
+          entity_renderer:
+            item: show:kaleidoscope_tavern/tap/close
+            yaw: 90
         facing=west,open=false,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
           entity_renderer:
             item: show:kaleidoscope_tavern/tap/close
             yaw: 90
         facing=west,open=true,waterlogged=false:
-          auto_state: higher_tripwire
-          model:
-            path: kaleidoscope_tavern:block/brew/tap/open
-            y: 270
+          state: minecraft:barrier
+          entity_renderer:
+            item: show:kaleidoscope_tavern/tap/open
+            yaw: 90
         facing=west,open=true,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
           entity_renderer:

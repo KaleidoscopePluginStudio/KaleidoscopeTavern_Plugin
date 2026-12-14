@@ -44,6 +44,7 @@ blocks:
       fire_spread_chance: 0
       instrument: guitar
       use_shape_for_light_occlusion: false
+      particle: show:kaleidoscope_tavern/plant/grapevine_trellis/single_stage0
       tags:
         - minecraft:climbable
     behavior:
@@ -71,11 +72,7 @@ blocks:
           default: false
       appearances:
         kaleidoscope_tavern:block/plant/grapevine_trellis/cross_east_west/dry:
-          auto_state:
-            type: note_block
-            id: kaleidoscope_tavern/trellis_dry
-          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
-          transparent: true
+          state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/grapevine_trellis/cross_east_west
             yaw: 0
@@ -85,11 +82,7 @@ blocks:
             item: show:kaleidoscope_tavern/plant/grapevine_trellis/cross_east_west
             yaw: 0
         kaleidoscope_tavern:block/plant/grapevine_trellis/cross_north_south/dry:
-          auto_state:
-            type: note_block
-            id: kaleidoscope_tavern/trellis_dry
-          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
-          transparent: true
+          state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/grapevine_trellis/cross_north_south
             yaw: 0
@@ -99,11 +92,7 @@ blocks:
             item: show:kaleidoscope_tavern/plant/grapevine_trellis/cross_north_south
             yaw: 0
         kaleidoscope_tavern:block/plant/grapevine_trellis/cross_up_down/dry:
-          auto_state:
-            type: note_block
-            id: kaleidoscope_tavern/trellis_dry
-          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
-          transparent: true
+          state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/grapevine_trellis/cross_up_down
             yaw: 0
@@ -113,11 +102,7 @@ blocks:
             item: show:kaleidoscope_tavern/plant/grapevine_trellis/cross_up_down
             yaw: 0
         kaleidoscope_tavern:block/plant/grapevine_trellis/east_west/dry:
-          auto_state:
-            type: note_block
-            id: kaleidoscope_tavern/trellis_dry
-          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
-          transparent: true
+          state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/grapevine_trellis/east_west
             yaw: 0
@@ -127,11 +112,7 @@ blocks:
             item: show:kaleidoscope_tavern/plant/grapevine_trellis/east_west
             yaw: 0
         kaleidoscope_tavern:block/plant/grapevine_trellis/north_south/dry:
-          auto_state:
-            type: note_block
-            id: kaleidoscope_tavern/trellis_dry
-          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
-          transparent: true
+          state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/grapevine_trellis/north_south
             yaw: 0
@@ -141,11 +122,7 @@ blocks:
             item: show:kaleidoscope_tavern/plant/grapevine_trellis/north_south
             yaw: 0
         kaleidoscope_tavern:block/plant/grapevine_trellis/single_stage0/dry:
-          auto_state:
-            type: note_block
-            id: kaleidoscope_tavern/trellis_dry
-          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
-          transparent: true
+          state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/grapevine_trellis/single_stage0
             yaw: 0
@@ -155,11 +132,7 @@ blocks:
             item: show:kaleidoscope_tavern/plant/grapevine_trellis/single_stage0
             yaw: 0
         kaleidoscope_tavern:block/plant/grapevine_trellis/six_direction/dry:
-          auto_state:
-            type: note_block
-            id: kaleidoscope_tavern/trellis_dry
-          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
-          transparent: true
+          state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/grapevine_trellis/six_direction
             yaw: 0
@@ -169,11 +142,7 @@ blocks:
             item: show:kaleidoscope_tavern/plant/grapevine_trellis/six_direction
             yaw: 0
         kaleidoscope_tavern:block/plant/grapevine_trellis/single_stage1/dry:
-          auto_state:
-            type: note_block
-            id: kaleidoscope_tavern/trellis_dry
-          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
-          transparent: true
+          state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/grapevine_trellis/single_stage1
             yaw: 0
@@ -183,11 +152,7 @@ blocks:
             item: show:kaleidoscope_tavern/plant/grapevine_trellis/single_stage1
             yaw: 0
         kaleidoscope_tavern:block/plant/grapevine_trellis/single_stage2/dry:
-          auto_state:
-            type: note_block
-            id: kaleidoscope_tavern/trellis_dry
-          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
-          transparent: true
+          state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/grapevine_trellis/single_stage2
             yaw: 0
@@ -197,11 +162,7 @@ blocks:
             item: show:kaleidoscope_tavern/plant/grapevine_trellis/single_stage2
             yaw: 0
         kaleidoscope_tavern:block/plant/grapevine_trellis/single_stage3/dry:
-          auto_state:
-            type: note_block
-            id: kaleidoscope_tavern/trellis_dry
-          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
-          transparent: true
+          state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/grapevine_trellis/single_stage3
             yaw: 0
@@ -396,6 +357,7 @@ blocks:
       fire_spread_chance: 0
       instrument: guitar
       use_shape_for_light_occlusion: false
+      particle: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/single_stage0
     behavior:
       type: kaleidoscope_tavern:trellis
       crop: kaleidoscope_tavern:ice_grape_crop
@@ -423,11 +385,7 @@ blocks:
           default: false
       appearances:
         kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_east_west/dry:
-          auto_state:
-            type: note_block
-            id: kaleidoscope_tavern/trellis_dry
-          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
-          transparent: true
+          state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/cross_east_west
             yaw: 0
@@ -437,11 +395,7 @@ blocks:
             item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/cross_east_west
             yaw: 0
         kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_north_south/dry:
-          auto_state:
-            type: note_block
-            id: kaleidoscope_tavern/trellis_dry
-          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
-          transparent: true
+          state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/cross_north_south
             yaw: 0
@@ -451,11 +405,7 @@ blocks:
             item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/cross_north_south
             yaw: 0
         kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_up_down/dry:
-          auto_state:
-            type: note_block
-            id: kaleidoscope_tavern/trellis_dry
-          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
-          transparent: true
+          state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/cross_up_down
             yaw: 0
@@ -465,11 +415,7 @@ blocks:
             item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/cross_up_down
             yaw: 0
         kaleidoscope_tavern:block/plant/ice_grapevine_trellis/east_west/dry:
-          auto_state:
-            type: note_block
-            id: kaleidoscope_tavern/trellis_dry
-          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
-          transparent: true
+          state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/east_west
             yaw: 0
@@ -479,11 +425,7 @@ blocks:
             item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/east_west
             yaw: 0
         kaleidoscope_tavern:block/plant/ice_grapevine_trellis/north_south/dry:
-          auto_state:
-            type: note_block
-            id: kaleidoscope_tavern/trellis_dry
-          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
-          transparent: true
+          state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/north_south
             yaw: 0
@@ -493,11 +435,7 @@ blocks:
             item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/north_south
             yaw: 0
         kaleidoscope_tavern:block/plant/ice_grapevine_trellis/single_stage0/dry:
-          auto_state:
-            type: note_block
-            id: kaleidoscope_tavern/trellis_dry
-          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
-          transparent: true
+          state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/single_stage0
             yaw: 0
@@ -507,11 +445,7 @@ blocks:
             item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/single_stage0
             yaw: 0
         kaleidoscope_tavern:block/plant/ice_grapevine_trellis/six_direction/dry:
-          auto_state:
-            type: note_block
-            id: kaleidoscope_tavern/trellis_dry
-          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
-          transparent: true
+          state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/six_direction
             yaw: 0
@@ -521,11 +455,7 @@ blocks:
             item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/six_direction
             yaw: 0
         kaleidoscope_tavern:block/plant/ice_grapevine_trellis/single_stage1/dry:
-          auto_state:
-            type: note_block
-            id: kaleidoscope_tavern/trellis_dry
-          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
-          transparent: true
+          state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/single_stage1
             yaw: 0
@@ -535,11 +465,7 @@ blocks:
             item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/single_stage1
             yaw: 0
         kaleidoscope_tavern:block/plant/ice_grapevine_trellis/single_stage2/dry:
-          auto_state:
-            type: note_block
-            id: kaleidoscope_tavern/trellis_dry
-          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
-          transparent: true
+          state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/single_stage2
             yaw: 0
@@ -549,11 +475,7 @@ blocks:
             item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/single_stage2
             yaw: 0
         kaleidoscope_tavern:block/plant/ice_grapevine_trellis/single_stage3/dry:
-          auto_state:
-            type: note_block
-            id: kaleidoscope_tavern/trellis_dry
-          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
-          transparent: true
+          state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/single_stage3
             yaw: 0
@@ -750,6 +672,7 @@ blocks:
       fire_spread_chance: 0
       instrument: guitar
       use_shape_for_light_occlusion: false
+      particle: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/single_stage0
     behavior:
       type: kaleidoscope_tavern:trellis
       crop: kaleidoscope_tavern:gold_grape_crop
@@ -777,11 +700,7 @@ blocks:
           default: false
       appearances:
         kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_east_west/dry:
-          auto_state:
-            type: note_block
-            id: kaleidoscope_tavern/trellis_dry
-          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
-          transparent: true
+          state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/cross_east_west
             yaw: 0
@@ -791,11 +710,7 @@ blocks:
             item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/cross_east_west
             yaw: 0
         kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_north_south/dry:
-          auto_state:
-            type: note_block
-            id: kaleidoscope_tavern/trellis_dry
-          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
-          transparent: true
+          state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/cross_north_south
             yaw: 0
@@ -805,11 +720,7 @@ blocks:
             item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/cross_north_south
             yaw: 0
         kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_up_down/dry:
-          auto_state:
-            type: note_block
-            id: kaleidoscope_tavern/trellis_dry
-          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
-          transparent: true
+          state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/cross_up_down
             yaw: 0
@@ -819,11 +730,7 @@ blocks:
             item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/cross_up_down
             yaw: 0
         kaleidoscope_tavern:block/plant/gold_grapevine_trellis/east_west/dry:
-          auto_state:
-            type: note_block
-            id: kaleidoscope_tavern/trellis_dry
-          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
-          transparent: true
+          state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/east_west
             yaw: 0
@@ -833,11 +740,7 @@ blocks:
             item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/east_west
             yaw: 0
         kaleidoscope_tavern:block/plant/gold_grapevine_trellis/north_south/dry:
-          auto_state:
-            type: note_block
-            id: kaleidoscope_tavern/trellis_dry
-          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
-          transparent: true
+          state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/north_south
             yaw: 0
@@ -847,11 +750,7 @@ blocks:
             item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/north_south
             yaw: 0
         kaleidoscope_tavern:block/plant/gold_grapevine_trellis/single_stage0/dry:
-          auto_state:
-            type: note_block
-            id: kaleidoscope_tavern/trellis_dry
-          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
-          transparent: true
+          state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/single_stage0
             yaw: 0
@@ -861,11 +760,7 @@ blocks:
             item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/single_stage0
             yaw: 0
         kaleidoscope_tavern:block/plant/gold_grapevine_trellis/six_direction/dry:
-          auto_state:
-            type: note_block
-            id: kaleidoscope_tavern/trellis_dry
-          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
-          transparent: true
+          state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/six_direction
             yaw: 0
@@ -875,11 +770,7 @@ blocks:
             item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/six_direction
             yaw: 0
         kaleidoscope_tavern:block/plant/gold_grapevine_trellis/single_stage1/dry:
-          auto_state:
-            type: note_block
-            id: kaleidoscope_tavern/trellis_dry
-          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
-          transparent: true
+          state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/single_stage1
             yaw: 0
@@ -889,11 +780,7 @@ blocks:
             item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/single_stage1
             yaw: 0
         kaleidoscope_tavern:block/plant/gold_grapevine_trellis/single_stage2/dry:
-          auto_state:
-            type: note_block
-            id: kaleidoscope_tavern/trellis_dry
-          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
-          transparent: true
+          state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/single_stage2
             yaw: 0
@@ -903,11 +790,7 @@ blocks:
             item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/single_stage2
             yaw: 0
         kaleidoscope_tavern:block/plant/gold_grapevine_trellis/single_stage3/dry:
-          auto_state:
-            type: note_block
-            id: kaleidoscope_tavern/trellis_dry
-          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
-          transparent: true
+          state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/single_stage3
             yaw: 0
@@ -1104,6 +987,7 @@ blocks:
       fire_spread_chance: 0
       instrument: guitar
       use_shape_for_light_occlusion: false
+      particle: kaleidoscope_tavern:trellis
     behavior:
       type: kaleidoscope_tavern:trellis
       planting:
@@ -1142,11 +1026,7 @@ blocks:
           default: false
       appearances:
         kaleidoscope_tavern:block/plant/trellis/cross_east_west/dry:
-          auto_state:
-            type: note_block
-            id: kaleidoscope_tavern/trellis_dry
-          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
-          transparent: true
+          state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/trellis/cross_east_west
             yaw: 0
@@ -1156,11 +1036,7 @@ blocks:
             item: show:kaleidoscope_tavern/plant/trellis/cross_east_west
             yaw: 0
         kaleidoscope_tavern:block/plant/trellis/cross_north_south/dry:
-          auto_state:
-            type: note_block
-            id: kaleidoscope_tavern/trellis_dry
-          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
-          transparent: true
+          state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/trellis/cross_north_south
             yaw: 0
@@ -1170,11 +1046,7 @@ blocks:
             item: show:kaleidoscope_tavern/plant/trellis/cross_north_south
             yaw: 0
         kaleidoscope_tavern:block/plant/trellis/cross_up_down/dry:
-          auto_state:
-            type: note_block
-            id: kaleidoscope_tavern/trellis_dry
-          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
-          transparent: true
+          state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/trellis/cross_up_down
             yaw: 0
@@ -1184,11 +1056,7 @@ blocks:
             item: show:kaleidoscope_tavern/plant/trellis/cross_up_down
             yaw: 0
         kaleidoscope_tavern:block/plant/trellis/east_west/dry:
-          auto_state:
-            type: note_block
-            id: kaleidoscope_tavern/trellis_dry
-          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
-          transparent: true
+          state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/trellis/east_west
             yaw: 0
@@ -1198,11 +1066,7 @@ blocks:
             item: show:kaleidoscope_tavern/plant/trellis/east_west
             yaw: 0
         kaleidoscope_tavern:block/plant/trellis/north_south/dry:
-          auto_state:
-            type: note_block
-            id: kaleidoscope_tavern/trellis_dry
-          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
-          transparent: true
+          state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/trellis/north_south
             yaw: 0
@@ -1212,11 +1076,7 @@ blocks:
             item: show:kaleidoscope_tavern/plant/trellis/north_south
             yaw: 0
         kaleidoscope_tavern:block/plant/trellis/single/dry:
-          auto_state:
-            type: note_block
-            id: kaleidoscope_tavern/trellis_dry
-          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
-          transparent: true
+          state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/trellis/single
             yaw: 0
@@ -1226,11 +1086,7 @@ blocks:
             item: show:kaleidoscope_tavern/plant/trellis/single
             yaw: 0
         kaleidoscope_tavern:block/plant/trellis/six_direction/dry:
-          auto_state:
-            type: note_block
-            id: kaleidoscope_tavern/trellis_dry
-          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
-          transparent: true
+          state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/trellis/six_direction
             yaw: 0
