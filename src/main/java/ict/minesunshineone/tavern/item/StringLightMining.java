@@ -129,9 +129,15 @@ public final class StringLightMining implements Listener, AutoCloseable {
                         return;
                     }
                     super.write(context, outcome.packet(), promise);
-                    if (outcome.appendProxy() && use == current && !current.ended) {
+                    if (current == null || use != current || current.ended) return;
+                    if (outcome.appendProxy()) {
+                        // A section can expose the real lamp before we put the proxy back.
                         context.write(packets.update(current.nativePos, current.proxy));
-                        context.write(current.light);
+                        refreshLight(current, false);
+                    } else if (outcome.packet() != packet && !current.singleRefreshed) {
+                        // Subsequent single replacements only repeat the identical proxy.
+                        current.singleRefreshed = true;
+                        refreshLight(current, false);
                     }
                 }
             };
@@ -145,7 +151,7 @@ public final class StringLightMining implements Listener, AutoCloseable {
         final World world;
         final Location anchor;
         final BlockPos point;
-        final Object nativePos, rawState, proxy, light;
+        final Object nativePos, rawState, proxy, initialLight;
         final long generation, activation;
         final LightMiningState state;
         final Object placement;
@@ -154,6 +160,8 @@ public final class StringLightMining implements Listener, AutoCloseable {
         volatile Visuals baseline;
         volatile boolean ended, targetAlive = true, wireStarted, wireFinished;
         volatile ScheduledTask task;
+        boolean singleRefreshed; // channel loop only
+        volatile boolean proxyLightPending;
 
         Use(Viewer viewer, BukkitFurniture furniture, StringLightsController controller, ImmutableBlockState block, Resources resources, boolean dropAllowed) {
             this.dropAllowed = dropAllowed;
@@ -170,7 +178,7 @@ public final class StringLightMining implements Listener, AutoCloseable {
             this.rawId = BlockStateUtils.blockStateToId(this.rawState);
             this.baseline = visual(this.rawState);
             this.proxy = block.<Boolean>get(block.getProperty("waterlogged")) ? resources.wet : resources.dry;
-            this.light = packets.lighting(this.anchor);
+            this.initialLight = packets.lighting(this.anchor);
             this.generation = plugin.contentGeneration();
             this.activation = plugin.activation();
             this.state = new LightMiningState(this.world.getGameTime(), viewer.player.getPing());
@@ -417,7 +425,7 @@ public final class StringLightMining implements Listener, AutoCloseable {
             use.wireStarted = true;
             hitboxes(use, false, viewer.context::write);
             viewer.context.write(packets.update(use.nativePos, use.proxy));
-            viewer.context.write(use.light);
+            viewer.context.write(use.initialLight);
             viewer.context.flush();
         } catch (RuntimeException | LinkageError error) {
             report(error);
@@ -639,6 +647,9 @@ public final class StringLightMining implements Listener, AutoCloseable {
         if (use.wireStarted && context != null && playing(viewer)) {
             try {
                 context.write(packets.update(use.nativePos, use.baseline.forClient(viewer.user.clientCustomBlockEnabled())));
+                if (show || !use.targetAlive) {
+                    refreshLight(use, true);
+                }
                 if (show && use.targetAlive) {
                     hitboxes(use, true, context::write);
                 }
@@ -648,6 +659,28 @@ public final class StringLightMining implements Listener, AutoCloseable {
                 context.flush();
             }
         }
+    }
+
+    // Called on the channel loop. Only the entity owner may sample lighting; the initial snapshot
+    // can already be stale (including unrelated lights in the same chunk). Coalesce proxy bursts.
+    private void refreshLight(Use use, boolean restoring) {
+        Viewer viewer = use.viewer;
+        if (closed || viewer.disposed || (!restoring && use.proxyLightPending)) return;
+        if (!restoring) use.proxyLightPending = true;
+        SafeScheduler.runEntityDelayed(plugin, viewer.player, () -> {
+            if (!restoring) use.proxyLightPending = false;
+            if (closed || viewer.disposed || !playing(viewer)) return;
+            Use current = viewer.use;
+            int x = use.point.x() >> 4, z = use.point.z() >> 4;
+            if (restoring) {
+                if (current != null && current.world == use.world
+                        && (current.point.x() >> 4) == x && (current.point.z() >> 4) == z) return;
+            } else if (current != use || use.ended) return;
+            Player player = viewer.player;
+            if (!player.isOnline() || player.getWorld() != use.world || !Bukkit.isOwnedByCurrentRegion(use.anchor)
+                    || !use.world.isChunkLoaded(x, z) || !player.isChunkSent(org.bukkit.Chunk.getChunkKey(x, z))) return;
+            viewer.user.sendPacket(packets.lighting(use.anchor), false);
+        }, 2L);
     }
 
     private void hitboxes(Use use, boolean show, Consumer<Object> sink) {

@@ -351,6 +351,7 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
                 ict.minesunshineone.tavern.block.behavior.GrapeCropBehavior.class,
                 ict.minesunshineone.tavern.block.behavior.WildGrapevineBehavior.class,
                 ict.minesunshineone.tavern.block.behavior.TrellisBehavior.class,
+                ict.minesunshineone.tavern.block.behavior.StepladderBehavior.class,
                 ict.minesunshineone.tavern.block.behavior.PendantLampBehavior.class));
         recipeDiscovery = new net.kaleidoscope.lib.recipe.SourceRecipeDiscovery(this, namespace());
         getServer().getPluginManager().registerEvents(recipeDiscovery, this);
