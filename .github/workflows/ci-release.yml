@@ -137,7 +137,7 @@ jobs:
             'Kaleidoscope Tavern' \
             "${{ steps.meta.outputs.version }}" \
             'pack.zip' \
-            '需先安装同版本 `KaleidoscopeCookeryPlugin` 与 `CraftEngine 26.11`；基础酒馆只安装一份；使用独立扩展时请保留本插件，移除重复提供基础酒馆的旧整合版。'
+            '需先安装同版本 `KaleidoscopeCookeryPlugin` 与 `CraftEngine`；基础酒馆只安装一份；使用独立扩展时请保留本插件，移除重复提供基础酒馆的旧整合版。'
 
       - name: Upload CI build artifacts
         uses: actions/upload-artifact@v4

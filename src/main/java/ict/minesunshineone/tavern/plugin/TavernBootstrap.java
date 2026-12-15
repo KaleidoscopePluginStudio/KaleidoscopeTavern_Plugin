@@ -10,9 +10,9 @@ public final class TavernBootstrap implements PluginBootstrap {
     public void bootstrap(BootstrapContext context) {
         // This call must live in the addon: an older core cannot know our minimum ABI.
         try {
-            net.kaleidoscope.lib.plugin.KaleidoscopeLibVersion.requireApiLevel(null, 6);
+            net.kaleidoscope.lib.plugin.KaleidoscopeLibVersion.requireApiLevel(null, 9);
         } catch (NoClassDefFoundError | NoSuchMethodError missingApi) {
-            throw new IllegalStateException("请先更新 KaleidoscopeCookeryPlugin（需要 kaleidoscope-lib API >= 6）", missingApi);
+            throw new IllegalStateException("请先更新 KaleidoscopeCookeryPlugin（需要 kaleidoscope-lib API >= 9）", missingApi);
         }
         SourceDataBootstrap.register(context, "source-data.zip", "tavern_source");
     }

@@ -104,7 +104,8 @@ public final class BottleDispenser implements Listener,AutoCloseable {
             if(receiver==null)return;committed=true;
             try{
                 DrinkController.publish(target.getLocation(),previous,target.getBlockData());
-                world.playBlockSound(new Vec3d(pos.x()+.5,pos.y()+.5,pos.z()+.5),state.settings().sounds().placeSound());
+                var sound = net.kaleidoscope.lib.block.BlockSoundAccess.placeSound(state.settings().sounds());
+                if (sound != null) world.playBlockSound(new Vec3d(pos.x()+.5,pos.y()+.5,pos.z()+.5), sound);
                 net.momirealms.craftengine.bukkit.util.LevelUtils.sendGameEvent(target.getWorld(),null,GameEvent.BLOCK_PLACE,target.getLocation().toVector());
             }catch(RuntimeException|LinkageError notification){plugin.getLogger().log(java.util.logging.Level.WARNING,"Bottle placed but its notification failed; committed result retained",notification);}
         }finally{if(!closed&&plugin.isEnabled()&&owned(origin))cue(origin,facing,committed);}
