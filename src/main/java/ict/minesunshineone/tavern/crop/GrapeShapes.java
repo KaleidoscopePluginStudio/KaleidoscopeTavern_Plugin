@@ -16,6 +16,13 @@ import java.util.*;
 public final class GrapeShapes implements Listener, AutoCloseable {
     private final NativeShapeBindings bindings = new NativeShapeBindings();
 
+    public static void registerCrops(org.bukkit.plugin.Plugin owner) {
+        // Keep the original grape bonus for all three cultivars, without treating hanging fruit as field crops.
+        for (String id : List.of("grape_crop", "ice_grape_crop", "gold_grape_crop")) {
+            net.kaleidoscope.lib.block.CropRegistry.registerAge(owner, "kaleidoscope_tavern:" + id, 5, false, true);
+        }
+    }
+
     @EventHandler(priority = EventPriority.MONITOR)
     public synchronized void reload(CraftEngineReloadEvent event) {
         close();

@@ -21,6 +21,9 @@ import net.momirealms.craftengine.core.item.component.DataComponentKeys;
 import net.momirealms.craftengine.core.item.network.*;
 import net.momirealms.craftengine.core.item.processor.NetworkItemProcessor;
 import net.momirealms.craftengine.core.plugin.CraftEngine;
+import net.momirealms.craftengine.core.plugin.gui.category.Category;
+import net.momirealms.craftengine.core.plugin.gui.category.ItemBrowserManager;
+import net.momirealms.craftengine.core.util.AdventureHelper;
 import net.momirealms.craftengine.core.util.Key;
 import org.bukkit.Bukkit;
 import org.bukkit.Registry;
@@ -43,6 +46,7 @@ public final class DrinkTooltips implements NetworkItemProcessor, Listener, Auto
     private static final String YEAR = DrinkData.YEAR.toString();
     private static final String COLLECTION_NAME = DrinkData.COLLECTION_NAME.toString();
     private static final String ALT_COLLECTION_NAME = "kaleidoscope:collection_name";
+    private static final String UI_ICON_TAG = "kaleidoscope:ui_icon";
     private static final List<String> VANILLA_BOTTLE_KEYS = List.of(
             "water_bottle", "potion_bottle", "honey_bottle", "dragon_breath_bottle", "xp_bottle");
     private record Definition(boolean bottled, DrinkStyle style, List<DrinkLore> levels, List<Effect> levelFour) { }
@@ -54,16 +58,19 @@ public final class DrinkTooltips implements NetworkItemProcessor, Listener, Auto
         final Map<String, Definition> definitions;
         final Set<Key> relevantCustomIds;
         final Set<Key> sneakPlaceableIds;
+        final Map<Key, Set<JsonElement>> categoryIconNames;
         final Function<Effect, DrinkLore.Details> details;
         final Set<String> vanillaBottles;
         final Map<OriginKey, List<JsonElement>> origins = cache(128);
         final Map<Cocktail, DrinkLore> cocktails = cache(64);
 
         Snapshot(Map<String, Definition> definitions, Set<Key> relevantCustomIds, Set<Key> sneakPlaceableIds,
+                 Map<Key, Set<JsonElement>> categoryIconNames,
                  Function<Effect, DrinkLore.Details> details, Set<String> vanillaBottles) {
             this.definitions = Map.copyOf(definitions);
             this.relevantCustomIds = Set.copyOf(relevantCustomIds);
             this.sneakPlaceableIds = Set.copyOf(sneakPlaceableIds);
+            this.categoryIconNames = Map.copyOf(categoryIconNames);
             this.details = details;
             this.vanillaBottles = Set.copyOf(vanillaBottles);
         }
@@ -174,7 +181,93 @@ public final class DrinkTooltips implements NetworkItemProcessor, Listener, Auto
                 vanillaBottles.add(key);
             }
         }
-        if (!closed) snapshot = new Snapshot(result, relevantCustomIds, sneakPlaceableIds, details, vanillaBottles);
+        var categoryIconNames = collectCategoryIconNames(relevantCustomIds);
+        if (!closed) snapshot = new Snapshot(result, relevantCustomIds, sneakPlaceableIds, categoryIconNames, details, vanillaBottles);
+    }
+
+    private static Map<Key, Set<JsonElement>> collectCategoryIconNames(Set<Key> relevantCustomIds) {
+        if (relevantCustomIds.isEmpty()) return Map.of();
+        try {
+            ItemBrowserManager browser = CraftEngine.instance().itemBrowserManager();
+            if (browser == null) return Map.of();
+            var visited = new HashSet<Key>();
+            var queue = new ArrayDeque<Category>(browser.categories());
+            var map = new HashMap<Key, Set<JsonElement>>();
+            while (!queue.isEmpty()) {
+                Category category = queue.poll();
+                if (category == null || !visited.add(category.id())) continue;
+                Key icon = category.icon();
+                if (icon != null && relevantCustomIds.contains(icon)) {
+                    String rawName = category.displayName();
+                    if (rawName != null && !rawName.isBlank()) {
+                        JsonElement nameJson = AdventureHelper.componentToJsonElement(
+                                AdventureHelper.miniMessage().deserialize(rawName, ItemBuildContext.empty()));
+                        map.computeIfAbsent(icon, k -> new HashSet<>()).add(nameJson);
+                    }
+                }
+                List<String> members = category.members();
+                if (members != null) {
+                    for (String member : members) {
+                        if (member != null && !member.isEmpty() && member.charAt(0) == '#') {
+                            try {
+                                browser.byId(Key.of(member.substring(1))).ifPresent(queue::add);
+                            } catch (RuntimeException ignored) { }
+                        }
+                    }
+                }
+            }
+            return map;
+        } catch (RuntimeException | LinkageError unavailable) {
+            return Map.of();
+        }
+    }
+
+    private static boolean isUiIcon(Snapshot view, Key itemKey, Item item) {
+        if (item.getTagAsJava(PDC, UI_ICON_TAG) != null) return true;
+        Set<JsonElement> categoryNames = view.categoryIconNames.get(itemKey);
+        if (categoryNames == null || categoryNames.isEmpty()) return false;
+        if (item.getTagAsJava(PDC, QUALITY) != null
+                || item.getTagAsJava(PDC, BREWER) != null
+                || item.getTagAsJava(PDC, YEAR) != null) {
+            return false;
+        }
+        Optional<JsonElement> customName = item.customNameJson();
+        if (customName.isEmpty()) return false;
+        JsonElement actual = customName.get();
+        String actualPlain = extractPlainText(actual);
+        for (JsonElement expected : categoryNames) {
+            if (DrinkLore.same(expected, actual) || (!actualPlain.isEmpty() && actualPlain.equals(extractPlainText(expected)))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static String extractPlainText(JsonElement element) {
+        if (element == null) return "";
+        if (element.isJsonPrimitive()) return element.getAsString();
+        StringBuilder out = new StringBuilder();
+        appendPlainText(element, out);
+        return out.toString();
+    }
+
+    private static void appendPlainText(JsonElement element, StringBuilder out) {
+        if (element == null) return;
+        if (element.isJsonPrimitive()) {
+            out.append(element.getAsString());
+        } else if (element.isJsonObject()) {
+            var obj = element.getAsJsonObject();
+            if (obj.has("text") && obj.get("text").isJsonPrimitive()) {
+                out.append(obj.get("text").getAsString());
+            }
+            if (obj.has("extra")) {
+                appendPlainText(obj.get("extra"), out);
+            }
+        } else if (element.isJsonArray()) {
+            for (JsonElement child : element.getAsJsonArray()) {
+                appendPlainText(child, out);
+            }
+        }
     }
 
     private static DrinkStyle resolveStyle(String id, boolean bottled, boolean cocktail, boolean inBarrel,
@@ -258,6 +351,7 @@ public final class DrinkTooltips implements NetworkItemProcessor, Listener, Auto
                 return true;
             }
             if (!view.relevantCustomIds.contains(itemKey)) return false;
+            if (isUiIcon(view, itemKey, item)) return false;
             String id = itemKey.asString();
             var definition = view.definitions.get(id);
             boolean sneakPlaceable = view.sneakPlaceableIds.contains(itemKey);

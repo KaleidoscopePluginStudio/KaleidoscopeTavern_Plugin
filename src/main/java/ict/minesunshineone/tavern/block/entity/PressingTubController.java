@@ -85,12 +85,20 @@ public final class PressingTubController extends WorkstationController {
             return true;
         }
         if (tank.canExtract()) {
-            var mapping = tavern().barrelFluids().empty(Items.id(held), tank.fluid(), tank.amount());
+            if (CraftEngine.instance().isReloading()) return true;
+            String id = Items.id(held);
+            var mapping = tavern().barrelFluids().empty(id, tank.fluid(), tank.amount());
             ItemStack result = mapping == null ? null : Items.create(mapping.filled(), 1);
             if (result != null) {
                 String fluid=tank.fluid();int amount=tank.amount();
-                if(exchange(player,hand,result,()->tank.fluid().equals(fluid)&&tank.amount()==amount,()->tank.drain(mapping.amount())))
+                if (exchange(player, hand, result, () -> tank.fluid().equals(fluid) && tank.amount() == amount
+                        && !CraftEngine.instance().isReloading() && mapping.equals(tavern().barrelFluids().empty(id, fluid, amount)),
+                        () -> tank.drain(mapping.amount())))
                     sound("minecraft:item.bucket.fill", 1, 1);
+                return true;
+            }
+            if (mapping != null || "minecraft:bucket".equals(id) || tavern().barrelFluids().byFluid(tank.fluid()) == null) {
+                message(player, "液体容器暂不可用，已保留压榨桶内的液体");
                 return true;
             }
         } else if (tank.amount() > 0 && "minecraft:bucket".equals(Items.id(held))) {
@@ -118,7 +126,7 @@ public final class PressingTubController extends WorkstationController {
     public boolean press(double fallDistance) { return press(fallDistance, null); }
     public boolean press(double fallDistance, Player actor) {
         boolean tilted = blockEntity.blockState.get(blockEntity.blockState.<Boolean>getProperty("tilt"), false);
-        if (!owned() || !PressingTank.canPress(fallDistance, tilted)) return false;
+        if (!owned() || CraftEngine.instance().isReloading() || !PressingTank.canPress(fallDistance, tilted)) return false;
         ItemStack ingredient = stack();
         if (ingredient.isEmpty()) {
             feedback(tank.amount() > 0 ? "minecraft:block.slime_block.fall" : "minecraft:block.wood.fall", null);
@@ -230,11 +238,11 @@ public final class PressingTubController extends WorkstationController {
 
     /** Real-world CE bucket pickup (never Paper's simulation), after waterlogging has priority. */
     public Item takeBucket() {
-        if (!owned() || !tank.canExtract()) return Item.empty();
+        if (!owned() || CraftEngine.instance().isReloading() || !tank.canExtract()) return Item.empty();
         var mapping = tavern().barrelFluids().empty("minecraft:bucket", tank.fluid(), tank.amount());
         if (mapping == null || mapping.amount() != 1000) return Item.empty();
         Item item = Item.byId(net.momirealms.craftengine.core.util.Key.of(mapping.filled()));
-        if (item == null) return Item.empty();
+        if (item == null || item.isEmpty()) return Item.empty();
         tank.drain(1000); changed(); return item;
     }
     @Override public boolean insert(ItemStack item) { return add(item.asOne()) > 0; }

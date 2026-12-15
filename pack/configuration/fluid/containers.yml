@@ -1,3 +1,5 @@
+# Shared containers are supplied by their owners. Local mappings override the same filled item.
+# To exclude a shared item, declare its ID here with enable: false.
 kaleidoscope_tavern:barrel_fluids:
   minecraft:water_bucket:
     fluid: minecraft:water
@@ -22,13 +24,4 @@ kaleidoscope_tavern:barrel_fluids:
     empty: minecraft:bucket
   kaleidoscope_tavern:glow_berries_bucket:
     fluid: kaleidoscope_tavern:glow_berries_juice
-    empty: minecraft:bucket
-  kaleidoscope_grilling:canola_oil_bucket:
-    fluid: kaleidoscope_grilling:canola_oil
-    empty: minecraft:bucket
-  kaleidoscope_grilling:secret_chili_oil_bucket:
-    fluid: kaleidoscope_grilling:secret_chili_oil
-    empty: minecraft:bucket
-  kaleidoscope_grilling:premium_chili_oil_bucket:
-    fluid: kaleidoscope_grilling:premium_chili_oil
     empty: minecraft:bucket

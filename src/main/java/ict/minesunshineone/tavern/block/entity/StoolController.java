@@ -42,12 +42,17 @@ public class StoolController extends BlockEntityController implements SeatOwner 
     }
 
     public StoolController(BlockEntity entity, StoolSeats seats, SeatConfig config, Key model, StoolVariantExtension extension) {
+        this(entity, seats, config, model, extension, null, null);
+    }
+
+    public StoolController(BlockEntity entity, StoolSeats seats, SeatConfig config, Key model,
+                           StoolVariantExtension extension, Key idleModel, Key baseModel) {
         super(entity);
         this.seats = seats;
         this.config = config;
         this.extension = extension;
         this.seat = new BukkitSeat<>(this, config);
-        this.body = model == null ? null : new StoolBody(seats.plugin(), entity.pos, model);
+        this.body = model == null ? null : new StoolBody(seats.plugin(), entity.pos, model, idleModel, baseModel);
     }
 
     private boolean valid() {
@@ -142,7 +147,7 @@ public class StoolController extends BlockEntityController implements SeatOwner 
             if (!valid() || this.blockEntity.blockState != state || entity == null
                     || !Bukkit.isOwnedByCurrentRegion(entity) || !Bukkit.isOwnedByCurrentRegion(actor)
                     || !entity.isValid() || actor.getVehicle() != entity
-                    || !this.seats.track(entity, () -> this.dirty = true)) {
+                    || !this.seats.track(entity, this.blockEntity.pos, () -> this.dirty = true)) {
                 if (usedNative) {
                     destroyNativeSeat();
                 } else {
@@ -171,7 +176,8 @@ public class StoolController extends BlockEntityController implements SeatOwner 
         this.dirty = false;
         this.version = this.seats.version();
         Direction facing = resolveFacing(this.blockEntity.blockState);
-        float yaw = StoolBodyRules.facingYaw(facing);
+        float baseYaw = StoolBodyRules.facingYaw(facing);
+        float yaw = baseYaw;
         if (this.occupied) {
             org.bukkit.entity.Entity entity = this.seat.getSeatEntity();
             if (entity != null && Bukkit.isOwnedByCurrentRegion(entity) && entity.isValid()) {
@@ -193,7 +199,7 @@ public class StoolController extends BlockEntityController implements SeatOwner 
                 this.seats.destroy(old);
             }
         }
-        this.body.update(yaw, this.version);
+        this.body.update(baseYaw, yaw, this.occupied, this.version);
     }
 
     @Override

@@ -1359,15 +1359,9 @@ blocks:
       head: kaleidoscope_tavern:wild_grapevine
       body: kaleidoscope_tavern:wild_grapevine_plant
       chance: 0.15
-    states:
-      properties: {}
-      appearances:
-        kaleidoscope_tavern:block/plant/wild_grapevine_plant:
-          auto_state: tripwire
-          model: kaleidoscope_tavern:block/plant/wild_grapevine_plant
-      variants:
-        '':
-          appearance: kaleidoscope_tavern:block/plant/wild_grapevine_plant
+    state:
+      auto_state: tripwire
+      model: kaleidoscope_tavern:block/plant/wild_grapevine_plant
     loot:
       pools:
         - rolls: 1.0

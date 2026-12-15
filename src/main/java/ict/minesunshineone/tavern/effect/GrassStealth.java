@@ -1,5 +1,6 @@
 package ict.minesunshineone.tavern.effect;
 
+import net.kaleidoscope.lib.block.CropRegistry;
 import net.kaleidoscope.lib.plugin.RetainingSectionParser;
 
 import net.kaleidoscope.lib.effect.EffectEntities;
@@ -29,7 +30,8 @@ import java.util.function.Consumer;
 /** Authoritative plant/AI behavior and projection to clients with the optional renderer. */
 public final class GrassStealth extends RetainingSectionParser implements AutoCloseable {
     public static final String EFFECT="kaleidoscope_tavern:grass_stealth";
-    static final List<String> CROPS=List.of("#kaleidoscope:crop_blocks","kaleidoscope_grilling:canola_crop","kaleidoscope_grilling:houttuynia_crop","kaleidoscope_grilling:onion_crop","kaleidoscope_grilling:sweet_potato_crop","kaleidoscopecookery:rice_crop");
+    private static final Key CROP_TAG = Key.of("kaleidoscope:crop_blocks");
+    static final List<String> CROPS = List.of("#kaleidoscope:crop_blocks");
     record Selectors(Set<Key> ids,Set<Key> tags){ }
     private record Rules(Selectors plants,Selectors crops){ }
     private static final class Scope {
@@ -64,7 +66,20 @@ public final class GrassStealth extends RetainingSectionParser implements AutoCl
     private boolean plant(Block block,Rules rules){
         var data=block.getBlockData();var custom=CraftEngineBlocks.getCustomBlockState(block);
         if(custom!=null&&custom.isEmpty())return false;
-        if(custom!=null){var crop=custom.behavior().getFirst(CropBlockBehavior.class);boolean typed=crop!=null||matches(rules.crops,data,custom);if(typed){var age=crop==null?custom.getProperty("age"):crop.ageProperty;return age instanceof IntegerProperty integer&&custom.get(integer)==integer.max;}return matches(rules.plants,data,custom);}
+        if (custom != null) {
+            var registered = CropRegistry.find(custom);
+            if (registered != null && registered.fieldCrop() && rules.crops.tags.contains(CROP_TAG)) {
+                return registered.mature(custom);
+            }
+            boolean selected = matches(rules.crops, data, custom);
+            if (registered != null && selected) return registered.mature(custom);
+            var crop = custom.behavior().getFirst(CropBlockBehavior.class);
+            if (crop != null || selected) {
+                var age = crop == null ? custom.<Integer>getProperty("age") : crop.ageProperty;
+                return age instanceof IntegerProperty integer && custom.get(integer) == integer.max;
+            }
+            return matches(rules.plants, data, custom);
+        }
         boolean crop=EffectCompatBridge.INSTANCE.isCropBlock(BlockStateUtils.getBlockOwner(BlockStateUtils.blockDataToBlockState(data)));return eligible(crop,data instanceof Ageable age&&age.getAge()==age.getMaximumAge(),!crop&&matches(rules.plants,data,null));
     }
     private boolean current(LivingEntity actor,Rules rules){

@@ -78,7 +78,7 @@ final class DrinkLore {
 
     // Vanilla codecs may expand plain strings and add a component type. Match only those encoding
     // differences, descending no deeper than our own row. Extra styles, siblings and events are user data.
-    private static boolean same(JsonElement expected, JsonElement actual) {
+    static boolean same(JsonElement expected, JsonElement actual) {
         if (expected.equals(actual)) return true;
         if (actual == null) return false;
         if (expected.isJsonArray() && actual.isJsonArray()) {
