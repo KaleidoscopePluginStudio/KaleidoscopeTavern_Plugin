@@ -1,5 +1,6 @@
 package ict.minesunshineone.tavern.block.entity;
 
+import net.kaleidoscope.lib.block.WaterStates;
 import ict.minesunshineone.tavern.item.StringLightsItemBehavior;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import ict.minesunshineone.tavern.recipe.StringLightRules;
@@ -24,8 +25,6 @@ import net.momirealms.craftengine.core.world.context.InteractEntityContext;
 import net.momirealms.craftengine.libraries.antigrieflib.Flag;
 import net.momirealms.craftengine.libraries.nbt.CompoundTag;
 import net.momirealms.craftengine.proxy.minecraft.world.level.BlockGetterProxy;
-import net.momirealms.craftengine.proxy.minecraft.world.level.material.FluidStateProxy;
-import net.momirealms.craftengine.proxy.minecraft.world.level.material.FluidsProxy;
 import org.bukkit.*;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.Player;
@@ -71,8 +70,8 @@ public final class StringLightsController extends FurnitureController {
         if(furniture.sourceItem()==null)furniture.setSourceItem(source.copy());
         rollback = location.getBlock().getBlockData();
         var pos = new net.momirealms.craftengine.core.world.BlockPos(location.getBlockX(), location.getBlockY(), location.getBlockZ());
-        Object fluid = FluidStateProxy.INSTANCE.getType(BlockGetterProxy.INSTANCE.getFluidState(BukkitAdaptor.adapt(location.getWorld()).minecraftWorld(), LocationUtils.toBlockPos(pos)));
-        boolean wet = fluid == FluidsProxy.WATER || fluid == FluidsProxy.FLOWING_WATER;
+        boolean wet = WaterStates.isWater(BlockGetterProxy.INSTANCE.getFluidState(
+                BukkitAdaptor.adapt(location.getWorld()).minecraftWorld(), LocationUtils.toBlockPos(pos)));
         var state = definition.defaultState();
         Direction facing = Direction.valueOf(StringLightRules.facing(furniture.position().yRot).toUpperCase(Locale.ROOT));
         state = state.with(state.<Direction>getProperty("facing"), facing).with(state.<Boolean>getProperty("waterlogged"), wet);

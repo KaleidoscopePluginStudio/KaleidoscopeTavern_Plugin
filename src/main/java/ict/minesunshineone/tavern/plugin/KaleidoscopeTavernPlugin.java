@@ -246,7 +246,7 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
         return java.util.List.of("barrel", "barrel_part", "pressing_tub", "bar_cabinet", "grape_crop");
     }
 
-    @Override protected int requiredLibApiLevel() { return 8; }
+    @Override protected int requiredLibApiLevel() { return 9; }
     @Override protected int bstatsPluginId() { return 36050; }
     @Override
     protected net.kaleidoscope.lib.plugin.KaleidoscopeUpdateChecker.ReleaseTarget updateCheckTarget() {
