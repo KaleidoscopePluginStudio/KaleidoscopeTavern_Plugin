@@ -120,7 +120,10 @@ public final class WildVineWorldgen extends RetainingSectionParser implements Li
         return definition.defaultState().customBlockState().minecraftState();
     }
 
-    private boolean available() { return ready && !closed && plugin.isEnabled() && !CraftEngine.instance().isReloading(); }
+    private boolean available() {
+        return ready && !closed && plugin.isEnabled() && plugin.features().enabled("wild-grape-worldgen")
+                && !CraftEngine.instance().isReloading();
+    }
 
     private Object handle(String action, Object[] args) {
         if (!available()) return null;

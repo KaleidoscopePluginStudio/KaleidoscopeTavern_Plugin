@@ -53,7 +53,8 @@ final class DrinkLore {
         var guaranteed = new ArrayList<EffectTooltipText.Effect>();
         var oldCocktail = new ArrayList<Component>();
         for (Effect effect : profile) {
-            if (effect.probability() <= 0) continue;
+            if (effect.probability() <= 0 || !net.kaleidoscope.lib.recipe.GameplaySettings.effectAllowed(effect.id())
+                    || !net.kaleidoscope.lib.effect.EffectService.instance().effectEnabled(effect.id())) continue;
             Details details = lookup.apply(effect);
             effects.add(DrinkTooltipText.effect(effect, details.harmful(), details.instant()));
             // A chance effect must not contribute an unconditional attribute bonus.

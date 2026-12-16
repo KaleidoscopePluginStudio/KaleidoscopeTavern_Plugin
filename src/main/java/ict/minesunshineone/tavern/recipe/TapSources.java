@@ -3,6 +3,7 @@ package ict.minesunshineone.tavern.recipe;
 import net.kaleidoscope.lib.plugin.RetainingSectionParser;
 
 import net.kaleidoscope.lib.plugin.AddonPlugin;
+import net.kaleidoscope.lib.recipe.CraftingPolicy;
 import net.momirealms.craftengine.core.pack.Pack;
 import net.momirealms.craftengine.core.plugin.config.*;
 import net.momirealms.craftengine.core.plugin.config.lifecycle.*;
@@ -13,7 +14,10 @@ import java.util.function.Consumer;
 
 /** Source type drives its stateful rule; bottle output and particle choice remain CE content data. */
 public final class TapSources extends RetainingSectionParser {
-    public record Source(TapRules.Kind kind, String block, String item, boolean lavaDrip) { }
+    public record Source(TapRules.Kind kind, String block, String item, boolean lavaDrip) {
+        // The map key identifies the source block, not a recipe. Only gate newly filled bottles.
+        public boolean allowed() { return CraftingPolicy.allowedResult(item); }
+    }
     private final AddonPlugin plugin;
     private final LoadingStage stage = new LoadingStage("tavern tap sources");
     private final Map<String, Source> pending = new LinkedHashMap<>();

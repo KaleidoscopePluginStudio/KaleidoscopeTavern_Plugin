@@ -31,7 +31,8 @@ public final class CircularRackParticles implements Listener, AutoCloseable {
 
     public CircularRackParticles(KaleidoscopeTavernPlugin plugin) {
         this.plugin = plugin;
-        this.tickHandle = ClientTickService.register(plugin, () -> !this.closed && this.activeCount.get() > 0, this::tickPlayer);
+        this.tickHandle = ClientTickService.register(plugin, () -> !this.closed && this.activeCount.get() > 0
+                && plugin.features().enabled("rack-particles"), this::tickPlayer);
     }
 
     private static long chunk(int x, int z) { return (x & 0xffffffffL) | ((long) z << 32); }
@@ -79,6 +80,7 @@ public final class CircularRackParticles implements Listener, AutoCloseable {
     }
 
     private void tickPlayer(Player player) {
+        if (!plugin.features().enabled("rack-particles")) return;
         if (this.closed || this.activeCount.get() <= 0 || !this.plugin.isEnabled() || !Bukkit.isOwnedByCurrentRegion(player)) return;
         WorldState state = this.worlds.get(player.getWorld().getUID());
         if (state == null) return;

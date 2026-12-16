@@ -148,6 +148,7 @@ public final class TapController extends WorkstationController {
         var destination = world().getBlockAt(below.x(), below.y(), below.z());
         var receiver = receiver(Set.of(TavernIds.EMPTY_BOTTLE));
         if (receiver != null && receiver.dropped != null) receiver = null; // These source behaviors require a placed bottle.
+        if (receiver != null && !tavern().allowsBottling(rule)) return null;
         boolean vanilla=CraftEngineBlocks.getCustomBlockState(destination)==null;
         TapRules.Target target = receiver != null ? TapRules.Target.EMPTY_BOTTLE : vanilla&&destination.getType() == Material.CAULDRON ? TapRules.Target.EMPTY_CAULDRON
                 : vanilla&&destination.getType() == Material.WATER_CAULDRON ? TapRules.Target.WATER_CAULDRON : TapRules.Target.OTHER;
@@ -319,11 +320,11 @@ public final class TapController extends WorkstationController {
     private void tickOpen(){
         if (elapsed < EXTRACTION_TICKS) elapsed++;
         if (emptyTurn) {
-            if (elapsed % 2 == 0) world().spawnParticle(Particle.CLOUD, location().subtract(0, 0.25, 0), 1, 0.1, 0.1, 0.1, 0.01);
+            if (elapsed % 2 == 0 && plugin.features().enabled("tap-particles")) world().spawnParticle(Particle.CLOUD, location().subtract(0, 0.25, 0), 1, 0.1, 0.1, 0.1, 0.01);
             if (elapsed > 5) close();
             return;
         }
-        if (elapsed <= 5) {
+        if (elapsed <= 5 && plugin.features().enabled("tap-particles")) {
             world().spawnParticle(lavaDrip ? Particle.DRIPPING_LAVA : Particle.DRIPPING_WATER, location().subtract(0, 0.25, 0), 1);
         }
     }
@@ -380,7 +381,7 @@ public final class TapController extends WorkstationController {
                     new org.bukkit.util.BoundingBox(below.x(), below.y(), below.z(), below.x() + 1, below.y() + 1, below.z() + 1));
     }
     private boolean sourceMatches(Flow flow) {
-        if (!owned(flow.source)) return false;
+        if (!owned(flow.source) || (flow.receiver != null && flow.rule != null && !tavern().allowsBottling(flow.rule))) return false;
         var source = world().getBlockAt(flow.source.x(), flow.source.y(), flow.source.z());
         return source.getBlockData().equals(flow.sourceData)&&Objects.equals(CraftEngineBlocks.getCustomBlockState(source),flow.sourceCustom)
                 &&(flow.cauldron==null||flow.rule==null||flow.rule.kind()!=TapRules.Kind.LAVA||plugin.getConfig().getBoolean("infinite-lava-from-tap",true));

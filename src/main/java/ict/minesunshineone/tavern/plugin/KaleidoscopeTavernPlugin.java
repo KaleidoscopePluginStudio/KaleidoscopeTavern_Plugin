@@ -22,6 +22,8 @@ import ict.minesunshineone.tavern.item.MolotovManager;
 import ict.minesunshineone.tavern.item.MolotovListener;
 import ict.minesunshineone.tavern.effect.TavernEffects;
 import ict.minesunshineone.tavern.recipe.BarrelRecipes;
+import ict.minesunshineone.tavern.recipe.BarrelRecipe;
+import ict.minesunshineone.tavern.recipe.BrewingSettings;
 import ict.minesunshineone.tavern.recipe.BarrelFluids;
 import ict.minesunshineone.tavern.recipe.CocktailIngredients;
 import ict.minesunshineone.tavern.recipe.PressingRecipes;
@@ -64,6 +66,8 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
     private ict.minesunshineone.tavern.item.WornStringLights wornLights;
     private ict.minesunshineone.tavern.item.StringLightMining lightMining;
     private net.kaleidoscope.lib.block.NativeShapeUnload shapeUnload;
+    private volatile BrewingSettings brewingSettings = BrewingSettings.DEFAULT;
+    public BrewingSettings brewingSettings() { return brewingSettings; }
     private BarrelRecipes barrelRecipes;
     private BarrelFluids barrelFluids;
     private CocktailIngredients cocktailIngredients;
@@ -99,6 +103,24 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
     public PressingRecipes pressingRecipes() { return pressingRecipes; }
     public CocktailIngredients cocktailIngredients() { return cocktailIngredients; }
     public BarrelRecipes barrelRecipes() { return barrelRecipes; }
+
+    public boolean barrelBrewingEnabled() { return features().enabled("barrel-brewing"); }
+    private boolean specialBottlesEnabled() { return features().enabled("molotov-brewing"); }
+
+    // Admission only. Old barrels must still resolve their recipe ID for ageing and pickup.
+    public boolean allowsBrewing(BarrelRecipe recipe) {
+        return barrelBrewingEnabled() && (recipe == null
+                || (allowsBottleResult(recipe.result()) && recipe.allowed()));
+    }
+
+    public boolean allowsBottling(TapSources.Source source) {
+        return allowsBottleResult(source.item()) && allowsBottleResult(source.block()) && source.allowed();
+    }
+
+    private boolean allowsBottleResult(String id) {
+        return !TavernIds.MOLOTOV.equals(id) || specialBottlesEnabled();
+    }
+
     public BarrelFluids barrelFluids() { return barrelFluids; }
     public TavernEffects effects() { return effects; }
     public ict.minesunshineone.tavern.item.StoolSeats stoolSeats() { return stoolSeats; }
@@ -246,7 +268,7 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
         return java.util.List.of("barrel", "barrel_part", "pressing_tub", "bar_cabinet", "grape_crop");
     }
 
-    @Override protected int requiredLibApiLevel() { return 9; }
+    @Override protected int requiredLibApiLevel() { return 10; }
     @Override protected int bstatsPluginId() { return 36050; }
     @Override
     protected net.kaleidoscope.lib.plugin.KaleidoscopeUpdateChecker.ReleaseTarget updateCheckTarget() {
@@ -320,8 +342,9 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
     @Override protected java.util.List<String> additionalRecipeDescriptions(String station) {
         var descriptions = new java.util.ArrayList<String>();
         if (pressingRecipes != null && (station.equals("all") || station.equals("pressing_tub"))) descriptions.addAll(pressingRecipes.all().stream()
+                .filter(recipe -> recipe.allowed(barrelFluids.empty("minecraft:bucket", recipe.fluid(), 1000)))
                 .map(recipe -> "pressing_tub: " + String.join("/", recipe.ingredients()) + " ×1 → " + recipe.fluid() + " " + recipe.amount() + " mB；跳踩压汁，满1000 mB后用容器取出").toList());
-        if (barrelRecipes != null && (station.equals("all") || station.equals("barrel"))) descriptions.addAll(barrelRecipes.all().stream().map(recipe -> "barrel: " + recipe.fluid() + " 4000 mB + "
+        if (barrelRecipes != null && (station.equals("all") || station.equals("barrel"))) descriptions.addAll(barrelRecipes.all().stream().filter(this::allowsBrewing).map(recipe -> "barrel: " + recipe.fluid() + " " + brewingSettings.barrel().capacityMb() + " mB + "
                 + String.join(" + ", recipe.ingredients().stream().map(group -> String.join("/", group)).toList())
                 + " → " + recipe.result() + " ×最少一槽数量（纯液体为16）；出酒容器=" + String.join("/", recipe.carriers())).toList());
         return java.util.List.copyOf(descriptions);
@@ -555,7 +578,27 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
 
     @Override
     public void reloadConfig() {
+        boolean barrels = barrelBrewingEnabled();
+        boolean specialBottles = specialBottlesEnabled();
         super.reloadConfig();
+        if (barrels != barrelBrewingEnabled() || specialBottles != specialBottlesEnabled()) {
+            net.kaleidoscope.lib.recipe.RecipeHub.invalidateRecipes();
+        }
+        BrewingSettings next = brewingSettings;
+        try {
+            var config = getConfig();
+            for (String key : java.util.List.of("brewing", "shaker")) {
+                if (config.get(key) != null && !config.isConfigurationSection(key))
+                    throw new IllegalArgumentException(key + ": expected a section");
+            }
+            next = BrewingSettings.read(config::get);
+        } catch (IllegalArgumentException invalid) {
+            getLogger().warning("Invalid brewing/shaker configuration; keeping previous settings: " + invalid.getMessage());
+        }
+        if (!next.equals(brewingSettings)) {
+            brewingSettings = next;
+            if (barrelRecipes != null) refreshRecipeHub();
+        }
         if (drinkTooltips != null) {
             drinkTooltips.reloadConfig();
         }

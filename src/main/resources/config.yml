@@ -1,3 +1,31 @@
+# 本目录的 items.yml、effects.yml、recipes.yml 分别控制单件物品、食用效果和配方。
+# 首次加载 CE 后自动生成，升级只追加新 ID。修改这三份文件后执行 /ce reload all。
+# 玩法开关：旧配置缺项默认开启。除标明需重启的项目外，修改后执行 /ce reload all。
+features:
+  # 酒桶酿造总开关。false 暂停所有新批次（包括附属配方），不影响果盆、雪克杯或龙头直接装瓶。
+  # 未开始的材料和液体保留；已开始的批次仍可陈酿、取回。重新开启后，满桶关盖可继续酿造。
+  barrel-brewing: true
+  # 允许制作莫洛托夫鸡尾酒（燃烧瓶）。只想禁这一种时，将下面一项改为 false 即可。
+  # 同时关闭酒桶新酿和龙头直接装瓶，隐藏对应配方；不删除已有物品，不影响其他酒品。
+  # true 仍受厨房 gameplay.yml 的制作限制。修改这两个开关后执行 /kt reload 或 /ce reload all。
+  molotov-brewing: true
+  # 允许醇热冲刺撞碎方块，仍需通过原有保护检查。
+  ardent-heat-block-breaking: true
+  # 允许投射物击碎已放置的饮品并触发溅射，不影响手动取回。
+  projectile-shatter: true
+  # 基础酒馆酒品、招牌特调的饮用和新溅射效果；不改旧酒品质、配方和退瓶。
+  food-effects: true
+  # 香炉环境粒子，不关闭熏香机制。
+  incense-particles: true
+  # 圆形酒架环境粒子。
+  rack-particles: true
+  # 酒桶龙头的滴液、空转蒸汽粒子。
+  tap-particles: true
+  # 酒馆凳子、沙发等座位；已入座者仍可离开。
+  furniture-seating: true
+  # 控制树木装饰阶段的野生葡萄，不清理已有葡萄。
+  wild-grape-worldgen: true
+
 bottled-drinks:
   - kaleidoscope_tavern:brandy
   - kaleidoscope_tavern:carignan
@@ -73,3 +101,21 @@ metrics:
 update-checker:
   enabled: true
   notify-op: true
+
+# 玩法参数（时间均按对应键名标注的单位）
+# 酒桶开始装料后保留该批参数。容量按整桶配置，品质上限 1~6。
+brewing:
+  capacity-mb: 4000  # 1000~64000，必须是 1000 的整数倍
+  max-quality: 6  # 新批次可达到的最高品质，1~6；不改已装料的酒桶。
+  check-interval-ticks: 97  # 每隔多少 tick 检查一次，1~1200。实际发酵时长由 CE 配方的 unit_time 决定。
+# 只替换标准 4 级基酒门槛，不覆盖无门槛的原料及其他自定义门槛。
+shaker:
+  minimum-quality: 4  # 0~6；只调整原本要求 4 级的原料。
+  minimum-ingredients: 3  # 允许 1~3；物理槽位上限仍是 3
+  # 以下五个时间值需严格递增，最后一项不得超过 1200 tick。
+  minimum-ticks: 19  # 有效摇制的最短时间，20 tick 约为 1 秒。
+  signature-start-ticks: 69  # 招牌特调时间窗口起点。
+  recipe-start-ticks: 89  # 固定配方时间窗口起点。
+  recipe-end-ticks: 99  # 固定配方时间窗口终点。
+  auto-release-ticks: 111  # 持续摇制到此时自动松手。
+  signature-duration-multiplier: 1.2  # 招牌特调的效果时长倍率，0.1~10；1 表示不增加时长。

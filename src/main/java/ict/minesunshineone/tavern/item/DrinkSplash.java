@@ -1,5 +1,7 @@
 package ict.minesunshineone.tavern.item;
 
+import net.kaleidoscope.lib.recipe.ItemPolicy;
+
 import net.kaleidoscope.lib.effect.EffectProfiles.Effect;
 import net.kaleidoscope.lib.item.Items;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
@@ -23,10 +25,11 @@ public final class DrinkSplash {
     private static final NamespacedKey EFFECTS = new NamespacedKey("kaleidoscope_tavern", "splash_effects");
     private DrinkSplash() { }
     public static void spawn(KaleidoscopeTavernPlugin plugin, Location location, ItemStack wine, int quality, ProjectileSource shooter) {
-        create(plugin,location,wine,quality,shooter,null);
+        if (ItemPolicy.special(wine) && plugin.effectProfiles().foodEffectsEnabled(Items.id(wine))) create(plugin,location,wine,quality,shooter,null);
     }
     public static boolean launch(KaleidoscopeTavernPlugin plugin,Location location,ItemStack wine,int quality,Vector velocity,BooleanSupplier unchanged) {
-        if(!Bukkit.isOwnedByCurrentRegion(location)||!unchanged.getAsBoolean())return false;
+        if(!Bukkit.isOwnedByCurrentRegion(location)||!unchanged.getAsBoolean()
+                || !ItemPolicy.special(wine) || !plugin.effectProfiles().foodEffectsEnabled(Items.id(wine)))return false;
         SplashPotion projectile=create(plugin,location,wine,quality,null,velocity);
         if(!projectile.isValid()||!unchanged.getAsBoolean()) {
             if(Bukkit.isOwnedByCurrentRegion(projectile))projectile.remove();else projectile.getScheduler().run(plugin,task->projectile.remove(),null);

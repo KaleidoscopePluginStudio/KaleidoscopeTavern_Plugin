@@ -4,6 +4,8 @@ import ict.minesunshineone.tavern.TavernIds;
 import net.kaleidoscope.lib.block.WorkstationController;
 import net.kaleidoscope.lib.plugin.AddonPlugin;
 import net.kaleidoscope.lib.item.Items;
+import net.kaleidoscope.lib.recipe.CraftingPolicy;
+import net.momirealms.craftengine.core.plugin.CraftEngine;
 import ict.minesunshineone.tavern.item.DrinkData;
 import ict.minesunshineone.tavern.item.DrinkTooltipText;
 import ict.minesunshineone.tavern.item.ShakerData;
@@ -103,16 +105,23 @@ public final class ShakerController extends WorkstationController {
     private ItemStack prepareIngredient(ItemStack item) {
         if(delivering()||!sourceOwned())return null;
         var ingredient = tavern().cocktailIngredients().get(Items.id(item));
-        if (pending != null || inputs.size() >= 3 || ingredient == null || DrinkData.quality(item) < ingredient.minimumQuality()) return null;
+        if (pending != null || inputs.size() >= 3 || ingredient == null || DrinkData.quality(item) < tavern().brewingSettings().shaker().requiredQuality(ingredient.minimumQuality())) return null;
         var added=item.asOne();var next = new ArrayList<>(inputs); next.add(added);
         var packed = Items.create(TavernIds.SHAKER, 1);
         if (packed == null) return null;
         ShakerData.write(packed, next, null, tavern().cocktailIngredients());
         return added;
     }
+    private boolean canFill(ItemStack added) {
+        if (CraftEngine.instance().isReloading() || !CraftingPolicy.allowed(null, null)) return false;
+        if (inputs.size() < 2 || !CraftingPolicy.restricted()) return true;
+        // Only the last slot fixes a combination. A denied two-input mix can still become a valid three-input one.
+        var ids = List.of(Items.id(inputs.getFirst()), Items.id(inputs.get(1)), Items.id(added));
+        return !tavern().recipes().blocked("shaker", ids);
+    }
     @Override public boolean insert(ItemStack item) {
         var before=copyItems(inputs);var added=prepareIngredient(item);
-        if(added==null||!sourceOwned()||pending!=null||!before.equals(inputs))return false;
+        if(added==null||!sourceOwned()||pending!=null||!before.equals(inputs)||!canFill(added))return false;
         inputs.add(added);animationStart=location().getWorld().getGameTime();changed();return true;
     }
     @Override public net.momirealms.craftengine.core.entity.player.InteractionResult use(Player player) {
@@ -135,7 +144,7 @@ public final class ShakerController extends WorkstationController {
         var ingredient = tavern().cocktailIngredients().get(Items.id(held));
         if (ingredient == null) return;
         int currentQuality = DrinkData.quality(held);
-        int requiredQuality = ingredient.minimumQuality();
+        int requiredQuality = tavern().brewingSettings().shaker().requiredQuality(ingredient.minimumQuality());
         if (currentQuality < requiredQuality) {
             Component requiredTier = DrinkTooltipText.tier(requiredQuality);
             if (currentQuality > 0) {
@@ -158,12 +167,21 @@ public final class ShakerController extends WorkstationController {
                     .fallback("雪克杯已经装满（3/3）；空手拿起后长按右键摇制"));
             return;
         }
+        if (!canFill(added)) {
+            message(player, "该调酒配方已停用，未装填");
+            return;
+        }
         // The original consumes one portion and returns its container immediately, including creative.
         long start=location().getWorld().getGameTime();
-        if(!consume(player,EquipmentSlot.HAND,container==null?List.of():List.of(container),()->pending==null&&before.equals(inputs),()->{inputs.add(added);animationStart=start;}))return;
+        if(!consume(player,EquipmentSlot.HAND,container==null?List.of():List.of(container),()->pending==null&&before.equals(inputs)&&canFill(added),()->{inputs.add(added);animationStart=start;}))return;
         var location = location().add(0.5, 0.75, 0.5);
         player.getWorld().playSound(location, container == null ? "minecraft:entity.item_frame.add_item" : "minecraft:item.bottle.empty", org.bukkit.SoundCategory.BLOCKS, 0.75f, 1);
         player.getWorld().spawnParticle(Particle.BUBBLE_POP, location, 8, 0.2, 0.3, 0.2, 0);
+        int minimum = tavern().brewingSettings().shaker().minimumIngredients();
+        if (minimum != 3) {
+            player.sendActionBar(Component.text("雪克杯 " + inputs.size() + "/3；至少 " + minimum + " 份可摇制"));
+            return;
+        }
         player.sendActionBar(Component.translatable("message.kaleidoscope_tavern.shaker.added", Component.text(inputs.size()))
                 .fallback("雪克杯 %s/3；空手拿起后长按右键摇制"));
     }

@@ -42,6 +42,11 @@ public interface StoolVariantExtension {
         return null;
     }
 
+    /** Gate new mounts only. Variants may use their own feature switch instead of the host default. */
+    default boolean seatingEnabled(boolean hostEnabled) {
+        return hostEnabled;
+    }
+
     /** Whether static (non-rotating) stools require an empty main hand and non-sneaking non-riding player. */
     default boolean requireEmptyMainHandWhenStatic() {
         return false;

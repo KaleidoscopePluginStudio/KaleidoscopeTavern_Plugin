@@ -11,7 +11,7 @@
 | **引导类（Bootstrapper）** | `ict.minesunshineone.tavern.plugin.TavernBootstrap` |
 | **主命名空间** | `kaleidoscope_tavern:`（物品、方块、家具、行为、配方、酒柜规则与效果） |
 | **纯展示模型命名空间** | `show:kaleidoscope_tavern/...` |
-| **必需前置** | **CraftEngine `26.11`** + **同版本 `KaleidoscopeCookeryPlugin`**（提供共享核心库 `net.kaleidoscope:kaleidoscope-lib` API Level `3`） |
+| **必需前置** | **CraftEngine `26.11`** + **同版本 `KaleidoscopeCookeryPlugin`**（提供共享核心库 `net.kaleidoscope:kaleidoscope-lib` API Level `10`） |
 | **可选软依赖** | **同版本 `KaleidoscopeGrillingPlugin`**（启用酒桶油类流体容器映射、草丛隐匿联动烟火农作物等可选联动） |
 | **运行平台** | Paper / Folia `1.21.1–26.3`，Java `21+` |
 
@@ -36,7 +36,26 @@
 
 ### 主配置文件 `plugins/KaleidoscopeTavernPlugin/config.yml`
 
+`features` 是运行时玩法开关，旧配置缺项保持开启，不会改写已有配置文件。修改后执行 `/ce reload all` 或仅重载本插件 `/kt reload`。
+
 ```yaml
+features:
+  # 酒桶酿造总开关。false 暂停所有新批次（包括附属配方），不影响果盆、雪克杯或龙头直接装瓶。
+  # 未开始的材料和液体保留；已开始的批次仍可陈酿、取回。重新开启后，满桶关盖可继续酿造。
+  barrel-brewing: true
+  # 允许制作莫洛托夫鸡尾酒（燃烧瓶）。只想禁这一种时，将下面一项改为 false 即可。
+  # 同时关闭酒桶新酿和龙头直接装瓶，隐藏对应配方；不删除已有物品，不影响其他酒品。
+  # true 仍受厨房 gameplay.yml 的制作限制。修改这两个开关后执行 /kt reload 或 /ce reload all。
+  molotov-brewing: true
+  ardent-heat-block-breaking: true  # 允许醇热冲刺撞碎方块，仍需通过原有保护检查。
+  projectile-shatter: true  # 允许投射物击碎已放置的饮品并触发溅射，不影响手动取回。
+  food-effects: true  # 基础酒馆酒品、招牌特调的饮用和新溅射效果；不改旧酒品质、配方和退瓶。
+  incense-particles: true  # 香炉环境粒子，不关闭熏香机制。
+  rack-particles: true  # 圆形酒架环境粒子。
+  tap-particles: true  # 酒桶龙头的滴液、空转蒸汽粒子。
+  furniture-seating: true  # 酒馆凳子、沙发等座位；已入座者仍可离开。
+  wild-grape-worldgen: true  # 控制树木装饰阶段的野生葡萄，不清理已有葡萄。
+
 # 识别为瓶装酒（拥有 0~6 级酿造品质与酒品悬浮提示）的物品回退清单
 bottled-drinks:
   - kaleidoscope_tavern:brandy
@@ -128,6 +147,8 @@ tomb-raider-disarmable:
 | `/kt give <玩家> <物品ID> [数量]` | `/ktavern give` | `kaleidoscope_tavern.admin`（默认 `op`） | 发放 `kaleidoscope_tavern:` 物品（支持省略命名空间） |
 | `/kt reload` | `/ktavern reload` | `kaleidoscope_tavern.admin`（默认 `op`） | 重载 `config.yml` 并即时刷新在线玩家 `DrinkTooltips`；CE 配置变更请执行 `/ce reload all` |
 
+**厨房菜单联动：** `/kcfood`（`/kcrecipe`）支持 `kaleidoscopecookery.recipe.browse.all` 一次开放全部配方。也可只授予厨房 `kaleidoscopecookery.recipe.browse` 和本模块 `kaleidoscope_tavern.recipe.browse`。`/ktrecipe` 支持全局或本模块浏览权限；显式拒绝 `kaleidoscope_tavern.recipe.browse` 时，本模块不继承全局授权。
+
 ---
 
 ## 📁 配置目录结构
@@ -215,7 +236,7 @@ plugins/CraftEngine/resources/kaleidoscope_tavern/
 
 | 设备 / 方块 | 行为 Key | 当前状态属性 | 关键参数与说明 |
 | --- | --- | --- | --- |
-| 🛢️ **大酒桶** `barrel` / `barrel_part` | `kaleidoscope_tavern:barrel` | `barrel`: `facing`(4-dir), `open`(bool)；`barrel_part`: 单状态 | 2×2×2 多方块结构，主控为 `barrel`（容量 `4000 mB`），其余 7 格为 `barrel_part`。开盖投料/倒液，关盖开始按 `unit_time × quality` 分 6 级陈酿（1 难以下咽 → 6 典藏），支持 `BarrelUseHandler` 与龙头接取。 |
+| 🛢️ **大酒桶** `barrel` / `barrel_part` | `kaleidoscope_tavern:barrel` | `barrel`: `facing`(4-dir), `open`(bool)；`barrel_part`: 单状态 | 3×3×3 多方块结构，底层中心为 `barrel`（默认容量 `4000 mB`），其余 26 格为 `barrel_part`。1.21.x 使用独立的开盖、关盖整桶模型，26.1 起使用组合模型；手持图标不作为已放置酒桶的模型。开盖投料/倒液，关盖开始按 `unit_time × quality` 分 6 级陈酿（1 难以下咽 → 6 典藏），支持 `BarrelUseHandler` 与龙头接取。 |
 | 🚰 **龙头** `tap` | `kaleidoscope_tavern:tap` | `facing`(4-dir), `open`(bool), `waterlogged`(bool) | 可贴附在大酒桶侧面出酒，或贴附在 `tap_sources.yml` 配置的源方块上持续滴液取物；支持下方自定义容器通过 `TapSink` SPI 接液。 |
 | 🍇 **果盆（压榨桶）** `pressing_tub` | `kaleidoscope_tavern:pressing_tub` | `facing`(4-dir), `tilt`(bool), `waterlogged`(bool) | 平放时投入原料并跳跃踩踏压汁（容量 `1000 mB`，满桶用空桶取汁）；支持倾斜（`tilt=true`）作为展示存储态及发射器自动化。 |
 | 🍸 **雪克杯（摇酒器）** `shaker` | 方块：`kaleidoscope_tavern:workstation` (`station: shaker`)；物品：`kaleidoscope_tavern:shaker` (`block`) | 单状态（`minecraft:barrier`） | 可置桌投料（最多 3 种原料），拿起后长按右键摇制（匹配 12 种固定鸡尾酒，或合成携带原料效果的 `signature_cocktail` 招牌特调 / `mystery_cocktail`），再倒入空酒杯。 |
@@ -278,7 +299,7 @@ plugins/CraftEngine/resources/kaleidoscope_tavern/
 ```yaml
 kaleidoscope_tavern:barrel_recipes:
   kaleidoscope_tavern:barrel/brandy:
-    fluid: kaleidoscope_tavern:grape_juice     # 需 4000 mB 对应流体
+    fluid: kaleidoscope_tavern:grape_juice     # 默认需 4000 mB 对应流体
     ingredients:                               # 最多 4 格辅料（[] 表示纯液体酿造，产出 16 瓶）
       - minecraft:apple
     carriers:
@@ -315,7 +336,9 @@ kaleidoscope_tavern:cabinet_items:
 ### 3. 饮品悬浮提示（`DrinkTooltips`）与品质系统
 
 `DrinkTooltips` 作为 CraftEngine 全局网络物品处理器（优先级 `200`）动态投影只读 Tooltip（不破坏原始物品 NBT 与自定义重命名）：
-- 根据物品 PDC `kaleidoscope_tavern:quality`（`0..6`）显示酿造品质星级/等级、`brewer`/`year` 酿造产地与年份、以及 `quality == 6`（典藏级）的专属藏品名 `collection_name`。
+- 根据物品 PDC `kaleidoscope_tavern:brew_level`（整数 `0..6`）显示酿造品质；同命名空间下的 `brewer_name`、`brew_year` 记录酿造者和年份，`collection_name` 仅在典藏级显示。
+- CE 创造栏、物品浏览器、管理员发放及其他直接按 ID 新建物品的接口都使用 `item/items.yml` 中的物品模板。与原版创造栏一致，23 款基酒和醋在 `data.pdc` 中设置 `kaleidoscope_tavern:brew_level: 6`；醋不是调酒原料。自定义奖励若需其他品质，请显式设置。酒桶出酒时写入实际批次品质，雪克杯默认仍要求基酒达到 4 级。
+- 升级不会重写背包或容器中的旧酒。旧版直接领取且没有品质的酒仍按未发酵处理，请重新领取。若自定义过物品配置，请合并上述 PDC 字段，勿覆盖原有自定义数据。
 - 自动读取 `kaleidoscope_tavern:effects` 对应品质的效果列表并渲染时长与属性加成（支持通过 `TooltipBonusProvider` 注入扩展效果属性行）；对招牌鸡尾酒（`signature_cocktail`）按存储的原料/效果动态计算并缓存。
 - 对所有可饮用且可潜行放置的酒品及启用了 `vanilla-bottle-placement` 的原版瓶子自动追加「潜行右键可放置」提示。
 
@@ -453,3 +476,68 @@ kaleidoscope_tavern:cabinet_items:
   - 原版右上角 24×24 状态效果 HUD 图标与物品栏状态面板（覆盖全部 12 种酒馆效果）；
   - 截图风格注视方块 HUD 卡片（`ict_kaleidoscope:block_hud/v1`，实时显示大酒桶酿造品质/倒计时/液位、果盆压榨进度、雪克杯菱形色标与原料、龙头取液进度，以及酒柜/窖藏酒柜/酒架/酒杯架存储概览）；
   - **微醺（`slightly_tipsy`）专属客户端表现**：平滑视角倾斜与可在 `config/kaleidoscope_client_enhanced.json` 开关的暖色暗角。
+
+## 分模块物品、配方和效果开关
+
+CE 加载后，本插件目录自动生成三份文件。**优先在本插件目录改，执行 `/ce reload all`**。单独重载本插件的 `config.yml` 不会重新编译 CE 配方或食物表。
+
+| 文件 | 改法 |
+| --- | --- |
+| `items.yml` | 找到完整物品 ID，把 `craftable` 改为 `false` 禁止新制作；`food-effects: false` 禁用插件食用效果。不会创建原本不存在的配方，不回收库存。 |
+| `recipes.yml` | 找到完整配方 ID，把 `true` 改为 `false`，仅限制这条路线。若已有旧版 `recipes:` 工作站配置，原文件保留，开关写入 `recipe-switches.yml`。 |
+| `effects.yml` | 每个食品 ID 默认是 `[]`，沿用 CE。需要覆盖时替换成列表，字段为 `effect` 和 `duration-ticks`、`amplifier`、`probability` 中的至少一项；分档表可指定 `quality: 1..6`。支持的状态看条目前注释与原表。 |
+
+本地文件顶层直接写完整 ID，不要加 `items:` 等外层节点。新增 ID 在 CE 重新加载后自动追加，不重排旧项，不清除退役 ID。`items.yml` 旧条目会补齐缺少的开关（默认 `true`），保留原有值和注释。重载遇到非法字段或值时，只保留出错文件上次有效的规则；首次启动没有有效历史时按默认规则处理。删除整份文件会恢复该文件的默认值。不要把旧的全局列表格式直接复制到模块文件。
+
+### 单件物品的七个开关
+
+以下为格式示例，实际使用时修改已生成的对应 ID，不要重复添加同名条目：
+
+```yaml
+example:food:
+  enabled: true          # 整件物品的插件功能总开关
+  craftable: true        # 新制作，不影响库存
+  usable: true           # 手持右键使用，也控制下面的食用、放置、主动能力
+  consumable: true       # 允许食用或饮用
+  placeable: true        # 允许玩家放置方块、家具和已接入的摆盘
+  food-effects: true     # 插件食用效果，不改原版食物组件
+  special-effects: true  # 已接入的额外能力，不等同于食用效果表
+```
+
+所有字段默认 `true`。只禁制作时改 `craftable`；允许摆放但不准食用时只关 `consumable`；保留饮食和摆放、仅关闭额外能力时改 `special-effects`。`enabled: false` 同时关闭制作、右键、食用、摆放和插件效果，**不会**注销 CE 的 ID、清空库存、删除世界内已有方块或移除玩家已有状态。取回已有成品不属于新制作。通用开关不拦截第三方直接改世界、命令发放、原版装备属性、普通近战或全部自动化；没有对应能力的物品不会因为 `true` 得到新玩法。
+
+`special-effects` 只对使用了共享判定的特殊机制生效，例如包子投掷、烤串特殊被动、酒品溅射、玩偶投掷。已放置的容器与设备继续按各自规则处理库存与取回。`usable: false` 不会自动禁止新制作；不需要两个功能时请同时关闭 `craftable` 或使用 `enabled: false`。全局 `gameplay.yml` 的 `items` 列表也支持相同七项，但仍使用 `- id: ...` 列表格式。修改后执行 `/ce reload all`。
+
+厨房 `gameplay.yml` 中已有的全局配置不需要迁移。任一禁令都生效，`true` 不会重新开启另一个文件已禁止的功能。效果先匹配精确品质，再匹配无档位；完全相同的目标以全局覆盖为准。原料、产量、加工时间、原版食用组件和新增状态仍在 CE 修改。
+
+## 单件物品能否制作、效果与本模块参数
+
+**酒馆单品示例**：在酒馆 `items.yml` 找到 `kaleidoscope_tavern:molotov`。要保留摆放、禁止其特殊行为，只把 `special-effects` 改为 `false`（包括玩家主动使用、酒柜触发、已摆放物被投射物触发）；只限制制作则修改 `craftable`。两者互不代替。修改后执行 `/ce reload all`。
+
+**只禁止燃烧瓶**：在酒馆 `config.yml` 的既有 `features:` 段写 `molotov-brewing: false`，保留 `barrel-brewing: true`。执行 `/kt reload` 后，酒桶和龙头均不再新制该物品，配方查询同步隐藏两条路线。不会删除库存、清空酒桶或阻止已有批次取回。仅关闭 `barrel-brewing` 时，所有酒桶暂停开始新批次，但龙头独立装瓶仍可用。这两个开关不改变已有物品的使用权限。
+
+
+在厨房插件的 `plugins/KaleidoscopeCookeryPlugin/gameplay.yml` 中，`items` 按完整物品 ID 设置 `craftable: false` 或 `food-effects: false`。只关某条路线用 `crafting.disabled-recipes`，按产物禁用用 `crafting.disabled-results`。`effects.overrides` 可按物品和已有状态覆盖时长、等级、概率，详见厨房配置手册。禁用制作不删除已有物品，也不限制管理员发放。修改后执行 `/ce reload all`。
+
+以下是本插件 `config.yml` 中的默认参数。已有文件缺项时使用默认值；请合并到原有同名段，不要重复顶层键。一般修改后执行 `/ce reload all`。
+
+```yaml
+# 酒桶开始装料后保留该批参数。容量按整桶配置，品质上限 1~6。
+brewing:
+  capacity-mb: 4000  # 1000~64000，必须是 1000 的整数倍
+  max-quality: 6
+  check-interval-ticks: 97
+# 只替换标准 4 级基酒门槛，不覆盖无门槛的原料及其他自定义门槛。
+shaker:
+  minimum-quality: 4
+  minimum-ingredients: 3  # 允许 1~3；物理槽位上限仍是 3
+  # 以下五个时间值需严格递增，最后一项不得超过 1200 tick。
+  minimum-ticks: 19
+  signature-start-ticks: 69
+  recipe-start-ticks: 89
+  recipe-end-ticks: 99
+  auto-release-ticks: 111
+  signature-duration-multiplier: 1.2
+```
+
+酒桶首次注液锁定该批容量、品质上限和检查间隔，旧批次未记录参数时按 4000 mB、6 级、97 tick 处理，清空后新批次使用新参数。禁用配方不把已装液体强制变醋。检查间隔允许 1..1200 tick，不是配方的发酵用时。雪克杯在一次摇制期间保留开始时的规则，`minimum-quality` 取 0..6，`signature-duration-multiplier` 取 0.1..10。

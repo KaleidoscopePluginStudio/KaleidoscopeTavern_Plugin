@@ -49,7 +49,7 @@ public final class DrinkTooltips implements NetworkItemProcessor, Listener, Auto
     private static final String UI_ICON_TAG = "kaleidoscope:ui_icon";
     private static final List<String> VANILLA_BOTTLE_KEYS = List.of(
             "water_bottle", "potion_bottle", "honey_bottle", "dragon_breath_bottle", "xp_bottle");
-    private record Definition(boolean bottled, DrinkStyle style, List<DrinkLore> levels, List<Effect> levelFour) { }
+    private record Definition(boolean bottled, boolean showEffects, DrinkStyle style, List<DrinkLore> levels, List<Effect> levelFour) { }
     private record Cocktail(String raw, String ingredients) { }
     private record OriginKey(BrewOrigin origin, boolean cocktail) { }
 
@@ -154,12 +154,13 @@ public final class DrinkTooltips implements NetworkItemProcessor, Listener, Auto
             if (!bottled && !cocktail && !profiles.contains(id) && ingredient == null) continue;
             DrinkStyle style = resolveStyle(id, bottled, cocktail, barrelResults.contains(id), ingredient != null, profiles);
             int color = bottled && ingredient != null ? ingredient.color() : -1;
+            boolean showEffects = profiles.foodEffectsEnabled(id);
             var levels = new ArrayList<DrinkLore>();
             for (int quality = 0; quality <= (bottled ? 6 : 0); quality++) {
-                List<Effect> profile = bottled && quality == 0 ? List.of() : profiles.effects(id, bottled ? quality : 1);
+                List<Effect> profile = !showEffects || (bottled && quality == 0) ? List.of() : profiles.effects(id, bottled ? quality : 1);
                 levels.add(new DrinkLore(quality, color, style, profile, false, details));
             }
-            result.put(id, new Definition(bottled, style, List.copyOf(levels), profiles.effects(id, 4)));
+            result.put(id, new Definition(bottled, showEffects, style, List.copyOf(levels), profiles.effects(id, 4)));
         }
         var sneakPlaceableIds = new HashSet<Key>();
         for (var customItem : CraftEngineItems.loadedItems().values()) {
@@ -375,7 +376,7 @@ public final class DrinkTooltips implements NetworkItemProcessor, Listener, Auto
                     DrinkLore label = definition.levels.get(quality);
                     List<JsonElement> origin = List.of();
                     String collectionName = "";
-                    if (id.equals(SIGNATURE)) {
+                    if (definition.showEffects && id.equals(SIGNATURE)) {
                         if (definition.bottled && quality == 0) {
                             label = null;
                         } else {

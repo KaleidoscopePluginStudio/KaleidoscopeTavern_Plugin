@@ -17,7 +17,7 @@ public final class BarrelContentsElement {
     private final long seed;
     private List<Ingredient> ingredients = List.of();
     private Item fluid;
-    private int amount;
+    private int amount, capacity;
     private boolean visible;
     public BarrelContentsElement(Plugin plugin, BlockPos pos) {
         display = ItemDisplaySlots.builder(plugin, pos, 13)
@@ -28,6 +28,10 @@ public final class BarrelContentsElement {
         seed = pos.asLong();
     }
     public boolean rebuild(List<ItemStack> inputs, String fluidId, int amount, boolean visible) {
+        return rebuild(inputs, fluidId, amount, 4000, visible);
+    }
+    public boolean rebuild(List<ItemStack> inputs, String fluidId, int amount, int capacity, boolean visible) {
+        this.capacity = capacity;
         this.visible = visible;
         List<Ingredient> next = new ArrayList<>();
         for (int index = 0; index < inputs.size(); index++) {
@@ -44,7 +48,7 @@ public final class BarrelContentsElement {
         if (!visible) { display.publish(List.of()); return; }
         List<ItemDisplaySlots.Draw> frame = new ArrayList<>();
         frame.add(fluid == null ? null : new ItemDisplaySlots.Draw(new ItemDisplaySlots.Appearance(fluid, new Vector3f(1), new Quaternionf(), (byte) 0, -1),
-                new Vector3f(0, BarrelContentsLayout.fluidHeight(amount), 0)));
+                new Vector3f(0, BarrelContentsLayout.fluidHeight(amount, capacity), 0)));
         int globalIndex = 0;
         for (Ingredient ingredient : ingredients) {
             for (int count = 0; count < BarrelContentsLayout.copies(ingredient.count); count++) {

@@ -1,4 +1,6 @@
 package ict.minesunshineone.tavern.block.entity;
+
+import net.kaleidoscope.lib.recipe.ItemPolicy;
 import ict.minesunshineone.tavern.TavernIds;
 
 import ict.minesunshineone.tavern.block.entity.render.BottleStorageContents;
@@ -132,7 +134,7 @@ public final class BottleStorageController extends BlockEntityController {
         var candidates=new ArrayList<Integer>();for(int slot=0;slot<size;slot++)if(items[slot].getAmount()==1&&plugin.cabinetItems().bottle(items[slot]))candidates.add(slot);
         if(candidates.isEmpty())return;
         int slot=candidates.get(ThreadLocalRandom.current().nextInt(candidates.size()));ItemStack original=copy(items[slot]);String id=Items.id(original);
-        if(!id.equals(TavernIds.MOLOTOV)&&!plugin.effectProfiles().contains(id))return;
+        if(!ItemPolicy.special(id)||(!id.equals(TavernIds.MOLOTOV)&&!plugin.effectProfiles().contains(id)))return;
         Direction facing=blockEntity.blockState.get(blockEntity.blockState.<Direction>getProperty("facing"));
         var shot=kind.launch(facing,ThreadLocalRandom.current().nextDouble());
         Location origin=location(),spawn=origin.clone().add(shot.x(),shot.y(),shot.z());

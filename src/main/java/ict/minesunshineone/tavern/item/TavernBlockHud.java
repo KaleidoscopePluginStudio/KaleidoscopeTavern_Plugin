@@ -166,16 +166,16 @@ public final class TavernBlockHud implements BlockHudProvider {
 
         int quality = barrelSummary(builder, player, barrel);
         if (quality > 0) {
-            if (quality >= 6) {
+            if (quality >= barrel.maxQuality()) {
                 String maxLevel = BlockHudSnapshot.tr("jade.plugin_kaleidoscope_tavern.barrel.max_level", "最大品质");
-                builder.bar(maxLevel, 1.0f, GOLD_COLOR, "Lv.6 / 6");
+                builder.bar(maxLevel, 1.0f, GOLD_COLOR, "Lv." + quality + " / " + barrel.maxQuality());
                 builder.line(maxLevel, GOLD_COLOR);
             } else {
                 int stageTotal = Math.max(1, barrel.unitTime() * quality);
                 int remaining = Math.max(0, barrel.remainingTicks());
                 float progress = 1.0f - Math.min(1.0f, (float) remaining / stageTotal);
                 builder.bar(
-                        (isChinese(player) ? "酿造品质 Lv." : "Level ") + quality + " / 6",
+                        (isChinese(player) ? "酿造品质 Lv." : "Level ") + quality + " / " + barrel.maxQuality(),
                         progress,
                         BARREL_ACCENT,
                         DrinkTooltipText.duration(remaining));
@@ -186,7 +186,7 @@ public final class TavernBlockHud implements BlockHudProvider {
         boolean zh = isChinese(player);
         int amount = barrel.fluidAmount();
         TavernHudSupport.fluid(amount > 0 ? barrel.fluid() : "", zh ? "液体" : "Fluid", BARREL_ACCENT)
-                .bar(builder, amount, BarrelController.CAPACITY);
+                .bar(builder, amount, barrel.capacity());
         TavernHudSupport.items(builder, player, barrel.contents());
 
         String lidState = barrel.isOpen()
@@ -244,15 +244,18 @@ public final class TavernBlockHud implements BlockHudProvider {
             }
         }
 
+        int minimum = plugin.brewingSettings().shaker().minimumIngredients();
         if (ingredients.isEmpty()) {
             builder.subtitle(zh ? "空" : "Empty");
         } else if (ingredients.size() >= 3) {
             builder.subtitle(zh ? "已装满 · 拿起长按右键摇制" : "Full · Pick up and hold right-click");
+        } else if (ingredients.size() >= minimum) {
+            builder.subtitle(zh ? "可摇制 · 仍可添加原料" : "Ready · More ingredients optional");
         }
         builder.bar(
                 zh ? "原料" : "Ingredients",
                 ingredients.size() / 3.0f,
-                ingredients.size() >= 3 ? READY_COLOR : 0xFF7AD7F0,
+                ingredients.size() >= minimum ? READY_COLOR : 0xFF7AD7F0,
                 ingredients.size() + " / 3");
         return builder.build();
     }

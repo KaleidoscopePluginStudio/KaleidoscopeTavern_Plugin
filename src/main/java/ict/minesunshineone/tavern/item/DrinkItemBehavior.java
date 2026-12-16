@@ -1,5 +1,7 @@
 package ict.minesunshineone.tavern.item;
 
+import net.kaleidoscope.lib.recipe.ItemPolicy;
+
 import ict.minesunshineone.tavern.block.entity.DrinkController;
 import ict.minesunshineone.tavern.block.entity.DrinkFacing;
 import java.util.List;
@@ -82,6 +84,7 @@ public final class DrinkItemBehavior extends BlockItemBehavior {
     }
 
     @Override public InteractionResult place(BlockPlaceContext context) {
+        if (!ItemPolicy.placeable(context.getItem().id().asString())) return InteractionResult.FAIL;
         if (!owned(context, context.getClickedPos()) || !owned(context, context.getAgainstPos())) return InteractionResult.FAIL;
         if (context.getPlayer() != null && !Bukkit.isOwnedByCurrentRegion((Player) context.getPlayer().platformPlayer())) return InteractionResult.FAIL;
         Hand previous = ACTIVE.get();

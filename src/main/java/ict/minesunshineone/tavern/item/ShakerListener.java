@@ -1,4 +1,6 @@
 package ict.minesunshineone.tavern.item;
+
+import net.kaleidoscope.lib.recipe.ItemPolicy;
 import net.kaleidoscope.lib.block.BlockControllers;
 import ict.minesunshineone.tavern.TavernIds;
 
@@ -8,6 +10,9 @@ import net.kaleidoscope.lib.util.PreparedPlayerOutput;
 import net.kaleidoscope.lib.scheduler.SafeScheduler;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import ict.minesunshineone.tavern.recipe.MixologyRules;
+import ict.minesunshineone.tavern.recipe.BrewingSettings;
+import net.kaleidoscope.lib.recipe.CraftingPolicy;
+import net.momirealms.craftengine.core.plugin.CraftEngine;
 import ict.minesunshineone.tavern.block.entity.ShakerController;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.util.ItemStackUtils;
@@ -33,13 +38,14 @@ import java.util.concurrent.*;
 public final class ShakerListener implements Listener,AutoCloseable {
     private static final NamespacedKey TOKEN=new NamespacedKey("kaleidoscope_tavern","shaker_use_token");
     private static final String SHAKER_USE_CHANNEL="shaker_use/v1";
-    private static final int SHAKER_MAX_TICKS=111;
+    private static final int HUD_MAX_TICKS = BrewingSettings.DEFAULT.shaker().autoRelease();
     private static final byte[] EMPTY_PAYLOAD=new byte[0];
     private static final class Use {
         final Player actor;final UUID id,world;final EquipmentSlot hand;final int slot;final Object stack;final String token;
         final ShakerData.Stamp stamp;final List<ItemStack> ingredients;final boolean legacy;
         volatile ScheduledTask task;Object data;boolean settling,shown,enhancedSent,reported;
-        Use(Player actor,EquipmentSlot hand,Object stack,ItemStack item,String token){this.actor=actor;id=actor.getUniqueId();world=actor.getWorld().getUID();this.hand=hand;slot=hand==EquipmentSlot.HAND?actor.getInventory().getHeldItemSlot():40;this.stack=stack;this.token=token;stamp=ShakerData.stamp(item);ingredients=ShakerData.ingredients(item);legacy=ShakerData.legacy(item);}
+        final BrewingSettings.Shaker rules;
+        Use(Player actor,EquipmentSlot hand,Object stack,ItemStack item,String token,BrewingSettings.Shaker rules){this.rules=rules;this.actor=actor;id=actor.getUniqueId();world=actor.getWorld().getUID();this.hand=hand;slot=hand==EquipmentSlot.HAND?actor.getInventory().getHeldItemSlot():40;this.stack=stack;this.token=token;stamp=ShakerData.stamp(item);ingredients=ShakerData.ingredients(item);legacy=ShakerData.legacy(item);}
     }
     private final KaleidoscopeTavernPlugin plugin;
     private final long activation;
@@ -72,7 +78,7 @@ public final class ShakerListener implements Listener,AutoCloseable {
         if(!enabled()||uses.get(use.id)!=use||!Bukkit.isOwnedByCurrentRegion(use.actor)||!use.actor.isValid()||!use.actor.getWorld().getUID().equals(use.world))return false;
         Player online=Bukkit.getPlayer(use.id);if(online!=null&&online!=use.actor)return false;
         if(use.hand==EquipmentSlot.HAND&&use.actor.getInventory().getHeldItemSlot()!=use.slot)return false;
-        var held=use.actor.getInventory().getItem(use.hand);if(held.getAmount()!=1||ItemStackUtils.unwrap(held)!=use.stack)return false;
+        var held=use.actor.getInventory().getItem(use.hand);if(!ItemPolicy.usable(held)||held.getAmount()!=1||ItemStackUtils.unwrap(held)!=use.stack)return false;
         if(!use.actor.hasActiveItem()||use.actor.getActiveItemHand()!=use.hand||ItemStackUtils.unwrap(use.actor.getActiveItem())!=use.stack)return false;
         Object next=data(held);if(next!=use.data){if(!ShakerData.shaker(held)||!use.token.equals(token(held))||!use.stamp.same(ShakerData.stamp(held)))return false;use.data=next;}return true;
     }
@@ -94,11 +100,18 @@ public final class ShakerListener implements Listener,AutoCloseable {
             if(held.getAmount()!=1){event.setUseItemInHand(Event.Result.DENY);return;}
             if(ShakerData.result(held)!=null){event.setUseItemInHand(Event.Result.DENY);return;}
             var ingredients=ShakerData.ingredients(held);
-            if(ingredients.size()!=3){event.setUseItemInHand(Event.Result.DENY);if(!ingredients.isEmpty())player.sendActionBar(Component.translatable("message.kaleidoscope_tavern.shaker.amount_too_low"));return;}
+            var rules = plugin.brewingSettings().shaker();
+            if (ingredients.size() < rules.minimumIngredients()) {
+                event.setUseItemInHand(Event.Result.DENY);
+                if (!ingredients.isEmpty()) player.sendActionBar(rules.minimumIngredients() == 3
+                        ? Component.translatable("message.kaleidoscope_tavern.shaker.amount_too_low")
+                        : Component.text("雪克杯至少需要 " + rules.minimumIngredients() + " 份原料"));
+                return;
+            }
             Key useComponent=VersionHelper.isOrAbove1_21_2?DataComponentKeys.CONSUMABLE:DataComponentKeys.FOOD;
             var repaired=ShakerData.repairUse(held);if(repaired!=null)TavernDataComponents.copyExactComponent(repaired,held,useComponent);
             if(!TavernDataComponents.hasConsumable(held)){var template=Items.create(TavernIds.SHAKER,1);if(template==null||!TavernDataComponents.copyExactComponent(template,held,useComponent)){event.setUseItemInHand(Event.Result.DENY);return;}}
-            String lease=UUID.randomUUID().toString();held.editMeta(meta->meta.getPersistentDataContainer().set(TOKEN,PersistentDataType.STRING,lease));var use=new Use(player,event.getHand(),ItemStackUtils.unwrap(held),held,lease);use.data=data(held);
+            String lease=UUID.randomUUID().toString();held.editMeta(meta->meta.getPersistentDataContainer().set(TOKEN,PersistentDataType.STRING,lease));var use=new Use(player,event.getHand(),ItemStackUtils.unwrap(held),held,lease,rules);use.data=data(held);
             Use replaced=null;boolean accepted;synchronized(uses){accepted=enabled();if(accepted){replaced=uses.put(use.id,use);ItemCompatBridge.INSTANCE.setShakerTickActive(true);}}if(!accepted){repair(player,use);return;}if(replaced!=null)retire(replaced);
             use.task=player.getScheduler().runAtFixedRate(plugin,task->tick(use),()->retire(use),1,1);if(use.task==null)retire(use);else if(!enabled()||uses.get(use.id)!=use)use.task.cancel();
         }catch(RuntimeException error){event.setUseItemInHand(Event.Result.DENY);var use=uses.get(player.getUniqueId());if(use!=null&&use.actor==player)stop(use);plugin.getLogger().log(java.util.logging.Level.WARNING,"Cannot start shaker; original contents retained",error);player.sendActionBar(Component.text("雪克杯数据异常，已保留原物品"));}
@@ -106,13 +119,13 @@ public final class ShakerListener implements Listener,AutoCloseable {
     private void tick(Use use){
         if(uses.get(use.id)!=use){retire(use);return;}
         try{
-            if(!current(use)){stop(use);return;}int ticks=Math.max(0,use.actor.getActiveItemUsedTime());
+            if(!current(use)){stop(use);return;}int ticks=use.rules.hudTick(use.actor.getActiveItemUsedTime());
             if(ClientEnhancedHandshake.instance().isEnhanced(use.actor)){
                 if(use.shown){use.actor.sendActionBar(Component.empty());use.shown=false;}
-                ClientEnhancedHandshake.instance().sendPayload(use.actor,SHAKER_USE_CHANNEL,encodeShakerUse(ticks,SHAKER_MAX_TICKS));
+                ClientEnhancedHandshake.instance().sendPayload(use.actor,SHAKER_USE_CHANNEL,encodeShakerUse(ticks,HUD_MAX_TICKS));
                 use.enhancedSent=true;
             }else{
-                use.actor.sendActionBar(Component.text(Character.toString(0xe000+Math.clamp(ticks,0,111))).font(net.kyori.adventure.key.Key.key("kaleidoscope_tavern:shaker_hud")));use.shown=true;
+                use.actor.sendActionBar(Component.text(Character.toString(0xe000+ticks)).font(net.kyori.adventure.key.Key.key("kaleidoscope_tavern:shaker_hud")));use.shown=true;
             }
         }catch(RuntimeException error){if(!use.reported){use.reported=true;plugin.getLogger().log(java.util.logging.Level.SEVERE,"Shaker use aborted; original contents retained",error);}stop(use);}
     }
@@ -134,7 +147,7 @@ public final class ShakerListener implements Listener,AutoCloseable {
         try{
             if(!current(use)){stop(use);return;}
             if(actor.getActiveItemRemainingTime()%10==0&&!actor.isSilent())actor.getWorld().playSound(actor.getLocation(),"kaleidoscope_tavern:item.shaker.shaking",SoundCategory.PLAYERS,.75f+ThreadLocalRandom.current().nextFloat()*.2f,.8f+ThreadLocalRandom.current().nextFloat()*.2f);
-            if(actor.getActiveItemUsedTime()>110)ItemCompatBridge.INSTANCE.releaseUsingItem(actor);
+            if(actor.getActiveItemUsedTime()>=use.rules.autoRelease())ItemCompatBridge.INSTANCE.releaseUsingItem(actor);
         }catch(RuntimeException error){if(!use.reported){use.reported=true;plugin.getLogger().log(java.util.logging.Level.SEVERE,"Native shaker use aborted; original contents retained",error);}stop(use);}
     }
     @EventHandler(priority=EventPriority.HIGHEST)
@@ -163,14 +176,35 @@ public final class ShakerListener implements Listener,AutoCloseable {
         if(player.hasActiveItem()&&ItemStackUtils.unwrap(player.getActiveItem())==ItemStackUtils.unwrap(held))player.clearActiveItem();ShakerData.write(held,List.of(),null,plugin.cocktailIngredients());held.editMeta(meta->meta.getPersistentDataContainer().remove(TOKEN));player.getWorld().playSound(player.getLocation(),"minecraft:item.bottle.fill",SoundCategory.PLAYERS,1,1);
     }
     private void finish(Use use,int ticks){
-        if(use.settling||!current(use))return;var outcome=MixologyRules.result(ticks);if(outcome==MixologyRules.Result.NONE)return;use.settling=true;
+        if(use.settling||!current(use))return;var outcome=MixologyRules.result(ticks, use.rules);if(outcome==MixologyRules.Result.NONE)return;use.settling=true;
         try{
-            String id=outcome==MixologyRules.Result.MYSTERY?"kaleidoscope_tavern:mystery_cocktail":"kaleidoscope_tavern:signature_cocktail";int amount=1;
-            if(outcome==MixologyRules.Result.RECIPE){var recipe=plugin.recipes().match("shaker",use.ingredients.stream().map(Items::id).toList());if(recipe!=null){id=recipe.result();amount=recipe.count();}}
-            if(amount!=1)throw new IllegalArgumentException("A shaker recipe must produce one cocktail");var result=Items.create(id,1);if(result==null){use.actor.sendMessage("鸡尾酒尚未在 CE 注册；雪克杯材料已保留");return;}
+            if (CraftEngine.instance().isReloading()) return;
+            var book = plugin.recipes();
+            long generation = book.revision();
+            var ingredients = use.ingredients.stream().map(Items::id).toList();
+            var match = book.match("shaker", ingredients);
+            var recipe = outcome == MixologyRules.Result.RECIPE ? match : null;
+            String id = recipe != null ? recipe.result() : outcome == MixologyRules.Result.MYSTERY
+                    ? "kaleidoscope_tavern:mystery_cocktail" : "kaleidoscope_tavern:signature_cocktail";
+            // The shared index can omit a denied recipe. Never treat that as an unmatched special mix.
+            java.util.function.BooleanSupplier allowed = () -> !CraftEngine.instance().isReloading()
+                    && book.revision() == generation && !book.blocked("shaker", ingredients)
+                    && (match == null || CraftingPolicy.allowed(match.id(), match.result()))
+                    && (recipe != null || CraftingPolicy.allowedResult(id));
+            if (!allowed.getAsBoolean()) {
+                use.actor.sendActionBar(Component.text("该调酒配方或成品已停用，原料已保留"));
+                return;
+            }
+            if (recipe != null && recipe.count() != 1) throw new IllegalArgumentException("A shaker recipe must produce one cocktail");
+            var result = Items.create(id, 1);
+            if (result == null || result.isEmpty() || !id.equals(Items.id(result))) {
+                use.actor.sendMessage("鸡尾酒尚未在 CE 注册；雪克杯材料已保留");
+                return;
+            }
+            CocktailData.rememberMultiplier(result, use.rules.durationMultiplier());
             var containers=new ArrayList<ItemStack>();if(use.legacy)for(var ingredient:use.ingredients){var definition=plugin.cocktailIngredients().get(Items.id(ingredient));if(definition!=null&&!definition.container().isEmpty()){var container=Items.create(definition.container(),1);if(container==null)throw new IllegalArgumentException("Missing legacy shaker container");containers.add(container);}}
             if(!current(use))return;var held=use.actor.getInventory().getItem(use.hand).clone();var prepared=held.clone();ShakerData.write(prepared,use.ingredients,result,plugin.cocktailIngredients());if(!current(use))return;
-            if(!PreparedPlayerOutput.replaceHand(use.actor,use.hand,held,prepared,containers,plugin,()->current(use),()->enabled()&&uses.get(use.id)==use))return;
+            if(!PreparedPlayerOutput.replaceHand(use.actor,use.hand,held,prepared,containers,plugin,()->current(use)&&allowed.getAsBoolean(),()->enabled()&&uses.get(use.id)==use&&allowed.getAsBoolean()))return;
             stop(use);if(!use.actor.isSilent())use.actor.getWorld().playSound(use.actor.getLocation(),"kaleidoscope_tavern:item.shaker.end",SoundCategory.PLAYERS,1,1);
         }finally{use.settling=false;}
     }
