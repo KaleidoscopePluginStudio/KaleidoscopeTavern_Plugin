@@ -1,4 +1,6 @@
 package ict.minesunshineone.tavern.item;
+
+import net.kaleidoscope.lib.recipe.ItemPolicy;
 import ict.minesunshineone.tavern.TavernIds;
 
 import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
@@ -64,7 +66,7 @@ public final class MolotovManager implements Listener, AutoCloseable {
         return launch(player, original, () -> true);
     }
     public Launch launch(LivingEntity player, ItemStack original, java.util.function.BooleanSupplier unchanged) {
-        if (closed) return new Launch(false, false);
+        if (closed || !ItemPolicy.special(TavernIds.MOLOTOV)) return new Launch(false, false);
         if (!Items.id(original).equals(TavernIds.MOLOTOV)) throw new IllegalArgumentException("A molotov launch requires its original item");
         if (!Bukkit.isOwnedByCurrentRegion(player)) throw new IllegalStateException("Launch molotovs on the shooter's entity scheduler");
         Location location = player.getEyeLocation().subtract(0, .1, 0);
@@ -77,11 +79,12 @@ public final class MolotovManager implements Listener, AutoCloseable {
             if (!event.callEvent()) { discard(projectile); return new Launch(false, false); }
             consume = event.shouldConsume();
         }
-        if (!Bukkit.isOwnedByCurrentRegion(projectile) || !projectile.isValid() || closed || !unchanged.getAsBoolean() || ensureBody(projectile) == null || !unchanged.getAsBoolean()) { discard(projectile); return new Launch(false, false); }
+        if (!Bukkit.isOwnedByCurrentRegion(projectile) || !projectile.isValid() || closed || !ItemPolicy.special(TavernIds.MOLOTOV) || !unchanged.getAsBoolean() || ensureBody(projectile) == null || !unchanged.getAsBoolean()) { discard(projectile); return new Launch(false, false); }
         track(projectile);
         return new Launch(true, consume);
     }
     public void stationary(Location location, ProjectileSource actor) {
+        if (closed || !ItemPolicy.special(TavernIds.MOLOTOV)) return;
         ItemStack original = Items.create(TavernIds.MOLOTOV, 1);
         Snowball projectile = original == null ? null : create(location, original, actor instanceof Player player ? player.getUniqueId() : null, null);
         if (projectile == null) return;
@@ -89,10 +92,10 @@ public final class MolotovManager implements Listener, AutoCloseable {
         track(projectile);
     }
     public boolean launchFromBlock(Location location,ItemStack original,org.bukkit.util.Vector velocity,java.util.function.BooleanSupplier unchanged) {
-        if(closed||!Bukkit.isOwnedByCurrentRegion(location)||!unchanged.getAsBoolean()||!Items.id(original).equals(TavernIds.MOLOTOV))return false;
+        if(closed||!ItemPolicy.special(TavernIds.MOLOTOV)||!Bukkit.isOwnedByCurrentRegion(location)||!unchanged.getAsBoolean()||!Items.id(original).equals(TavernIds.MOLOTOV))return false;
         Snowball projectile=create(location,original,null,null,velocity);
         if(projectile==null)return false;
-        if(closed||!unchanged.getAsBoolean()||ensureBody(projectile) == null||!unchanged.getAsBoolean()){discard(projectile);return false;}
+        if(closed||!ItemPolicy.special(TavernIds.MOLOTOV)||!unchanged.getAsBoolean()||ensureBody(projectile) == null||!unchanged.getAsBoolean()){discard(projectile);return false;}
         track(projectile);return true;
     }
     private Snowball create(Location location, ItemStack original, UUID owner, LivingEntity shooter) {
@@ -254,7 +257,7 @@ public final class MolotovManager implements Listener, AutoCloseable {
         UUID id = projectile.getUniqueId();
         Flight flight = flights.get(id);
         if (flight != null && flight.projectile == projectile) retire(id, flight);
-        if (allowed) fire.ignite(projectile, player(projectile), NativeMolotov.facing(projectile), projectile.getLocation());
+        if (allowed && ItemPolicy.special(TavernIds.MOLOTOV)) fire.ignite(projectile, player(projectile), NativeMolotov.facing(projectile), projectile.getLocation());
     }
     private void discard(Snowball projectile) {
         if (!Bukkit.isOwnedByCurrentRegion(projectile)) {

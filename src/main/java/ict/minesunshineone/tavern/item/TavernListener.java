@@ -25,6 +25,7 @@ public final class TavernListener {
             }
         }
         if (!plugin.effectProfiles().contains(id) && !CocktailData.signature(item)) return;
+        if (!plugin.effectProfiles().foodEffectsEnabled(id)) return;
         boolean bottled = DrinkData.bottled(plugin,id);
         int quality = bottled ? DrinkData.quality(item) : 1;
         if (bottled && quality < 1) return;

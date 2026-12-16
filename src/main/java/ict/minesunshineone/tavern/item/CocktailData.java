@@ -5,6 +5,7 @@ import net.kaleidoscope.lib.effect.EffectProfiles.Effect;
 import net.kaleidoscope.lib.item.Items;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import ict.minesunshineone.tavern.recipe.MixologyRules;
+import ict.minesunshineone.tavern.recipe.BrewingSettings;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.PotionMeta;
@@ -15,7 +16,15 @@ import java.util.*;
 public final class CocktailData {
     private static final NamespacedKey EFFECTS = new NamespacedKey("kaleidoscope_tavern", "cocktail_effects");
     private static final NamespacedKey LEGACY = new NamespacedKey("kaleidoscope_tavern", "cocktail_ingredients");
+    private static final NamespacedKey MULTIPLIER = new NamespacedKey("kaleidoscope_tavern", "signature_duration_multiplier");
     private CocktailData() { }
+
+    // Keep the rate of a completed shake across storage, placement and reloads. Old pending drinks used 1.2.
+    static void rememberMultiplier(ItemStack result, double multiplier) {
+        if (signature(result) && multiplier != BrewingSettings.DEFAULT.shaker().durationMultiplier()) {
+            result.editMeta(meta -> meta.getPersistentDataContainer().set(MULTIPLIER, PersistentDataType.DOUBLE, multiplier));
+        }
+    }
     public static boolean signature(ItemStack item) { return Items.id(item).equals("kaleidoscope_tavern:signature_cocktail"); }
     public static ItemStack pour(KaleidoscopeTavernPlugin plugin, ItemStack result, List<ItemStack> ingredients) {
         ItemStack drink = result.asOne();
@@ -34,9 +43,14 @@ public final class CocktailData {
             int quality = DrinkData.quality(ingredient);
             if (quality > 0) effects.addAll(plugin.effectProfiles().effects(Items.id(ingredient), quality));
         }
-        List<Effect> merged = MixologyRules.merge(effects);
+        double multiplier = drink.getPersistentDataContainer().getOrDefault(MULTIPLIER, PersistentDataType.DOUBLE,
+                BrewingSettings.DEFAULT.shaker().durationMultiplier());
+        List<Effect> merged = MixologyRules.merge(effects, multiplier);
         String snapshot = encode(merged);
-        drink.editMeta(meta -> meta.getPersistentDataContainer().set(EFFECTS, PersistentDataType.STRING, snapshot));
+        drink.editMeta(meta -> {
+            meta.getPersistentDataContainer().remove(MULTIPLIER);
+            meta.getPersistentDataContainer().set(EFFECTS, PersistentDataType.STRING, snapshot);
+        });
         TavernDataComponents.setFirstCustomModelColor(drink, MixologyRules.mixColors(colors));
         return drink;
     }

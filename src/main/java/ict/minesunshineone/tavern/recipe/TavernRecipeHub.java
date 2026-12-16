@@ -17,7 +17,6 @@ import net.kaleidoscope.lib.recipe.StationRecipe;
 
 /** Builds live RecipeHub stations for Tavern's barrel, pressing tub, shaker, and tap recipes. */
 public final class TavernRecipeHub {
-    private static final int BARREL_FLUID_MB = 4000;
     private static final Map<String, String> EXTRA_FLUID_LABELS = new ConcurrentHashMap<>();
 
     private TavernRecipeHub() { }
@@ -34,11 +33,12 @@ public final class TavernRecipeHub {
 
     public static void registerBaseStations(KaleidoscopeTavernPlugin plugin,
                                             List<RecipeHub.Station> stations) {
+        var settings = plugin.brewingSettings();
         stations.add(RecipeHub.Station.of(
                 "barrel",
                 "酒桶酿造",
                 "kaleidoscope_tavern:barrel",
-                List.of("4000 mB 液体 + 0~4 格原料", "关盖发酵，共 1~6 阶品质"),
+                List.of(settings.barrel().capacityMb() + " mB 液体 + 0~4 格原料", "关盖发酵，共 1~" + settings.barrel().maxQuality() + " 阶品质"),
                 RecipeHub.indexed(() -> plugin.barrelRecipes() == null ? null : plugin.barrelRecipes().all(),
                         () -> barrelEntries(plugin))
         ));
@@ -54,7 +54,7 @@ public final class TavernRecipeHub {
                 "shaker",
                 "调酒器摇制",
                 TavernIds.SHAKER,
-                List.of("装入 3 份对应色系原料", "长按右键摇制，节奏区间内松手出酒"),
+                List.of("装入 " + (settings.shaker().minimumIngredients() == 3 ? "3" : settings.shaker().minimumIngredients() + "~3") + " 份对应色系原料", "长按右键摇制，节奏区间内松手出酒"),
                 RecipeHub.indexed(() -> plugin.recipes() == null ? null : plugin.recipes().forStation("shaker"),
                         () -> shakerEntries(plugin))
         ));
@@ -126,13 +126,15 @@ public final class TavernRecipeHub {
             return List.of();
         }
         List<RecipeEntry> entries = new ArrayList<>();
+        var batch = plugin.brewingSettings().barrel();
         for (BarrelRecipe recipe : registry.all()) {
+            if (!plugin.allowsBrewing(recipe)) continue;
             var container = fluids.byFluid(recipe.fluid());
             if (container == null) continue;
             String icon = container.filled();
             String label = fluidLabel(recipe.fluid());
             RecipeEntry.Builder builder = RecipeEntry.builder(recipe.id(), recipe.result(), 1)
-                    .liquid(icon, label, BARREL_FLUID_MB)
+                    .liquid(icon, label, batch.capacityMb())
                     .carriers(sortedList(recipe.carriers()))
                     .searchTerm(recipe.fluid())
                     .searchTerm(label);
@@ -143,8 +145,9 @@ public final class TavernRecipeHub {
                 }
             }
             int unitTicks = recipe.unitTime();
-            builder.note("液体需求: " + label + " " + BARREL_FLUID_MB + " mB（4 桶）");
-            builder.note("发酵耗时: 单阶 " + formatDuration(unitTicks) + "（1~6 阶品质，满阶 " + formatDuration(unitTicks * 6) + "）");
+            builder.note("液体需求: " + label + " " + batch.capacityMb() + " mB（" + batch.capacityMb() / 1000 + " 桶）");
+            builder.note("品质上限 " + batch.maxQuality() + "；基础时间 " + formatDuration(unitTicks)
+                    + " × 当前等级，每 " + batch.checkInterval() + " tick 检查一次");
             if (recipe.ingredients().isEmpty()) {
                 builder.note("纯液体发酵：无需放入固体原料，满桶关盖酿造，固定产出 16 瓶");
             } else {
@@ -163,18 +166,16 @@ public final class TavernRecipeHub {
             return List.of();
         }
         List<RecipeEntry> entries = new ArrayList<>();
-        int index = 0;
         for (PressingRecipes.Recipe recipe : registry.all()) {
-            index++;
             // Match the pressing tub's actual pickup contract; never advertise an empty bucket as juice.
             var bucket = fluids.empty("minecraft:bucket", recipe.fluid(), 1000);
-            if (bucket == null || bucket.amount() != 1000) continue;
+            if (bucket == null || bucket.amount() != 1000 || !recipe.allowed(bucket)) continue;
             String icon = bucket.filled();
             String label = fluidLabel(recipe.fluid());
             String empty = bucket.empty();
             int needed = Math.max(1, (1000 + recipe.amount() - 1) / recipe.amount());
             List<String> choices = sortedList(recipe.ingredients());
-            RecipeEntry.Builder builder = RecipeEntry.builder("pressing_tub:" + index + ":" + recipe.fluid(), icon, 1)
+            RecipeEntry.Builder builder = RecipeEntry.builder(recipe.id(), icon, 1)
                     .liquid(icon, label, recipe.amount())
                     .carrier(empty)
                     .note("单次踩踏产出: " + label + " " + recipe.amount() + " mB")
@@ -195,11 +196,13 @@ public final class TavernRecipeHub {
             return List.of();
         }
         List<RecipeEntry> entries = new ArrayList<>();
+        var shaker = plugin.brewingSettings().shaker();
         for (StationRecipe recipe : book.forStation("shaker")) {
+            if (recipe.ingredients().size() < shaker.minimumIngredients() || recipe.ingredients().size() > 3) continue;
             RecipeEntry.Builder builder = RecipeEntry.builder(recipe.id(), recipe.result(), recipe.count())
                     .carrier(TavernIds.EMPTY_GLASSWARE)
-                    .note("需放置雪克杯装入 3 份对应色系原料（瓶装酒需发酵品质 >= 4/6）")
-                    .note("空手拿起后对空气长按右键摇制，约 " + formatDuration(recipe.ticks()) + " 内命中节奏区间松手")
+                    .note("装入 " + recipe.ingredients().size() + " 份对应原料（标准基酒品质 >= " + shaker.minimumQuality() + "/6）")
+                    .note("对空气长按右键摇制，第 " + shaker.recipeStart() + "~" + (shaker.recipeEnd() - 1) + " tick 松手")
                     .note("右键已放置的空酒杯倒出；偏离节奏或未命中配方将产出神秘 / 招牌特调");
             int added = 0;
             for (Set<String> group : recipe.ingredients()) {
@@ -226,6 +229,7 @@ public final class TavernRecipeHub {
         for (Map.Entry<String, TapSources.Source> pair : registry.all().entrySet()) {
             String sourceId = pair.getKey();
             TapSources.Source source = pair.getValue();
+            if (!plugin.allowsBottling(source)) continue;
             String sourceIcon = tapSourceIcon(sourceId);
             String sourceLabel = tapSourceLabel(sourceId, source.kind());
             RecipeEntry.Builder builder = RecipeEntry.builder("tap:" + sourceId, source.item(), 1)

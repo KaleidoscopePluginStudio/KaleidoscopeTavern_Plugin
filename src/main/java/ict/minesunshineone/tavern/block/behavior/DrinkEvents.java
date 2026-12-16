@@ -1,4 +1,6 @@
 package ict.minesunshineone.tavern.block.behavior;
+
+import net.kaleidoscope.lib.recipe.ItemPolicy;
 import ict.minesunshineone.tavern.TavernIds;
 
 import net.kaleidoscope.lib.effect.EffectProfiles.Effect;
@@ -34,7 +36,7 @@ public final class DrinkEvents implements Listener {
         }
     }
     public static void shatter(KaleidoscopeTavernPlugin plugin, Projectile projectile, org.bukkit.block.Block block) {
-        if(!plugin.isEnabled()||!Bukkit.isOwnedByCurrentRegion(block.getLocation()))return;
+        if(!plugin.isEnabled()||!plugin.features().enabled("projectile-shatter")||!Bukkit.isOwnedByCurrentRegion(block.getLocation()))return;
         var state = CraftEngineBlocks.getCustomBlockState(block);
         DrinkBehavior behavior = state == null ? null : state.behavior().getFirst(DrinkBehavior.class);
         if (behavior == null) return;
@@ -46,9 +48,10 @@ public final class DrinkEvents implements Listener {
         if (shooter instanceof Player player) {
             if (!Bukkit.isOwnedByCurrentRegion(player) || !BukkitCraftEngine.instance().antiGriefProvider().test(player, Flag.BREAK, block.getLocation())) return;
         } else if (shooter instanceof Entity && !net.kaleidoscope.lib.compat.GameRuleCompat.mobGriefing(block.getWorld())) return;
-        if(!plugin.isEnabled()||plugin.activation()!=activation||plugin.contentGeneration()!=generation||!Bukkit.isOwnedByCurrentRegion(block.getLocation())
+        if(!plugin.isEnabled()||!plugin.features().enabled("projectile-shatter")||plugin.activation()!=activation||plugin.contentGeneration()!=generation||!Bukkit.isOwnedByCurrentRegion(block.getLocation())
                 ||shooter instanceof Player player&&!Bukkit.isOwnedByCurrentRegion(player)||CraftEngineBlocks.getCustomBlockState(block)!=state
                 ||storage.getBlockEntityAtIfLoaded(pos,false)!=entity||!controller.matches(state,before))return;
+        if (!ItemPolicy.special(controller.itemId())) return;
         var contents = controller.shatter();
         if(contents==null)return;
         if (controller.itemId().equals(TavernIds.MOLOTOV) && plugin.molotovs() != null)

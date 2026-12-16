@@ -1,10 +1,12 @@
 package ict.minesunshineone.tavern.block.entity;
 
 import ict.minesunshineone.tavern.item.BrewOrigin;
+import ict.minesunshineone.tavern.recipe.BrewingSettings;
 
 /** Mirrors the source's 97-tick checks, including the following-check transition after time reaches zero. */
 public final class BarrelFermentation {
     public static final int INTERVAL = 97;
+    BrewingSettings.Barrel rules = BrewingSettings.DEFAULT.barrel();
     public int quality;
     public int remaining = -1;
     public int unitTime = 2400;
@@ -17,14 +19,14 @@ public final class BarrelFermentation {
     int ticksToCheck() { return ticksToCheck; }
 
     void restoreClock(int ticks) {
-        ticksToCheck = ticks >= 1 && ticks <= INTERVAL ? ticks : 0;
+        ticksToCheck = ticks >= 1 && ticks <= rules.checkInterval() ? ticks : 0;
     }
 
     boolean tickLoaded(int positionHash) {
         // Folia world time can repeat or skip between block entity ticks. Stagger only the first check.
-        if (ticksToCheck == 0) ticksToCheck = 1 + Math.floorMod(positionHash, INTERVAL);
+        if (ticksToCheck == 0) ticksToCheck = 1 + Math.floorMod(positionHash, rules.checkInterval());
         if (--ticksToCheck != 0) return false;
-        ticksToCheck = INTERVAL;
+        ticksToCheck = rules.checkInterval();
         return true;
     }
 
@@ -40,13 +42,13 @@ public final class BarrelFermentation {
         origin = origin.started(fullTime);
         this.unitTime = unitTime;
         quality = 1;
-        remaining = unitTime;
+        remaining = rules.maxQuality() == 1 ? -1 : unitTime;
         return true;
     }
     public boolean check() {
-        if (open || quality <= 0 || quality >= 6) return false;
-        if (remaining > 0) remaining -= INTERVAL;
-        else { quality++; remaining = quality >= 6 ? -1 : unitTime * quality; }
+        if (open || quality <= 0 || quality >= rules.maxQuality()) return false;
+        if (remaining > 0) remaining -= rules.checkInterval();
+        else { quality++; remaining = quality >= rules.maxQuality() ? -1 : unitTime * quality; }
         return true;
     }
     public boolean openLid() {
@@ -58,8 +60,8 @@ public final class BarrelFermentation {
     }
     public boolean accelerate() { return accelerate(false); }
     public boolean accelerate(boolean maximum) {
-        if(quality<=0 || quality>=6) return false;
-        quality=maximum?6:quality+1;remaining=quality>=6?-1:unitTime*quality;return true;
+        if(quality<=0 || quality>=rules.maxQuality()) return false;
+        quality=maximum?rules.maxQuality():quality+1;remaining=quality>=rules.maxQuality()?-1:unitTime*quality;return true;
     }
-    public void reset() { ticksToCheck = 0; quality = 0; remaining = -1; unitTime = 2400; origin = BrewOrigin.UNKNOWN; }
+    public void reset() { rules = BrewingSettings.DEFAULT.barrel(); ticksToCheck = 0; quality = 0; remaining = -1; unitTime = 2400; origin = BrewOrigin.UNKNOWN; }
 }

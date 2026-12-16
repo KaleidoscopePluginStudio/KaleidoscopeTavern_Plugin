@@ -3,6 +3,7 @@ package ict.minesunshineone.tavern.block.entity;
 import net.kaleidoscope.lib.block.WorkstationController;
 import net.kaleidoscope.lib.plugin.AddonPlugin;
 import net.kaleidoscope.lib.item.Items;
+import net.kaleidoscope.lib.recipe.CraftingPolicy;
 import net.kaleidoscope.lib.util.PreparedEntityOutput;
 import net.kyori.adventure.text.Component;
 import ict.minesunshineone.tavern.block.entity.render.PressingTubContents;
@@ -136,6 +137,7 @@ public final class PressingTubController extends WorkstationController {
             }
             return false;
         }
+        if (!CraftingPolicy.allowed(null, null)) return false;
         var recipe = tavern().pressingRecipes().match(Items.id(ingredient));
         if (recipe == null) {
             failed(ingredient);
@@ -145,12 +147,18 @@ public final class PressingTubController extends WorkstationController {
             }
             return false;
         }
+        // A disabled recipe is not a failed press. Do not scatter ingredients or drain existing juice.
+        var bucket = tavern().barrelFluids().empty("minecraft:bucket", recipe.fluid(), 1000);
+        if (!recipe.allowed(bucket)) {
+            if (actor != null) actor.sendActionBar(Component.text("该压榨配方已停用，原料已保留"));
+            return false;
+        }
         if (tank.amount() < 1000 && (tank.amount() == 0 || tank.fluid().equals(recipe.fluid()))) {
-            var bucket = tavern().barrelFluids().empty("minecraft:bucket", recipe.fluid(), 1000);
             if (bucket == null || bucket.amount() != 1000 || Items.create(bucket.filled(), 1) == null) {
                 feedback("minecraft:block.wood.fall", ingredient.asOne()); return false;
             }
         }
+        if (CraftEngine.instance().isReloading() || !recipe.allowed(bucket)) return false;
         var outcome = tank.press(recipe.fluid(), recipe.amount());
         if (outcome == PressingTank.Result.DIFFERENT_FLUID) {
             failed(ingredient);

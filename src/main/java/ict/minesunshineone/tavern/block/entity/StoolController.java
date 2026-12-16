@@ -86,6 +86,9 @@ public class StoolController extends BlockEntityController implements SeatOwner 
     }
 
     public boolean sit(Player player) {
+        boolean enabled = this.seats.plugin().features().enabled("furniture-seating");
+        if (this.extension != null) enabled = this.extension.seatingEnabled(enabled);
+        if (!enabled) return false;
         org.bukkit.entity.Player actor = (org.bukkit.entity.Player) player.platformPlayer();
         if (this.busy || !valid() || !Bukkit.isOwnedByCurrentRegion(actor)
                 || actor.getWorld() != this.blockEntity.world.world().platformWorld()) {

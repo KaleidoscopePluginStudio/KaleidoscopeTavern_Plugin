@@ -32,5 +32,8 @@ public final class BarrelContentsLayout {
         return new Pose(x, 2.2f + y, z, (float) Math.toRadians(-random(seed, index, ingredientSlot + 4) * 5),
                 (float) Math.toRadians(-random(seed, index, ingredientSlot + 5) * 360));
     }
-    public static float fluidHeight(int amount) { return 1.5f + amount / 4000f * 0.65f; }
+    public static float fluidHeight(int amount) { return fluidHeight(amount, 4000); }
+    public static float fluidHeight(int amount, int capacity) {
+        return 1.5f + Math.clamp(amount, 0, capacity) / (float) capacity * 0.65f;
+    }
 }

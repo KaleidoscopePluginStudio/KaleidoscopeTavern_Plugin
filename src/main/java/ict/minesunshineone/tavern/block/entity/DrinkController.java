@@ -1,5 +1,7 @@
 package ict.minesunshineone.tavern.block.entity;
 
+import net.kaleidoscope.lib.recipe.ItemPolicy;
+
 import ict.minesunshineone.tavern.TavernIds;
 import ict.minesunshineone.tavern.item.TavernDataComponents;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
@@ -282,7 +284,7 @@ public final class DrinkController extends WorkstationController {
             }
             syncLegacyCount();
         } else {
-            if (inputs.size() >= maxCount || !Items.id(held).equals(storedItem)) {
+            if (!ItemPolicy.placeable(held) || inputs.size() >= maxCount || !Items.id(held).equals(storedItem)) {
                 return false;
             }
             ItemStack added = held.asOne();

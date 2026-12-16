@@ -1,6 +1,7 @@
 package ict.minesunshineone.tavern.recipe;
 
 import net.kaleidoscope.lib.recipe.StationRecipe;
+import net.kaleidoscope.lib.recipe.CraftingPolicy;
 import java.util.List;
 import java.util.Set;
 
@@ -12,6 +13,7 @@ public record BarrelRecipe(String id, String fluid, List<Set<String>> ingredient
         if (id.isBlank() || fluid.isBlank() || result.isBlank() || ingredients.size() > 4
                 || unitTime < 1 || unitTime > Integer.MAX_VALUE / 6) throw new IllegalArgumentException("Invalid barrel recipe: " + id);
     }
+    public boolean allowed() { return CraftingPolicy.allowed(id, result); }
     public boolean matches(String inputFluid, List<String> input) { return fluid.equals(inputFluid) && StationRecipe.matches(ingredients, input); }
     public static int yield(List<Integer> amounts) { return Math.min(16, amounts.stream().filter(amount -> amount > 0).mapToInt(Integer::intValue).min().orElse(16)); }
 }

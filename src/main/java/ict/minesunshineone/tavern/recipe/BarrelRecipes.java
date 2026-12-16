@@ -9,7 +9,7 @@ import net.kaleidoscope.lib.recipe.ItemRecipeCatalog;
 import net.momirealms.craftengine.core.plugin.config.ConfigSection;
 import net.momirealms.craftengine.core.util.Key;
 
-public final class BarrelRecipes extends ItemRecipeCatalog<BarrelRecipe, BarrelRecipes.Index> {
+public final class BarrelRecipes extends ItemRecipeCatalog<BarrelRecipe, BarrelRecipes.Index> implements net.kaleidoscope.lib.recipe.GameplayCatalog.Recipes {
     record Index(Map<String, BarrelRecipe> byId, List<BarrelRecipe> active,
                  FluidRecipeIndex<BarrelRecipe> byInput, FluidRecipeIndex<BarrelRecipe> unavailable) {
         Index(Map<String, BarrelRecipe> recipes, List<BarrelRecipe> active, List<BarrelRecipe> unavailable) {

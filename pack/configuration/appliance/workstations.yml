@@ -29,46 +29,80 @@ blocks:
           default: true
       appearances:
         # The composite uses ItemDisplay NONE: yaw 180 puts its outlet on the north tap face.
+        # Legacy geometry is centered in the 3x3x3 volume, with the model's Z half-turn
+        # and scale applied once by the same display (including the raised lid).
         north_false:
           state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/barrel_closed
             yaw: 180
+            $$<26.1:
+              position: 0.5,1.5,0.5
+              scale: 2,2,2
+              rotation: 0,0,1,0
         north_true:
           state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/barrel_open
             yaw: 180
+            $$<26.1:
+              position: 0.5,1.5,0.5
+              scale: 2,2,2
+              rotation: 0,0,1,0
         east_false:
           state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/barrel_closed
             yaw: 270
+            $$<26.1:
+              position: 0.5,1.5,0.5
+              scale: 2,2,2
+              rotation: 0,0,1,0
         east_true:
           state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/barrel_open
             yaw: 270
+            $$<26.1:
+              position: 0.5,1.5,0.5
+              scale: 2,2,2
+              rotation: 0,0,1,0
         south_false:
           state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/barrel_closed
             yaw: 0
+            $$<26.1:
+              position: 0.5,1.5,0.5
+              scale: 2,2,2
+              rotation: 0,0,1,0
         south_true:
           state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/barrel_open
             yaw: 0
+            $$<26.1:
+              position: 0.5,1.5,0.5
+              scale: 2,2,2
+              rotation: 0,0,1,0
         west_false:
           state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/barrel_closed
             yaw: 90
+            $$<26.1:
+              position: 0.5,1.5,0.5
+              scale: 2,2,2
+              rotation: 0,0,1,0
         west_true:
           state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/barrel_open
             yaw: 90
+            $$<26.1:
+              position: 0.5,1.5,0.5
+              scale: 2,2,2
+              rotation: 0,0,1,0
       variants:
         facing=north,open=false:
           appearance: north_false

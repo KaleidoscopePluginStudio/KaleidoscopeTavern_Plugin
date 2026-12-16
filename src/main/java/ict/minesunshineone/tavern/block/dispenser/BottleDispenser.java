@@ -1,4 +1,6 @@
 package ict.minesunshineone.tavern.block.dispenser;
+
+import net.kaleidoscope.lib.recipe.ItemPolicy;
 import ict.minesunshineone.tavern.TavernIds;
 
 import io.papermc.paper.event.block.BlockPreDispenseEvent;
@@ -56,7 +58,7 @@ public final class BottleDispenser implements Listener,AutoCloseable {
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void before(BlockPreDispenseEvent event){
         if(closed||!plugin.isEnabled()||!owned(event.getBlock())||event.getBlock().getType()!=Material.DISPENSER)return;
         Key bottle=bottles.get(Items.id(event.getItemStack()));if(bottle==null)return;
-        event.setCancelled(true);if(!active())return;
+        event.setCancelled(true);if(!active()||!ItemPolicy.placeable(event.getItemStack()))return;
         Block origin=event.getBlock();var data=(Directional)origin.getBlockData();Direction facing=Direction.valueOf(data.getFacing().name());
         Location destination=origin.getLocation().add(facing.stepX(),facing.stepY(),facing.stepZ());
         if(!Bukkit.isOwnedByCurrentRegion(destination)||!origin.getWorld().isChunkLoaded(destination.getBlockX()>>4,destination.getBlockZ()>>4)
@@ -67,7 +69,7 @@ public final class BottleDispenser implements Listener,AutoCloseable {
         if(held==null||held.isEmpty()||!held.isSimilar(event.getItemStack()))return;var snapshot=held.clone();if(!busy.add(inventory))return;
         long generation=plugin.contentGeneration();
         try{Bukkit.getRegionScheduler().run(plugin,origin.getLocation(),task->{
-            try{if(active()&&event.isCancelled()&&plugin.contentGeneration()==generation&&source(origin,inventory)&&sameFacing(data,origin.getBlockData())&&snapshot.equals(inventory.getItem(slot)))execute(origin,target,facing,data,inventory,snapshot,slot,bottle,generation);}
+            try{if(active()&&ItemPolicy.placeable(snapshot)&&event.isCancelled()&&plugin.contentGeneration()==generation&&source(origin,inventory)&&sameFacing(data,origin.getBlockData())&&snapshot.equals(inventory.getItem(slot)))execute(origin,target,facing,data,inventory,snapshot,slot,bottle,generation);}
             catch(RuntimeException|LinkageError error){plugin.getLogger().log(java.util.logging.Level.WARNING,"Bottle dispenser transfer failed",error);}
             finally{busy.remove(inventory);}
         });}catch(RuntimeException error){busy.remove(inventory);throw error;}

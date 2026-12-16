@@ -34,7 +34,8 @@ public final class IncenseParticles implements Listener, AutoCloseable {
 
     public IncenseParticles(KaleidoscopeTavernPlugin plugin) {
         this.plugin = plugin;
-        this.tickHandle = ClientTickService.register(plugin, () -> !this.closed && this.activeCount.get() > 0, this::tickPlayer);
+        this.tickHandle = ClientTickService.register(plugin, () -> !this.closed && this.activeCount.get() > 0
+                && plugin.features().enabled("incense-particles"), this::tickPlayer);
     }
 
     public boolean active() { return !this.closed && this.plugin.isEnabled(); }
@@ -92,6 +93,7 @@ public final class IncenseParticles implements Listener, AutoCloseable {
     }
 
     private void tickPlayer(Player player) {
+        if (!plugin.features().enabled("incense-particles")) return;
         if (!active() || this.activeCount.get() <= 0 || !Bukkit.isOwnedByCurrentRegion(player)) return;
         WorldState state = this.worlds.get(player.getWorld().getUID());
         if (state == null) return;
