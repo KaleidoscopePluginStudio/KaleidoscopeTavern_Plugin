@@ -2,7 +2,7 @@ items:
   kaleidoscope_tavern:grapevine:
     material: minecraft:paper
     data:
-      item_name: <!i><white>葡萄藤
+      item_name: <!i><white><lang:item.kaleidoscope_tavern.grapevine>
       lore:
         - <!i><gray><lang:tooltip.kaleidoscope_tavern.grapevine.1>
         - <!i><gray><lang:tooltip.kaleidoscope_tavern.grapevine.2>
@@ -240,12 +240,16 @@ blocks:
           entries:
             - type: item
               item: kaleidoscope_tavern:trellis
+          functions:
+            - type: kaleidoscopecookery:crop_drops
         - rolls: 1.0
           conditions:
             - type: survives_explosion
           entries:
             - type: item
               item: kaleidoscope_tavern:grapevine
+          functions:
+            - type: kaleidoscopecookery:crop_drops
   kaleidoscope_tavern:grape_crop:
     settings:
       hardness: 0
@@ -326,6 +330,7 @@ blocks:
                 type: uniform
                 min: 1
                 max: 2
+            - type: kaleidoscopecookery:crop_drops
         - rolls: 1.0
           conditions:
             - type: match_block_property
@@ -337,6 +342,8 @@ blocks:
           entries:
             - type: item
               item: kaleidoscope_tavern:green_grape
+          functions:
+            - type: kaleidoscopecookery:crop_drops
   kaleidoscope_tavern:ice_grapevine_trellis:
     settings:
       hardness: 0.8
@@ -553,12 +560,16 @@ blocks:
           entries:
             - type: item
               item: kaleidoscope_tavern:trellis
+          functions:
+            - type: kaleidoscopecookery:crop_drops
         - rolls: 1.0
           conditions:
             - type: survives_explosion
           entries:
             - type: item
               item: kaleidoscope_tavern:grapevine
+          functions:
+            - type: kaleidoscopecookery:crop_drops
   kaleidoscope_tavern:ice_grape_crop:
     settings:
       hardness: 0
@@ -641,6 +652,7 @@ blocks:
                 type: uniform
                 min: 1
                 max: 2
+            - type: kaleidoscopecookery:crop_drops
         - rolls: 1.0
           conditions:
             - type: match_block_property
@@ -652,6 +664,8 @@ blocks:
           entries:
             - type: item
               item: kaleidoscope_tavern:green_grape
+          functions:
+            - type: kaleidoscopecookery:crop_drops
   kaleidoscope_tavern:gold_grapevine_trellis:
     settings:
       hardness: 0.8
@@ -868,12 +882,16 @@ blocks:
           entries:
             - type: item
               item: kaleidoscope_tavern:trellis
+          functions:
+            - type: kaleidoscopecookery:crop_drops
         - rolls: 1.0
           conditions:
             - type: survives_explosion
           entries:
             - type: item
               item: kaleidoscope_tavern:grapevine
+          functions:
+            - type: kaleidoscopecookery:crop_drops
   kaleidoscope_tavern:gold_grape_crop:
     settings:
       hardness: 0
@@ -956,6 +974,7 @@ blocks:
                 type: uniform
                 min: 1
                 max: 2
+            - type: kaleidoscopecookery:crop_drops
         - rolls: 1.0
           conditions:
             - type: match_block_property
@@ -967,6 +986,8 @@ blocks:
           entries:
             - type: item
               item: kaleidoscope_tavern:green_grape
+          functions:
+            - type: kaleidoscopecookery:crop_drops
   kaleidoscope_tavern:trellis:
     settings:
       hardness: 0.8
@@ -1337,6 +1358,8 @@ blocks:
           entries:
             - type: item
               item: kaleidoscope_tavern:grapevine
+          functions:
+            - type: kaleidoscopecookery:crop_drops
   kaleidoscope_tavern:wild_grapevine_plant:
     settings:
       hardness: 0
@@ -1370,3 +1393,5 @@ blocks:
           entries:
             - type: item
               item: kaleidoscope_tavern:grapevine
+          functions:
+            - type: kaleidoscopecookery:crop_drops

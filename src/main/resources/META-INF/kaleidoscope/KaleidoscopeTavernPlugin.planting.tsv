@@ -1,0 +1,8 @@
+# block	name	produce	seed	reset-limit-exclusive	[additional block]
+grape_crop	葡萄	grape,green_grape	-	0
+ice_grape_crop	冰葡萄	ice_grape,green_grape	-	0
+gold_grape_crop	金葡萄	gold_grape,green_grape	-	0
+grapevine_trellis	葡萄藤架	-	grapevine	0
+ice_grapevine_trellis	冰葡萄藤架	-	grapevine	0
+gold_grapevine_trellis	金葡萄藤架	-	grapevine	0
+wild_grapevine	野生葡萄藤	-	grapevine	0	wild_grapevine_plant

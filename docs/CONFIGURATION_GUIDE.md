@@ -1,5 +1,7 @@
 # 📘 森罗物语 · 酒馆 配置与开发手册
 
+> **服主入口**：[配置字段表、默认值、范围与重载方式](SETTINGS.md) · [本模块作物 ID 与产量设置](SETTINGS.md#planting)。下文保留 CE 行为与配方的详细写法。
+
 > 返回主说明文档：[README.md](../README.md)
 
 ## 基本标识与前置
@@ -11,7 +13,7 @@
 | **引导类（Bootstrapper）** | `ict.minesunshineone.tavern.plugin.TavernBootstrap` |
 | **主命名空间** | `kaleidoscope_tavern:`（物品、方块、家具、行为、配方、酒柜规则与效果） |
 | **纯展示模型命名空间** | `show:kaleidoscope_tavern/...` |
-| **必需前置** | **CraftEngine `26.11`** + **同版本 `KaleidoscopeCookeryPlugin`**（提供共享核心库 `net.kaleidoscope:kaleidoscope-lib` API Level `10`） |
+| **必需前置** | **CraftEngine `26.11`** + **同版本 `KaleidoscopeCookeryPlugin`**（提供共享核心库 `net.kaleidoscope:kaleidoscope-lib` API Level `12`） |
 | **可选软依赖** | **同版本 `KaleidoscopeGrillingPlugin`**（启用酒桶油类流体容器映射、草丛隐匿联动烟火农作物等可选联动） |
 | **运行平台** | Paper / Folia `1.21.1–26.3`，Java `21+` |
 

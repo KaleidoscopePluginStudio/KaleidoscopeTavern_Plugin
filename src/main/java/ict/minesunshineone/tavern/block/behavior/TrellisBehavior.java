@@ -1,5 +1,7 @@
 package ict.minesunshineone.tavern.block.behavior;
 
+import net.kaleidoscope.lib.recipe.CropSettings;
+import net.kaleidoscope.lib.recipe.CropLoot;
 import net.kaleidoscope.lib.item.Items;
 import ict.minesunshineone.tavern.crop.*;
 import net.momirealms.craftengine.bukkit.api.event.CustomBlockPlaceEvent;
@@ -148,14 +150,16 @@ public final class TrellisBehavior extends WaterloggedBlockBehavior implements B
     }
     @Override public void randomTick(Object block, Object[] args) {
         var state = BlockStateUtils.getOptionalCustomBlockState(args[0]).orElse(null);
-        if (planted && state != null && GrapeAccess.randomDouble(args[3]) < climate.chance(GrapeAccess.temperature(args[1], args[2]))) grow(args[1], args[2], state);
+        if (planted && state != null && GrapeAccess.randomDouble(args[3]) < CropSettings.of(state).chance(climate.chance(GrapeAccess.temperature(args[1], args[2])))) grow(args[1], args[2], state);
     }
     @Override public boolean isValidBonemealTarget(Object block, Object[] args) {
+        if (!CropSettings.of(blockDefinition).boneMeal()) return false;
         var state = BlockStateUtils.getOptionalCustomBlockState(args[2]).orElse(null);
         return state != null && growth(args[0], args[1], state) != null;
     }
     @Override public boolean isBonemealSuccess(Object block, Object[] args) { return true; }
     @Override public void performBonemeal(Object block, Object[] args) {
+        if (!CropSettings.of(blockDefinition).boneMeal()) return;
         var state = BlockStateUtils.getOptionalCustomBlockState(args[3]).orElse(null);
         if (state != null) grow(args[0], args[2], state);
     }
@@ -165,12 +169,13 @@ public final class TrellisBehavior extends WaterloggedBlockBehavior implements B
         ItemStack held = player.getInventory().getItem(GrapeAccess.slot(context));
         if (planted) {
             if (GrapeAccess.shears(context)) {
+                if (!CropSettings.of(state).hand()) return InteractionResult.PASS;
                 var bare = GrapeAccess.defaultState(Key.of("kaleidoscope_tavern:trellis"));
                 bare = bare.with(bare.<String>getProperty("type"), trellisType(state).id()).with(bare.<Boolean>getProperty("waterlogged"), state.get(waterloggedProperty));
-                GrapeAccess.shear(context, state, bare, List.of(GrapeAccess.item("kaleidoscope_tavern:grapevine", 1)), "minecraft:block.beehive.shear");
+                GrapeAccess.shear(context, state, bare, CropLoot.adjust(state, false, List.of(GrapeAccess.item("kaleidoscope_tavern:grapevine", 1))), "minecraft:block.beehive.shear");
                 return InteractionResult.SUCCESS_AND_CANCEL;
             }
-            if (held.getType() == Material.BONE_MEAL && growth(level, pos, state) != null) { context.getPlayer().swingHand(context.getHand()); return InteractionResult.SUCCESS; }
+            if (held.getType() == Material.BONE_MEAL && CropSettings.of(state).boneMeal() && growth(level, pos, state) != null) { context.getPlayer().swingHand(context.getHand()); return InteractionResult.SUCCESS; }
             return InteractionResult.PASS;
         }
         boolean wax = state.get(waxed);
@@ -186,6 +191,7 @@ public final class TrellisBehavior extends WaterloggedBlockBehavior implements B
         Object ground = GrapeAccess.raw(level, below);
         Key groundId = BlockStateUtils.getBlockOwnerIdFromState(ground);
         for (Planting rule : planting) if (matchesSoil(rule, ground, groundId)) {
+            if (!CropSettings.of(rule.trellis).planting()) return InteractionResult.FAIL;
             var planted = GrapeAccess.defaultState(rule.trellis);
             planted = planted.with(planted.<Boolean>getProperty("waterlogged"), state.get(waterloggedProperty));
             var target = CraftBlockProxy.INSTANCE.at(level, pos); ItemStack original = held.clone();
