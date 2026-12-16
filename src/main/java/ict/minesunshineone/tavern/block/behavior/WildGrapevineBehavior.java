@@ -1,5 +1,6 @@
 package ict.minesunshineone.tavern.block.behavior;
 
+import net.kaleidoscope.lib.recipe.CropSettings;
 import net.momirealms.craftengine.bukkit.block.behavior.BukkitBlockBehavior;
 import net.momirealms.craftengine.bukkit.util.*;
 import net.momirealms.craftengine.core.block.*;
@@ -82,7 +83,7 @@ public final class WildGrapevineBehavior extends BukkitBlockBehavior implements 
     }
     @Override public void randomTick(Object block, Object[] args) {
         var state = BlockStateUtils.getOptionalCustomBlockState(args[0]).orElse(null);
-        if (age != null && state != null && state.get(age) < 25 && !state.get(sheared) && GrapeAccess.randomDouble(args[3]) < chance)
+        if (age != null && state != null && state.get(age) < 25 && !state.get(sheared) && GrapeAccess.randomDouble(args[3]) < CropSettings.of(state).chance(chance))
             grow(args[1], args[2], state);
     }
     private void grow(Object level, Object pos, ImmutableBlockState state) {
@@ -91,6 +92,7 @@ public final class WildGrapevineBehavior extends BukkitBlockBehavior implements 
             GrapeAccess.spread(level, pos, below, state.with(state.<Integer>getProperty("age"), Math.min(25, state.get(state.<Integer>getProperty("age")) + 1)));
     }
     @Override public boolean isValidBonemealTarget(Object block, Object[] args) {
+        if (!CropSettings.of(blockDefinition).boneMeal()) return false;
         Object head = headPos(args[0], args[1]); if (head == null) return false;
         var state = GrapeAccess.state(args[0], head);
         if (state.get(state.<Boolean>getProperty("sheared"))) return false;
@@ -99,6 +101,7 @@ public final class WildGrapevineBehavior extends BukkitBlockBehavior implements 
     }
     @Override public boolean isBonemealSuccess(Object block, Object[] args) { return true; }
     @Override public void performBonemeal(Object block, Object[] args) {
+        if (!CropSettings.of(blockDefinition).boneMeal()) return;
         Object head = headPos(args[0], args[2]); if (head == null) return;
         var state = GrapeAccess.state(args[0], head);
         if (!state.get(state.<Boolean>getProperty("sheared"))) grow(args[0], head, state);

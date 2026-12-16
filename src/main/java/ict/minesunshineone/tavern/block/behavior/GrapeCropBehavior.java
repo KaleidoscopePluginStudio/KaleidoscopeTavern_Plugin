@@ -1,5 +1,7 @@
 package ict.minesunshineone.tavern.block.behavior;
 
+import net.kaleidoscope.lib.recipe.CropSettings;
+import net.kaleidoscope.lib.recipe.CropLoot;
 import ict.minesunshineone.tavern.crop.GrapeClimate;
 import net.momirealms.craftengine.bukkit.block.behavior.BukkitBlockBehavior;
 import net.momirealms.craftengine.bukkit.block.behavior.CropBlockBehavior;
@@ -42,28 +44,37 @@ public final class GrapeCropBehavior extends BukkitBlockBehavior implements Bone
     }
     @Override public void randomTick(Object block, Object[] args) {
         var state = BlockStateUtils.getOptionalCustomBlockState(args[0]).orElse(null);
-        if (state != null && state.get(age) < 5 && GrapeAccess.randomDouble(args[3]) < climate.chance(GrapeAccess.temperature(args[1], args[2])))
+        if (state != null && state.get(age) < 5 && GrapeAccess.randomDouble(args[3]) < CropSettings.of(state).chance(climate.chance(GrapeAccess.temperature(args[1], args[2]))))
             grow(args[1], args[2], state, args[3]);
     }
     private void grow(Object level, Object pos, ImmutableBlockState state, Object random) {
         GrapeAccess.grow(level, pos, state.with(age, Math.min(5, state.get(age) + 1 + GrapeAccess.randomInt(random, 2))));
     }
     @Override public boolean isValidBonemealTarget(Object block, Object[] args) {
+        if (!CropSettings.of(blockDefinition).boneMeal()) return false;
         var state = BlockStateUtils.getOptionalCustomBlockState(args[2]).orElse(null);
         return state != null && state.get(age) < 5;
     }
     @Override public boolean isBonemealSuccess(Object block, Object[] args) { return true; }
     @Override public void performBonemeal(Object block, Object[] args) {
+        if (!CropSettings.of(blockDefinition).boneMeal()) return;
         var state = BlockStateUtils.getOptionalCustomBlockState(args[3]).orElse(null);
-        if (state != null && state.get(age) < 5) grow(args[0], args[2], state, args[1]);
+        if (state == null || state.get(age) >= 5) return;
+        var rule = CropSettings.of(state);
+        if (rule.boneMin() < 0) grow(args[0], args[2], state, args[1]);
+        else {
+            int step = rule.boneMin() + GrapeAccess.randomInt(args[1], rule.boneMax() - rule.boneMin() + 1);
+            GrapeAccess.grow(args[0], args[2], state.with(age, Math.min(5, state.get(age) + step)));
+        }
     }
     @Override public InteractionResult useOnBlock(UseOnContext context, ImmutableBlockState state) {
         if (!GrapeAccess.shears(context) || state.get(age) < 5) return boneMealUse.useOnBlock(context, state);
+        if (!CropSettings.of(state).hand()) return InteractionResult.PASS;
         if (GrapeAccess.player(context) == null) return InteractionResult.FAIL;
         List<ItemStack> drops = new ArrayList<>(); drops.add(GrapeAccess.item(fruit, 3));
         Object random = LevelProxy.INSTANCE.getRandom(context.getLevel().minecraftWorld());
-        if (GrapeAccess.randomFloat(random) < .3f) drops.add(GrapeAccess.item("kaleidoscope_tavern:green_grape", 1 + GrapeAccess.randomInt(random, 2)));
-        GrapeAccess.shear(context, state, null, drops, "minecraft:block.beehive.shear");
+        if (GrapeAccess.randomFloat(random) < CropSettings.of(state).special().fruitChance(.3f)) drops.add(GrapeAccess.item("kaleidoscope_tavern:green_grape", 1 + GrapeAccess.randomInt(random, 2)));
+        GrapeAccess.shear(context, state, null, CropLoot.adjust(state, false, drops), "minecraft:block.beehive.shear");
         return InteractionResult.SUCCESS_AND_CANCEL;
     }
 }
