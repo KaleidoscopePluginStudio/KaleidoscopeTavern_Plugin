@@ -80,7 +80,7 @@ items:
   kaleidoscope_tavern:bar_cabinet:
     material: minecraft:paper
     data:
-      item_name: <!i><white>酒柜
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.bar_cabinet>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/bar_cabinet
@@ -90,7 +90,7 @@ items:
   kaleidoscope_tavern:bar_counter:
     material: minecraft:paper
     data:
-      item_name: <!i><white>吧台
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.bar_counter>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/bar_counter
@@ -139,7 +139,7 @@ items:
   kaleidoscope_tavern:bell_pendant_lamp:
     material: minecraft:paper
     data:
-      item_name: <!i><white>铃铛垂灯
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.bell_pendant_lamp>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/bell_pendant_lamp
@@ -149,7 +149,7 @@ items:
   kaleidoscope_tavern:black_bar_stool:
     material: minecraft:paper
     data:
-      item_name: <!i><white>黑色高脚凳
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.black_bar_stool>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/black_bar_stool
@@ -159,7 +159,7 @@ items:
   kaleidoscope_tavern:black_sofa:
     material: minecraft:paper
     data:
-      item_name: <!i><white>黑色沙发
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.black_sofa>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/black_sofa
@@ -169,7 +169,7 @@ items:
   kaleidoscope_tavern:blue_bar_stool:
     material: minecraft:paper
     data:
-      item_name: <!i><white>蓝色高脚凳
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.blue_bar_stool>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/blue_bar_stool
@@ -179,7 +179,7 @@ items:
   kaleidoscope_tavern:blue_pendant_lamp:
     material: minecraft:paper
     data:
-      item_name: <!i><white>蓝色垂灯
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.blue_pendant_lamp>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/blue_pendant_lamp
@@ -189,7 +189,7 @@ items:
   kaleidoscope_tavern:blue_sofa:
     material: minecraft:paper
     data:
-      item_name: <!i><white>蓝色沙发
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.blue_sofa>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/blue_sofa
@@ -199,7 +199,7 @@ items:
   kaleidoscope_tavern:brown_bar_stool:
     material: minecraft:paper
     data:
-      item_name: <!i><white>棕色高脚凳
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.brown_bar_stool>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/brown_bar_stool
@@ -209,7 +209,7 @@ items:
   kaleidoscope_tavern:brown_sofa:
     material: minecraft:paper
     data:
-      item_name: <!i><white>棕色沙发
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.brown_sofa>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/brown_sofa
@@ -219,7 +219,7 @@ items:
   kaleidoscope_tavern:butterfly_incense:
     material: minecraft:paper
     data:
-      item_name: <!i><white>蝴蝶香薰
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.butterfly_incense>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/butterfly_incense
@@ -229,7 +229,7 @@ items:
   kaleidoscope_tavern:catnip_incense:
     material: minecraft:paper
     data:
-      item_name: <!i><white>荆芥香薰
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.catnip_incense>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/catnip_incense
@@ -239,7 +239,7 @@ items:
   kaleidoscope_tavern:cellar_cabinet:
     material: minecraft:paper
     data:
-      item_name: <!i><white>窖藏酒柜
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.cellar_cabinet>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/cellar_cabinet
@@ -249,7 +249,7 @@ items:
   kaleidoscope_tavern:chalkboard:
     material: minecraft:paper
     data:
-      item_name: <!i><white>黑板
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.chalkboard>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/chalkboard
@@ -373,7 +373,7 @@ items:
   kaleidoscope_tavern:circular_rack:
     material: minecraft:paper
     data:
-      item_name: <!i><white>圆周酒架
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.circular_rack>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/circular_rack
@@ -520,7 +520,7 @@ items:
   kaleidoscope_tavern:cyan_bar_stool:
     material: minecraft:paper
     data:
-      item_name: <!i><white>青色高脚凳
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.cyan_bar_stool>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/cyan_bar_stool
@@ -530,7 +530,7 @@ items:
   kaleidoscope_tavern:cyan_sofa:
     material: minecraft:paper
     data:
-      item_name: <!i><white>青色沙发
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.cyan_sofa>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/cyan_sofa
@@ -736,7 +736,7 @@ items:
   kaleidoscope_tavern:firefly_incense:
     material: minecraft:paper
     data:
-      item_name: <!i><white>萤火虫香薰
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.firefly_incense>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/firefly_incense
@@ -746,7 +746,7 @@ items:
   kaleidoscope_tavern:ginkgo_incense:
     material: minecraft:paper
     data:
-      item_name: <!i><white>银杏香薰
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.ginkgo_incense>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/ginkgo_incense
@@ -854,7 +854,7 @@ items:
   kaleidoscope_tavern:glass_bar_cabinet:
     material: minecraft:paper
     data:
-      item_name: <!i><white>酒柜（玻璃窗）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.glass_bar_cabinet>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/glass_bar_cabinet
@@ -864,7 +864,7 @@ items:
   kaleidoscope_tavern:glassware_holder:
     material: minecraft:paper
     data:
-      item_name: <!i><white>酒杯架
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.glassware_holder>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/glassware_holder
@@ -913,7 +913,7 @@ items:
   kaleidoscope_tavern:gray_bar_stool:
     material: minecraft:paper
     data:
-      item_name: <!i><white>灰色高脚凳
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.gray_bar_stool>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/gray_bar_stool
@@ -923,7 +923,7 @@ items:
   kaleidoscope_tavern:gray_sofa:
     material: minecraft:paper
     data:
-      item_name: <!i><white>灰色沙发
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.gray_sofa>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/gray_sofa
@@ -1031,7 +1031,7 @@ items:
   kaleidoscope_tavern:green_bar_stool:
     material: minecraft:paper
     data:
-      item_name: <!i><white>绿色高脚凳
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.green_bar_stool>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/green_bar_stool
@@ -1041,7 +1041,7 @@ items:
   kaleidoscope_tavern:green_sofa:
     material: minecraft:paper
     data:
-      item_name: <!i><white>绿色沙发
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.green_sofa>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/green_sofa
@@ -1051,7 +1051,7 @@ items:
   kaleidoscope_tavern:holder:
     material: minecraft:paper
     data:
-      item_name: <!i><white>单体酒架
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.holder>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/holder
@@ -1061,7 +1061,7 @@ items:
   kaleidoscope_tavern:light_blue_bar_stool:
     material: minecraft:paper
     data:
-      item_name: <!i><white>淡蓝色高脚凳
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.light_blue_bar_stool>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/light_blue_bar_stool
@@ -1071,7 +1071,7 @@ items:
   kaleidoscope_tavern:light_blue_sofa:
     material: minecraft:paper
     data:
-      item_name: <!i><white>淡蓝色沙发
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.light_blue_sofa>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/light_blue_sofa
@@ -1081,7 +1081,7 @@ items:
   kaleidoscope_tavern:light_gray_bar_stool:
     material: minecraft:paper
     data:
-      item_name: <!i><white>淡灰色高脚凳
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.light_gray_bar_stool>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/light_gray_bar_stool
@@ -1091,7 +1091,7 @@ items:
   kaleidoscope_tavern:light_gray_sofa:
     material: minecraft:paper
     data:
-      item_name: <!i><white>淡灰色沙发
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.light_gray_sofa>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/light_gray_sofa
@@ -1101,7 +1101,7 @@ items:
   kaleidoscope_tavern:lime_bar_stool:
     material: minecraft:paper
     data:
-      item_name: <!i><white>黄绿色高脚凳
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.lime_bar_stool>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/lime_bar_stool
@@ -1111,7 +1111,7 @@ items:
   kaleidoscope_tavern:lime_sofa:
     material: minecraft:paper
     data:
-      item_name: <!i><white>黄绿色沙发
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.lime_sofa>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/lime_sofa
@@ -1121,7 +1121,7 @@ items:
   kaleidoscope_tavern:magenta_bar_stool:
     material: minecraft:paper
     data:
-      item_name: <!i><white>品红色高脚凳
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.magenta_bar_stool>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/magenta_bar_stool
@@ -1131,7 +1131,7 @@ items:
   kaleidoscope_tavern:magenta_sofa:
     material: minecraft:paper
     data:
-      item_name: <!i><white>品红色沙发
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.magenta_sofa>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/magenta_sofa
@@ -1435,7 +1435,7 @@ items:
   kaleidoscope_tavern:orange_bar_stool:
     material: minecraft:paper
     data:
-      item_name: <!i><white>橙色高脚凳
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.orange_bar_stool>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/orange_bar_stool
@@ -1445,7 +1445,7 @@ items:
   kaleidoscope_tavern:orange_sofa:
     material: minecraft:paper
     data:
-      item_name: <!i><white>橙色沙发
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.orange_sofa>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/orange_sofa
@@ -1533,7 +1533,7 @@ items:
   kaleidoscope_tavern:pine_incense:
     material: minecraft:paper
     data:
-      item_name: <!i><white>松木香薰
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.pine_incense>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/pine_incense
@@ -1543,7 +1543,7 @@ items:
   kaleidoscope_tavern:pink_bar_stool:
     material: minecraft:paper
     data:
-      item_name: <!i><white>粉红色高脚凳
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.pink_bar_stool>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/pink_bar_stool
@@ -1592,7 +1592,7 @@ items:
   kaleidoscope_tavern:pink_sofa:
     material: minecraft:paper
     data:
-      item_name: <!i><white>粉红色沙发
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.pink_sofa>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/pink_sofa
@@ -1680,7 +1680,7 @@ items:
   kaleidoscope_tavern:purple_bar_stool:
     material: minecraft:paper
     data:
-      item_name: <!i><white>紫色高脚凳
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.purple_bar_stool>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/purple_bar_stool
@@ -1690,7 +1690,7 @@ items:
   kaleidoscope_tavern:purple_sofa:
     material: minecraft:paper
     data:
-      item_name: <!i><white>紫色沙发
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.purple_sofa>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/purple_sofa
@@ -1700,7 +1700,7 @@ items:
   kaleidoscope_tavern:red_bar_stool:
     material: minecraft:paper
     data:
-      item_name: <!i><white>红色高脚凳
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.red_bar_stool>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/red_bar_stool
@@ -1710,7 +1710,7 @@ items:
   kaleidoscope_tavern:red_sofa:
     material: minecraft:paper
     data:
-      item_name: <!i><white>红色沙发
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.red_sofa>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/red_sofa
@@ -1720,7 +1720,7 @@ items:
   kaleidoscope_tavern:sakura_incense:
     material: minecraft:paper
     data:
-      item_name: <!i><white>樱花香薰
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.sakura_incense>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/sakura_incense
@@ -1730,7 +1730,7 @@ items:
   kaleidoscope_tavern:snow_incense:
     material: minecraft:paper
     data:
-      item_name: <!i><white>雪香薰
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.snow_incense>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/snow_incense
@@ -1838,7 +1838,7 @@ items:
   kaleidoscope_tavern:spore_incense:
     material: minecraft:paper
     data:
-      item_name: <!i><white>孢子香薰
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.spore_incense>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/spore_incense
@@ -1946,7 +1946,7 @@ items:
   kaleidoscope_tavern:stepladder:
     material: minecraft:paper
     data:
-      item_name: <!i><white>人字梯
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.stepladder>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
       components:
@@ -2003,7 +2003,7 @@ items:
   kaleidoscope_tavern:table:
     material: minecraft:paper
     data:
-      item_name: <!i><white>桌子
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.table>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/table
@@ -2111,7 +2111,7 @@ items:
   kaleidoscope_tavern:tilted_rack:
     material: minecraft:paper
     data:
-      item_name: <!i><white>倾斜酒架
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.tilted_rack>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/tilted_rack
@@ -2395,7 +2395,7 @@ items:
   kaleidoscope_tavern:white_bar_stool:
     material: minecraft:paper
     data:
-      item_name: <!i><white>白色高脚凳
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.white_bar_stool>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/white_bar_stool
@@ -2405,7 +2405,7 @@ items:
   kaleidoscope_tavern:white_sofa:
     material: minecraft:paper
     data:
-      item_name: <!i><white>白色沙发
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.white_sofa>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/white_sofa
@@ -2454,7 +2454,7 @@ items:
   kaleidoscope_tavern:yellow_bar_stool:
     material: minecraft:paper
     data:
-      item_name: <!i><white>黄色高脚凳
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.yellow_bar_stool>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/yellow_bar_stool
@@ -2464,7 +2464,7 @@ items:
   kaleidoscope_tavern:yellow_pendant_lamp:
     material: minecraft:paper
     data:
-      item_name: <!i><white>黄色垂灯
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.yellow_pendant_lamp>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/yellow_pendant_lamp
@@ -2474,7 +2474,7 @@ items:
   kaleidoscope_tavern:yellow_sofa:
     material: minecraft:paper
     data:
-      item_name: <!i><white>黄色沙发
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.yellow_sofa>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/yellow_sofa
@@ -7355,7 +7355,7 @@ furniture:
     behavior:
       type: simple_storage_furniture
       rows: 2
-      title: 酒柜
+      title: <lang:block.kaleidoscope_tavern.bar_cabinet>
   kaleidoscope_tavern:glass_bar_cabinet:
     settings:
       item: kaleidoscope_tavern:glass_bar_cabinet
@@ -7386,7 +7386,7 @@ furniture:
     behavior:
       type: simple_storage_furniture
       rows: 2
-      title: 酒柜（玻璃窗）
+      title: <lang:block.kaleidoscope_tavern.glass_bar_cabinet>
   kaleidoscope_tavern:cellar_cabinet:
     settings:
       item: kaleidoscope_tavern:cellar_cabinet
@@ -7417,7 +7417,7 @@ furniture:
     behavior:
       type: simple_storage_furniture
       rows: 2
-      title: 窖藏酒柜
+      title: <lang:block.kaleidoscope_tavern.cellar_cabinet>
   kaleidoscope_tavern:white_bar_stool:
     settings:
       item: kaleidoscope_tavern:white_bar_stool
@@ -7912,7 +7912,7 @@ furniture:
     behavior:
       type: simple_storage_furniture
       rows: 2
-      title: 酒杯架
+      title: <lang:block.kaleidoscope_tavern.glassware_holder>
   kaleidoscope_tavern:holder:
     settings:
       item: kaleidoscope_tavern:holder
@@ -7970,7 +7970,7 @@ furniture:
     behavior:
       type: simple_storage_furniture
       rows: 2
-      title: 倾斜酒架
+      title: <lang:block.kaleidoscope_tavern.tilted_rack>
   kaleidoscope_tavern:circular_rack:
     settings:
       item: kaleidoscope_tavern:circular_rack

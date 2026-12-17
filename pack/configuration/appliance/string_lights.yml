@@ -2,7 +2,7 @@ items:
   kaleidoscope_tavern:string_lights_black:
     material: minecraft:paper
     data:
-      item_name: <!i><white>小灯串（黑色）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.string_lights_black>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
       components:
@@ -114,7 +114,7 @@ items:
   kaleidoscope_tavern:string_lights_blue:
     material: minecraft:paper
     data:
-      item_name: <!i><white>小灯串（蓝色）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.string_lights_blue>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
       components:
@@ -226,7 +226,7 @@ items:
   kaleidoscope_tavern:string_lights_brown:
     material: minecraft:paper
     data:
-      item_name: <!i><white>小灯串（棕色）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.string_lights_brown>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
       components:
@@ -338,7 +338,7 @@ items:
   kaleidoscope_tavern:string_lights_colorless:
     material: minecraft:paper
     data:
-      item_name: <!i><white>小灯串（无色）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.string_lights_colorless>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
       components:
@@ -450,7 +450,7 @@ items:
   kaleidoscope_tavern:string_lights_cyan:
     material: minecraft:paper
     data:
-      item_name: <!i><white>小灯串（青色）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.string_lights_cyan>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
       components:
@@ -562,7 +562,7 @@ items:
   kaleidoscope_tavern:string_lights_gray:
     material: minecraft:paper
     data:
-      item_name: <!i><white>小灯串（灰色）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.string_lights_gray>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
       components:
@@ -674,7 +674,7 @@ items:
   kaleidoscope_tavern:string_lights_green:
     material: minecraft:paper
     data:
-      item_name: <!i><white>小灯串（绿色）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.string_lights_green>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
       components:
@@ -786,7 +786,7 @@ items:
   kaleidoscope_tavern:string_lights_light_blue:
     material: minecraft:paper
     data:
-      item_name: <!i><white>小灯串（淡蓝色）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.string_lights_light_blue>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
       components:
@@ -898,7 +898,7 @@ items:
   kaleidoscope_tavern:string_lights_light_gray:
     material: minecraft:paper
     data:
-      item_name: <!i><white>小灯串（淡灰色）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.string_lights_light_gray>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
       components:
@@ -1010,7 +1010,7 @@ items:
   kaleidoscope_tavern:string_lights_lime:
     material: minecraft:paper
     data:
-      item_name: <!i><white>小灯串（黄绿色）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.string_lights_lime>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
       components:
@@ -1122,7 +1122,7 @@ items:
   kaleidoscope_tavern:string_lights_magenta:
     material: minecraft:paper
     data:
-      item_name: <!i><white>小灯串（品红色）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.string_lights_magenta>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
       components:
@@ -1234,7 +1234,7 @@ items:
   kaleidoscope_tavern:string_lights_orange:
     material: minecraft:paper
     data:
-      item_name: <!i><white>小灯串（橙色）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.string_lights_orange>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
       components:
@@ -1346,7 +1346,7 @@ items:
   kaleidoscope_tavern:string_lights_pink:
     material: minecraft:paper
     data:
-      item_name: <!i><white>小灯串（粉色）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.string_lights_pink>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
       components:
@@ -1458,7 +1458,7 @@ items:
   kaleidoscope_tavern:string_lights_purple:
     material: minecraft:paper
     data:
-      item_name: <!i><white>小灯串（紫色）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.string_lights_purple>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
       components:
@@ -1570,7 +1570,7 @@ items:
   kaleidoscope_tavern:string_lights_red:
     material: minecraft:paper
     data:
-      item_name: <!i><white>小灯串（红色）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.string_lights_red>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
       components:
@@ -1682,7 +1682,7 @@ items:
   kaleidoscope_tavern:string_lights_white:
     material: minecraft:paper
     data:
-      item_name: <!i><white>小灯串（白色）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.string_lights_white>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
       components:
@@ -1794,7 +1794,7 @@ items:
   kaleidoscope_tavern:string_lights_yellow:
     material: minecraft:paper
     data:
-      item_name: <!i><white>小灯串（黄色）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.string_lights_yellow>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
       components:

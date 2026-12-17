@@ -2,7 +2,7 @@ items:
   kaleidoscope_tavern:allium_garden:
     material: minecraft:paper
     data:
-      item_name: <!i><white>绒球葱花园
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.allium_garden>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
@@ -36,10 +36,10 @@ items:
   kaleidoscope_tavern:barrel:
     material: minecraft:paper
     data:
-      item_name: <!i><white>酒桶
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.barrel>
       lore:
-        - <!i><gray>四桶同种液体，最多四槽原料，每槽十六件
-        - <!i><gray>关盖后发酵，龙头取酒时才消耗容器
+        - <!i><gray><lang:tooltip.kaleidoscope_tavern.barrel.capacity>
+        - <!i><gray><lang:tooltip.kaleidoscope_tavern.barrel.ferment>
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/barrel
     behavior:
@@ -48,7 +48,7 @@ items:
   kaleidoscope_tavern:bloody_mary:
     material: minecraft:paper
     data:
-      item_name: <!i><white>血腥玛丽
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.bloody_mary>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
@@ -84,7 +84,7 @@ items:
     data:
       pdc:
         kaleidoscope_tavern:brew_level: 6
-      item_name: <!i><white>白兰地
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.brandy>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
@@ -123,7 +123,7 @@ items:
   kaleidoscope_tavern:brass_heart:
     material: minecraft:paper
     data:
-      item_name: <!i><white>黄铜心脏
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.brass_heart>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
@@ -159,7 +159,7 @@ items:
     data:
       pdc:
         kaleidoscope_tavern:brew_level: 6
-      item_name: <!i><white>佳丽私酿
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.carignan>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
@@ -200,7 +200,7 @@ items:
     data:
       pdc:
         kaleidoscope_tavern:brew_level: 6
-      item_name: <!i><white>香槟
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.champagne>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
@@ -239,7 +239,7 @@ items:
   kaleidoscope_tavern:depth_charge:
     material: minecraft:paper
     data:
-      item_name: <!i><white>深水炸弹
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.depth_charge>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
@@ -273,7 +273,7 @@ items:
   kaleidoscope_tavern:emerald:
     material: minecraft:paper
     data:
-      item_name: <!i><white>翡翠
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.emerald>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
@@ -307,7 +307,7 @@ items:
   kaleidoscope_tavern:empty_bottle:
     material: minecraft:paper
     data:
-      item_name: <!i><white>空瓶子
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.empty_bottle>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
       components:
@@ -320,7 +320,7 @@ items:
   kaleidoscope_tavern:empty_glassware:
     material: minecraft:paper
     data:
-      item_name: <!i><white>空酒杯
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.empty_glassware>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
       components:
@@ -333,7 +333,7 @@ items:
   kaleidoscope_tavern:glow_berries_bucket:
     material: minecraft:paper
     data:
-      item_name: <!i><white>发光浆果桶
+      item_name: <!i><white><lang:item.kaleidoscope_tavern.glow_berries_bucket>
       lore:
         - <!i><gray><lang:tooltip.kaleidoscope_tavern.glow_berries_bucket>
       components:
@@ -371,7 +371,7 @@ items:
     data:
       pdc:
         kaleidoscope_tavern:brew_level: 6
-      item_name: <!i><white>萤花酿
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.glowflower_brew>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
@@ -410,7 +410,7 @@ items:
   kaleidoscope_tavern:godfather:
     material: minecraft:paper
     data:
-      item_name: <!i><white>教父
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.godfather>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
@@ -444,7 +444,7 @@ items:
   kaleidoscope_tavern:gold_grape:
     material: minecraft:apple
     data:
-      item_name: <!i><white>黄金葡萄
+      item_name: <!i><white><lang:item.kaleidoscope_tavern.gold_grape>
       components:
         minecraft:food:
           nutrition: 2
@@ -471,7 +471,7 @@ items:
   kaleidoscope_tavern:gold_grape_bucket:
     material: minecraft:paper
     data:
-      item_name: <!i><white>黄金葡萄桶
+      item_name: <!i><white><lang:item.kaleidoscope_tavern.gold_grape_bucket>
       lore:
         - <!i><gray><lang:tooltip.kaleidoscope_tavern.gold_grape_bucket>
       components:
@@ -507,7 +507,7 @@ items:
   kaleidoscope_tavern:grape:
     material: minecraft:apple
     data:
-      item_name: <!i><white>葡萄
+      item_name: <!i><white><lang:item.kaleidoscope_tavern.grape>
       components:
         minecraft:food:
           nutrition: 2
@@ -537,7 +537,7 @@ items:
   kaleidoscope_tavern:grape_bucket:
     material: minecraft:paper
     data:
-      item_name: <!i><white>葡萄桶
+      item_name: <!i><white><lang:item.kaleidoscope_tavern.grape_bucket>
       lore:
         - <!i><gray><lang:tooltip.kaleidoscope_tavern.grape_bucket>
       components:
@@ -573,7 +573,7 @@ items:
   kaleidoscope_tavern:grasshopper:
     material: minecraft:paper
     data:
-      item_name: <!i><white>绿色蚱蜢
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.grasshopper>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
@@ -607,7 +607,7 @@ items:
   kaleidoscope_tavern:green_grape:
     material: minecraft:apple
     data:
-      item_name: <!i><white>青提葡萄
+      item_name: <!i><white><lang:item.kaleidoscope_tavern.green_grape>
       components:
         minecraft:food:
           nutrition: 2
@@ -634,7 +634,7 @@ items:
   kaleidoscope_tavern:green_grape_bucket:
     material: minecraft:paper
     data:
-      item_name: <!i><white>青提葡萄桶
+      item_name: <!i><white><lang:item.kaleidoscope_tavern.green_grape_bucket>
       lore:
         - <!i><gray><lang:tooltip.kaleidoscope_tavern.green_grape_bucket>
       components:
@@ -672,7 +672,7 @@ items:
     data:
       pdc:
         kaleidoscope_tavern:brew_level: 6
-      item_name: <!i><white>蜂蜜葡萄酒
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.honey_wine>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
@@ -711,7 +711,7 @@ items:
   kaleidoscope_tavern:ice_grape:
     material: minecraft:apple
     data:
-      item_name: <!i><white>冰葡萄
+      item_name: <!i><white><lang:item.kaleidoscope_tavern.ice_grape>
       components:
         minecraft:food:
           nutrition: 2
@@ -738,7 +738,7 @@ items:
   kaleidoscope_tavern:ice_grape_bucket:
     material: minecraft:paper
     data:
-      item_name: <!i><white>冰葡萄桶
+      item_name: <!i><white><lang:item.kaleidoscope_tavern.ice_grape_bucket>
       lore:
         - <!i><gray><lang:tooltip.kaleidoscope_tavern.ice_grape_bucket>
       components:
@@ -776,7 +776,7 @@ items:
     data:
       pdc:
         kaleidoscope_tavern:brew_level: 6
-      item_name: <!i><white>冰葡萄酒
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.ice_wine>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
@@ -817,7 +817,7 @@ items:
     data:
       pdc:
         kaleidoscope_tavern:brew_level: 6
-      item_name: <!i><white>夜光新娘
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.luminous_bride>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
@@ -858,7 +858,7 @@ items:
     data:
       pdc:
         kaleidoscope_tavern:brew_level: 6
-      item_name: <!i><white>奢香夫人
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.madame_shexiang>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
@@ -899,7 +899,7 @@ items:
     data:
       pdc:
         kaleidoscope_tavern:brew_level: 6
-      item_name: <!i><white>矿工之星
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.miners_star>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
@@ -938,7 +938,7 @@ items:
   kaleidoscope_tavern:mojito:
     material: minecraft:paper
     data:
-      item_name: <!i><white>莫吉托
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.mojito>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
@@ -972,7 +972,7 @@ items:
   kaleidoscope_tavern:molotov:
     material: minecraft:paper
     data:
-      item_name: <!i><white>莫洛托夫鸡尾酒
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.molotov>
       components:
         minecraft:max_stack_size: 16
         $$>=1.21.2:
@@ -1017,7 +1017,7 @@ items:
     data:
       pdc:
         kaleidoscope_tavern:brew_level: 6
-      item_name: <!i><white>雪婆婆
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.mother_snow>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
@@ -1056,7 +1056,7 @@ items:
   kaleidoscope_tavern:mystery_cocktail:
     material: minecraft:paper
     data:
-      item_name: <!i><white>谜之鸡尾酒
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.mystery_cocktail>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
@@ -1090,7 +1090,7 @@ items:
   kaleidoscope_tavern:nether_special:
     material: minecraft:paper
     data:
-      item_name: <!i><white>下界特调
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.nether_special>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
@@ -1126,7 +1126,7 @@ items:
     data:
       pdc:
         kaleidoscope_tavern:brew_level: 6
-      item_name: <!i><white>梅酒
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.plum_wine>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
@@ -1167,7 +1167,7 @@ items:
     data:
       pdc:
         kaleidoscope_tavern:brew_level: 6
-      item_name: <!i><white>北极星甜白
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.polaris_sweet_white>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
@@ -1206,11 +1206,11 @@ items:
   kaleidoscope_tavern:pressing_tub:
     material: minecraft:paper
     data:
-      item_name: <!i><white>果盆
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.pressing_tub>
       lore:
-        - <!i><gray>右键放入整组原料，跳踩每次消耗一件压汁
-        - <!i><gray>满1000 mB后用空桶取液；空手取一件，潜行取整组
-        - <!i><dark_gray>侧面放置会倾斜，倾斜时不能踩踏压汁
+        - <!i><gray><lang:tooltip.kaleidoscope_tavern.pressing_tub.press>
+        - <!i><gray><lang:tooltip.kaleidoscope_tavern.pressing_tub.collect>
+        - <!i><dark_gray><lang:tooltip.kaleidoscope_tavern.pressing_tub.tilt>
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/pressing_tub
     behavior:
@@ -1221,7 +1221,7 @@ items:
     data:
       pdc:
         kaleidoscope_tavern:brew_level: 6
-      item_name: <!i><white>红皇后
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.red_queen>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
@@ -1262,7 +1262,7 @@ items:
     data:
       pdc:
         kaleidoscope_tavern:brew_level: 6
-      item_name: <!i><white>雷司令干白
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.riesling_dry_white>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
@@ -1303,7 +1303,7 @@ items:
     data:
       pdc:
         kaleidoscope_tavern:brew_level: 6
-      item_name: <!i><white>朗姆酒
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.rum>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
@@ -1344,7 +1344,7 @@ items:
     data:
       pdc:
         kaleidoscope_tavern:brew_level: 6
-      item_name: <!i><white>樱花葡萄酒
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.sakura_wine>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
@@ -1385,7 +1385,7 @@ items:
     data:
       pdc:
         kaleidoscope_tavern:brew_level: 6
-      item_name: <!i><white>长相思干白
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.sauvignon_blanc_dry_white>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
@@ -1424,7 +1424,7 @@ items:
   kaleidoscope_tavern:screwdriver:
     material: minecraft:paper
     data:
-      item_name: <!i><white>螺丝起子
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.screwdriver>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
@@ -1458,7 +1458,7 @@ items:
   kaleidoscope_tavern:sculk_special:
     material: minecraft:paper
     data:
-      item_name: <!i><white>幽匿特调
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.sculk_special>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
@@ -1492,7 +1492,7 @@ items:
   kaleidoscope_tavern:shaker:
     material: minecraft:paper
     data:
-      item_name: <!i><white>雪克杯
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.shaker>
       components:
         minecraft:max_stack_size: 1
         $$>=1.21.2:
@@ -1508,9 +1508,9 @@ items:
             can_always_eat: true
             eat_seconds: 3600.0
       lore:
-        - <!i><gray>放置装入三份材料（瓶装酒品质至少4/6），空手拿起
-        - <!i><gray>手持右键摇制，松手确定成品；右键已放置空酒杯倒出
-        - <!i><dark_gray>潜行左击空气清空内容，也可按交换副手键
+        - <!i><gray><lang:tooltip.kaleidoscope_tavern.shaker.fill>
+        - <!i><gray><lang:tooltip.kaleidoscope_tavern.shaker.shake>
+        - <!i><dark_gray><lang:tooltip.kaleidoscope_tavern.shaker.empty>
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model:
       type: condition
@@ -1677,7 +1677,7 @@ items:
     data:
       pdc:
         kaleidoscope_tavern:brew_level: 6
-      item_name: <!i><white>雪莉
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.sherry>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
@@ -1716,7 +1716,7 @@ items:
   kaleidoscope_tavern:signature_cocktail:
     material: minecraft:paper
     data:
-      item_name: <!i><white>特调鸡尾酒
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.signature_cocktail>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
@@ -1760,7 +1760,7 @@ items:
     data:
       pdc:
         kaleidoscope_tavern:brew_level: 6
-      item_name: <!i><white>落日余晖
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.sunset_glow>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
@@ -1799,7 +1799,7 @@ items:
   kaleidoscope_tavern:sweet_berries_bucket:
     material: minecraft:paper
     data:
-      item_name: <!i><white>甜浆果桶
+      item_name: <!i><white><lang:item.kaleidoscope_tavern.sweet_berries_bucket>
       lore:
         - <!i><gray><lang:tooltip.kaleidoscope_tavern.sweet_berries_bucket>
       components:
@@ -1837,7 +1837,7 @@ items:
     data:
       pdc:
         kaleidoscope_tavern:brew_level: 6
-      item_name: <!i><white>甜浆果酒
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.sweet_berry_wine>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
@@ -1876,10 +1876,10 @@ items:
   kaleidoscope_tavern:tap:
     material: minecraft:paper
     data:
-      item_name: <!i><white>龙头
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.tap>
       lore:
-        - <!i><gray>紧贴酒桶正面放置
-        - <!i><gray>下方放置或投入空瓶，右键灌装约需1.5秒
+        - <!i><gray><lang:tooltip.kaleidoscope_tavern.tap.place>
+        - <!i><gray><lang:tooltip.kaleidoscope_tavern.tap.fill>
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable>
     model: kaleidoscope_tavern:item/tap
     behavior:
@@ -1890,7 +1890,7 @@ items:
     data:
       pdc:
         kaleidoscope_tavern:brew_level: 6
-      item_name: <!i><white>醋
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.vinegar>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
@@ -1928,7 +1928,7 @@ items:
     data:
       pdc:
         kaleidoscope_tavern:brew_level: 6
-      item_name: <!i><white>伏特加
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.vodka>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
@@ -1967,7 +1967,7 @@ items:
   kaleidoscope_tavern:watermelon_juice:
     material: minecraft:paper
     data:
-      item_name: <!i><white>西瓜汁
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.watermelon_juice>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
@@ -2005,7 +2005,7 @@ items:
     data:
       pdc:
         kaleidoscope_tavern:brew_level: 6
-      item_name: <!i><white>威士忌
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.whiskey>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
@@ -2044,7 +2044,7 @@ items:
   kaleidoscope_tavern:white_lady:
     material: minecraft:paper
     data:
-      item_name: <!i><white>白色佳人
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.white_lady>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
@@ -2080,7 +2080,7 @@ items:
     data:
       pdc:
         kaleidoscope_tavern:brew_level: 6
-      item_name: <!i><white>葡萄酒
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.wine>
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscopecookery.placeable_sneak>
       components:
@@ -2685,7 +2685,7 @@ items:
   kaleidoscope_tavern:trellis:
     material: minecraft:paper
     data:
-      item_name: <!i><white>藤架
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.trellis>
       lore:
         - <!i><gray><lang:tooltip.kaleidoscope_tavern.trellis.1>
         - <!i><gray><lang:tooltip.kaleidoscope_tavern.trellis.2>
