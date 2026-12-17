@@ -1,6 +1,6 @@
 categories:
   kaleidoscope_tavern:items:
-    name: <!i><gold>森罗物语：酒馆
+    name: <!i><gold><lang:item_group.kaleidoscope_tavern.tavern_main.name>
     icon: kaleidoscope_tavern:barrel
     priority: 20
     list:
@@ -15,7 +15,7 @@ categories:
       - '#kaleidoscope_tavern:paintings'
   kaleidoscope_tavern:workstations:
     hidden: true
-    name: <!i><white>酿造与吧台设备
+    name: <!i><white><lang:category.kaleidoscope_tavern.workstations>
     icon: kaleidoscope_tavern:barrel
     list:
       - kaleidoscope_tavern:barrel
@@ -38,7 +38,7 @@ categories:
       - kaleidoscope_tavern:empty_glassware
   kaleidoscope_tavern:ingredients:
     hidden: true
-    name: <!i><white>葡萄与原料
+    name: <!i><white><lang:category.kaleidoscope_tavern.ingredients>
     icon: kaleidoscope_tavern:grape
     list:
       - kaleidoscope_tavern:grapevine
@@ -54,7 +54,7 @@ categories:
       - kaleidoscope_tavern:glow_berries_bucket
   kaleidoscope_tavern:wines:
     hidden: true
-    name: <!i><white>酿酒与饮品
+    name: <!i><white><lang:category.kaleidoscope_tavern.wines>
     icon: kaleidoscope_tavern:wine
     list:
       - kaleidoscope_tavern:wine
@@ -78,7 +78,7 @@ categories:
       - kaleidoscope_tavern:molotov
   kaleidoscope_tavern:cocktails:
     hidden: true
-    name: <!i><white>鸡尾酒与特调
+    name: <!i><white><lang:category.kaleidoscope_tavern.cocktails>
     icon: kaleidoscope_tavern:mojito
     list:
       - kaleidoscope_tavern:mojito
@@ -104,7 +104,7 @@ categories:
       - kaleidoscope_tavern:mystery_cocktail
   kaleidoscope_tavern:bar_stools:
     hidden: true
-    name: <!i><white>高脚凳
+    name: <!i><white><lang:category.kaleidoscope_tavern.bar_stools>
     icon: kaleidoscope_tavern:white_bar_stool
     list:
       - kaleidoscope_tavern:white_bar_stool
@@ -125,7 +125,7 @@ categories:
       - kaleidoscope_tavern:pink_bar_stool
   kaleidoscope_tavern:sofas:
     hidden: true
-    name: <!i><white>沙发
+    name: <!i><white><lang:category.kaleidoscope_tavern.sofas>
     icon: kaleidoscope_tavern:white_sofa
     list:
       - kaleidoscope_tavern:white_sofa
@@ -146,7 +146,7 @@ categories:
       - kaleidoscope_tavern:pink_sofa
   kaleidoscope_tavern:lighting:
     hidden: true
-    name: <!i><white>灯饰与熏香
+    name: <!i><white><lang:category.kaleidoscope_tavern.lighting>
     icon: kaleidoscope_tavern:bell_pendant_lamp
     list:
       - kaleidoscope_tavern:bell_pendant_lamp
@@ -179,7 +179,7 @@ categories:
       - kaleidoscope_tavern:firefly_incense
   kaleidoscope_tavern:signage:
     hidden: true
-    name: <!i><white>立式招牌
+    name: <!i><white><lang:category.kaleidoscope_tavern.signage>
     icon: kaleidoscope_tavern:base_sandwich_board
     list:
       - kaleidoscope_tavern:base_sandwich_board
@@ -198,7 +198,7 @@ categories:
       - kaleidoscope_tavern:wither_rose_sandwich_board
   kaleidoscope_tavern:paintings:
     hidden: true
-    name: <!i><white>装饰画作
+    name: <!i><white><lang:category.kaleidoscope_tavern.paintings>
     icon: kaleidoscope_tavern:starry_night_painting
     list:
       - kaleidoscope_tavern:starry_night_painting
