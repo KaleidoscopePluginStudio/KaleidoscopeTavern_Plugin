@@ -21,6 +21,7 @@ import net.momirealms.craftengine.libraries.nbt.CompoundTag;
 import net.momirealms.craftengine.proxy.bukkit.craftbukkit.inventory.CraftInventoryProxy;
 import net.momirealms.craftengine.proxy.minecraft.world.level.LevelProxy;
 import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
 import org.bukkit.Location;
 import net.kaleidoscope.lib.compat.GameRuleCompat;
 import org.bukkit.entity.Player;
@@ -77,7 +78,7 @@ public final class BarCabinetController extends BlockEntityController {
         if(index<0)return false;
         ItemStack before=copy(items[index]);boolean wasWide=wide;var snapshot=Arrays.stream(items).map(BarCabinetController::copy).toArray(ItemStack[]::new);
         var sourceWorld=blockEntity.world;var state=blockEntity.blockState;long serial=revision;Location origin=location();
-        ItemStack result=insert?copy(held.asQuantity(held.getAmount()-1)):copy(before);
+        ItemStack result=insert?copy(player.getGameMode()==GameMode.CREATIVE?held:held.asQuantity(held.getAmount()-1)):copy(before);
         ItemStack stored=insert?copy(held.asOne()):ItemStack.empty();
         java.util.function.BooleanSupplier same=()->valid()&&blockEntity.world==sourceWorld&&blockEntity.blockState==state&&revision==serial&&wide==wasWide&&Arrays.equals(items,snapshot)&&plugin.cabinetItems().version()==palette;
         busy=true;

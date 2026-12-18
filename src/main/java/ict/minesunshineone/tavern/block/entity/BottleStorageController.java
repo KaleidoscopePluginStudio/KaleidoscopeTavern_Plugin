@@ -26,6 +26,7 @@ import net.momirealms.craftengine.proxy.bukkit.craftbukkit.inventory.CraftInvent
 import net.momirealms.craftengine.proxy.minecraft.world.level.*;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
 import org.bukkit.Location;
 import net.kaleidoscope.lib.compat.GameRuleCompat;
 import org.bukkit.entity.Player;
@@ -91,7 +92,7 @@ public final class BottleStorageController extends BlockEntityController {
         if(insert&&plugin.cabinetItems().kind(profile,held)==CabinetItems.Kind.NONE){player.sendActionBar(Component.translatable(plugin.cabinetItems().bottle(held)?"message.kaleidoscope_tavern.rack.irregular":"message.kaleidoscope_tavern.rack.not_drink"));return net.momirealms.craftengine.core.entity.player.InteractionResult.FAIL;}
         if(insert&&!items[slot].isEmpty()||!insert&&items[slot].isEmpty())return pass;
         if(insert&&held.asOne().serializeAsBytes().length>2_250_000)return net.momirealms.craftengine.core.entity.player.InteractionResult.FAIL;
-        ItemStack before=copy(items[slot]),result=insert?copy(held.asQuantity(held.getAmount()-1)):copy(before),stored=insert?copy(held.asOne()):ItemStack.empty();var snapshot=Arrays.stream(items).map(BottleStorageController::copy).toArray(ItemStack[]::new);
+        ItemStack before=copy(items[slot]),result=insert?copy(player.getGameMode()==GameMode.CREATIVE?held:held.asQuantity(held.getAmount()-1)):copy(before),stored=insert?copy(held.asOne()):ItemStack.empty();var snapshot=Arrays.stream(items).map(BottleStorageController::copy).toArray(ItemStack[]::new);
         var sourceWorld=blockEntity.world;var state=blockEntity.blockState;long serial=revision;Location origin=location();
         java.util.function.BooleanSupplier same=()->valid()&&blockEntity.world==sourceWorld&&blockEntity.blockState==state&&revision==serial&&Arrays.equals(items,snapshot)&&plugin.cabinetItems().version()==palette;
         busy=true;boolean committed;
