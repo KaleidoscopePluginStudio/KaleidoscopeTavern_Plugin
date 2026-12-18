@@ -156,3 +156,7 @@ crops:
 CE 内容目录：`plugins/CraftEngine/resources/kaleidoscope_tavern/configuration/`。常用入口：`recipe/barrel.yml`、`recipe/pressing_tub.yml`、`recipe/cocktail_ingredients.yml`、`crop/crops.yml`。
 
 原料、产物和耗时改对应 CE 原表；只禁路线改 `recipes.yml`。先备份，保留 `$$` 版本条件。升级留下 `.new` 时应手动合并，尤其是作物行为和掉落池；修改模型、字体或语言资源还需重新生成并下发资源包。注册和数据包变更按开发手册冷启动。重载后查看控制台并使用新物品、新批次或新植株验收。
+
+## 长臂（config.yml）
+
+`long-reach.per-level` 默认 3 格（0～64），`long-reach.maximum` 默认 -1（不额外限制）。设为 0～64 格时限制总增量。两种交互距离使用相同增量；重载后同步更新已有状态和酒类提示，不改变基础属性。

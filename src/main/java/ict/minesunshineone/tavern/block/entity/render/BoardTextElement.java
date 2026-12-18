@@ -24,14 +24,16 @@ public final class BoardTextElement implements FurnitureElement,ViewRangeCullabl
     public BoardTextElement(Furniture furniture){this.furniture=furniture;}
 
     public void rebuild(BoardTextData data, boolean sandwich, boolean large) {
-        var config = displayConfig(data, sandwich, large, Colors.VALUES[data.color()]);
+        var variant = furniture.currentVariant();
+        boolean wall = !sandwich && variant != null && variant.name().startsWith("wall");
+        var config = displayConfig(data, sandwich, large, Colors.VALUES[data.color()], wall);
         var next = (TextDisplayFurnitureElementConfig) TextDisplayFurnitureElementConfig.FACTORY.create(ConfigSection.ofRoot(config));
         var previous = element;
         var pos = next.getPos(furniture);
         element = previous == null ? next.create(furniture, pos) : next.transform(furniture, previous, pos);
     }
 
-    static Map<String, Object> displayConfig(BoardTextData data, boolean sandwich, boolean large, int rgb) {
+    static Map<String, Object> displayConfig(BoardTextData data, boolean sandwich, boolean large, int rgb, boolean wall) {
         var layout = BoardTextLayout.of(data.text(), sandwich, large);
         if (!data.glowing()) rgb = BoardTextData.darken(rgb);
         var config = new LinkedHashMap<String, Object>();
@@ -49,14 +51,14 @@ public final class BoardTextElement implements FurnitureElement,ViewRangeCullabl
                     .rotate(rotation).add(0, 13.7724f / 16, (8 - 6.71986f) / 16);
             config.put("rotation", rotation);
             config.put("translation", List.of(offset.x, offset.y, offset.z));
-            config.put("background_color", visible.isEmpty() ? "#00000000" : "#ff2b4944");
             // Rows are already bounded; do not let the client wrap the padded panel again.
             config.put("line_width", 1024);
         } else {
             config.put("line_width", layout.width());
-            config.put("position", List.of(0, layout.chalkboardBottom(), .42));
-            config.put("background_color", "#00000000");
+            // Ground is anchored at the floor centre; wall is anchored at the backing face, half a block up.
+            config.put("position", List.of(0, layout.chalkboardBottom() - (wall ? .5 : 0), wall ? .08 : -.42));
         }
+        config.put("background_color", "#00000000");
         config.put("has_shadow", false);
         config.put("use_default_background_color", false);
         if (data.glowing()) config.put("brightness", Map.of("block_light", 15, "sky_light", 15));

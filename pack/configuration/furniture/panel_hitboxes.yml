@@ -1,0 +1,35 @@
+# Interaction entities have a square footprint. Tile the visible panel with one-pixel strips.
+# CE rotates each position around the same anchor as the display, including on wall mounts.
+templates:
+  kaleidoscope_tavern:hitbox/painting_wall:
+    - {type: interaction, position: "-0.40625,-0.4375,0.03125", width: 0.0625, height: 0.875, invisible: true}
+    - {type: interaction, position: "-0.34375,-0.4375,0.03125", width: 0.0625, height: 0.875, invisible: true}
+    - {type: interaction, position: "-0.28125,-0.4375,0.03125", width: 0.0625, height: 0.875, invisible: true}
+    - {type: interaction, position: "-0.21875,-0.4375,0.03125", width: 0.0625, height: 0.875, invisible: true}
+    - {type: interaction, position: "-0.15625,-0.4375,0.03125", width: 0.0625, height: 0.875, invisible: true}
+    - {type: interaction, position: "-0.09375,-0.4375,0.03125", width: 0.0625, height: 0.875, invisible: true}
+    - {type: interaction, position: "-0.03125,-0.4375,0.03125", width: 0.0625, height: 0.875, invisible: true}
+    - {type: interaction, position: "0.03125,-0.4375,0.03125", width: 0.0625, height: 0.875, invisible: true}
+    - {type: interaction, position: "0.09375,-0.4375,0.03125", width: 0.0625, height: 0.875, invisible: true}
+    - {type: interaction, position: "0.15625,-0.4375,0.03125", width: 0.0625, height: 0.875, invisible: true}
+    - {type: interaction, position: "0.21875,-0.4375,0.03125", width: 0.0625, height: 0.875, invisible: true}
+    - {type: interaction, position: "0.28125,-0.4375,0.03125", width: 0.0625, height: 0.875, invisible: true}
+    - {type: interaction, position: "0.34375,-0.4375,0.03125", width: 0.0625, height: 0.875, invisible: true}
+    - {type: interaction, position: "0.40625,-0.4375,0.03125", width: 0.0625, height: 0.875, invisible: true}
+  kaleidoscope_tavern:hitbox/chalkboard:
+    - {type: interaction, position: "-0.46875,${bottom},${depth}", width: 0.0625, height: 1.75, invisible: true}
+    - {type: interaction, position: "-0.40625,${bottom},${depth}", width: 0.0625, height: 1.75, invisible: true}
+    - {type: interaction, position: "-0.34375,${bottom},${depth}", width: 0.0625, height: 1.75, invisible: true}
+    - {type: interaction, position: "-0.28125,${bottom},${depth}", width: 0.0625, height: 1.75, invisible: true}
+    - {type: interaction, position: "-0.21875,${bottom},${depth}", width: 0.0625, height: 1.75, invisible: true}
+    - {type: interaction, position: "-0.15625,${bottom},${depth}", width: 0.0625, height: 1.75, invisible: true}
+    - {type: interaction, position: "-0.09375,${bottom},${depth}", width: 0.0625, height: 1.75, invisible: true}
+    - {type: interaction, position: "-0.03125,${bottom},${depth}", width: 0.0625, height: 1.75, invisible: true}
+    - {type: interaction, position: "0.03125,${bottom},${depth}", width: 0.0625, height: 1.75, invisible: true}
+    - {type: interaction, position: "0.09375,${bottom},${depth}", width: 0.0625, height: 1.75, invisible: true}
+    - {type: interaction, position: "0.15625,${bottom},${depth}", width: 0.0625, height: 1.75, invisible: true}
+    - {type: interaction, position: "0.21875,${bottom},${depth}", width: 0.0625, height: 1.75, invisible: true}
+    - {type: interaction, position: "0.28125,${bottom},${depth}", width: 0.0625, height: 1.75, invisible: true}
+    - {type: interaction, position: "0.34375,${bottom},${depth}", width: 0.0625, height: 1.75, invisible: true}
+    - {type: interaction, position: "0.40625,${bottom},${depth}", width: 0.0625, height: 1.75, invisible: true}
+    - {type: interaction, position: "0.46875,${bottom},${depth}", width: 0.0625, height: 1.75, invisible: true}
