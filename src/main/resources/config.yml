@@ -119,3 +119,8 @@ shaker:
   recipe-end-ticks: 99  # 固定配方时间窗口终点。
   auto-release-ticks: 111  # 持续摇制到此时自动松手。
   signature-duration-multiplier: 1.2  # 招牌特调的效果时长倍率，0.1~10；1 表示不增加时长。
+
+# 同时作用于方块及实体交互距离，单位格；不改变原版基础值。
+long-reach:
+  per-level: 3.0  # 0~64
+  maximum: -1     # -1 不另设上限；0~64 限制额外距离

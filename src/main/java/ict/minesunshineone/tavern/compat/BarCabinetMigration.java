@@ -219,14 +219,33 @@ public final class BarCabinetMigration {
         }
         return changed;
     }
+    // Only replace an entire known stock layout. In particular never rotate a custom board twice.
+    private static boolean legacyChalkboard(ConfigurationSection variants) {
+        if (variants == null) return false;
+        var names = variants.getKeys(false);
+        boolean early = names.equals(Set.of("ground", "wall", "left", "middle", "right"));
+        if (!early && !names.equals(Set.of("ground", "wall", "left", "middle", "right", "wall_left", "wall_middle", "wall_right"))) return false;
+        for (String name : names) {
+            boolean wall = !early && name.startsWith("wall");
+            String size = name.endsWith("middle") ? "large" : "small";
+            var elements = name.endsWith("left") || name.endsWith("right") ? List.of() : List.of(Map.of(
+                    "item", "show:kaleidoscope_tavern/chalkboard/" + size, "display_transform", "NONE",
+                    "translation", wall ? "0,0,0.5" : "0,0.5,0"));
+            var boxes = List.of(Map.of("type", "interaction", "position", wall ? "0,-0.375,0.03125" : "0,0.125,-0.46875",
+                    "width", 1d, "height", 1.75d, "interactive", true, "blocks_building", true));
+            if (!Objects.equals(value(variants.get(name)), Map.of("elements", elements, "hitboxes", boxes))) return false;
+        }
+        return true;
+    }
     private static boolean migrateChalkboard(YamlConfiguration current,YamlConfiguration defaults){
         String path="items.kaleidoscope_tavern:chalkboard.behavior",target=path+".furniture";
         var old=current.getConfigurationSection(target);if(old==null||old.contains("behavior"))return false;
         if(old.contains("behaviors")){
             var variants=old.getConfigurationSection("variants");
             Object handlers=value(old.get("behaviors"));
-            if(!Objects.equals(handlers,List.of(Map.of("type","kaleidoscope_tavern:chalkboard")))&&!Objects.equals(handlers,value(defaults.get(target+".behaviors")))||variants==null||!variants.getKeys(false).equals(Set.of("ground","wall","left","middle","right")))return false;
-            for(String variant:List.of("ground","wall","left","middle","right"))if(!Objects.equals(value(variants.get(variant)),value(defaults.get(target+".variants."+(variant.equals("wall")?"ground":variant)))))return false;
+            if (!Objects.equals(handlers,List.of(Map.of("type","kaleidoscope_tavern:chalkboard")))
+                    && !Objects.equals(handlers,value(defaults.get(target+".behaviors")))) return false;
+            if (!legacyChalkboard(variants)) return false;
             current.set(target+".variants",value(defaults.get(target+".variants")));
             if(Objects.equals(value(old.get("entity_culling.aabb")),List.of(-1.5,.125,-.5,1.5,1.875,.5)))current.set(target+".entity_culling",value(defaults.get(target+".entity_culling")));
             return true;

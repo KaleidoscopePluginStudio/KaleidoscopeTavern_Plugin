@@ -57,8 +57,7 @@ public record BoardTextLayout(int width, int maximumLines, float pixel, String t
         return 1.535 + 19 * pixel - (lines * 10 - 1) * pixel;
     }
 
-    // The item UV includes sample lettering. Size the same display's background to 86 x 120 px
-    // with blank margins, so even a short message covers it without another entity. Bold spaces are 5 px.
+    // Transparent padding keeps the same alignment and origin for every line count and flower variant.
     public String sandwichPanel() {
         if (text.isBlank()) return "";
         return BORDER + "\n\n" + MARGIN + text.replace("\n", MARGIN + "\n" + MARGIN) + MARGIN

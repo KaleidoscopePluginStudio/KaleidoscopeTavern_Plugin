@@ -6,6 +6,8 @@ import net.kaleidoscope.lib.effect.EffectService;
 import net.kaleidoscope.lib.effect.LivingEffects;
 import net.kaleidoscope.lib.effect.TrackedLivingEffect;
 import net.kaleidoscope.lib.plugin.AddonPlugin;
+import net.kaleidoscope.lib.plugin.ConfigValues;
+import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import org.bukkit.*;
 import org.bukkit.entity.*;
 import org.bukkit.event.*;
@@ -36,6 +38,32 @@ public final class TavernEffects extends LivingEffects implements AutoCloseable 
         EXTRA_COLORS.put(effectId, rgb);
         return () -> EXTRA_COLORS.remove(effectId, rgb);
     }
+    private record Reach(double perLevel, double maximum) {
+        static final Reach DEFAULT = new Reach(LONG_REACH_DISTANCE, -1);
+        double amount(int amplifier) {
+            if (amplifier < 0) return 0;
+            double amount = perLevel * (amplifier + 1);
+            return maximum < 0 ? amount : Math.min(maximum, amount);
+        }
+    }
+    private volatile Reach reachPolicy = Reach.DEFAULT;
+
+    private Reach readReach() {
+        var config = plugin.getConfig();
+        var log = plugin.getLogger();
+        return new Reach(
+                ConfigValues.number(config, log, "long-reach.per-level", Reach.DEFAULT.perLevel, reachPolicy.perLevel, 0, 64),
+                ConfigValues.number(config, log, "long-reach.maximum", Reach.DEFAULT.maximum, reachPolicy.maximum, -1, 64));
+    }
+
+    public void reloadReach() {
+        Reach next = readReach();
+        if (!next.equals(reachPolicy)) {
+            reachPolicy = next;
+            refreshActiveEffects();
+        }
+    }
+
     private final TrackedLivingEffect tipsyProjection;
     private final ExperienceDrain experience;
     private final Vision vision;
@@ -48,6 +76,7 @@ public final class TavernEffects extends LivingEffects implements AutoCloseable 
 
     public TavernEffects(AddonPlugin plugin) {
         super(plugin, plugin.namespace());
+        reachPolicy = readReach();
         tipsyProjection = new TrackedLivingEffect(plugin, "tipsy_prediction/tracked_v1");
         var created=new ArrayList<AutoCloseable>();
         try {
@@ -78,7 +107,13 @@ public final class TavernEffects extends LivingEffects implements AutoCloseable 
     public static void addTooltipBonuses(String id,int amplifier,List<net.kaleidoscope.lib.effect.EffectTooltipText.Bonus> bonuses){
         switch(id){
             case PREFIX+"high_heels"->bonuses.add(new net.kaleidoscope.lib.effect.EffectTooltipText.Bonus("attribute.name.step_height",HIGH_HEELS_HEIGHT*(amplifier+1),0));
-            case PREFIX+"long_reach"->{double amount=LONG_REACH_DISTANCE*(amplifier+1);bonuses.add(new net.kaleidoscope.lib.effect.EffectTooltipText.Bonus("attribute.name.block_interaction_range",amount,0));bonuses.add(new net.kaleidoscope.lib.effect.EffectTooltipText.Bonus("attribute.name.entity_interaction_range",amount,0));}
+            case PREFIX+"long_reach" -> {
+                var plugin = KaleidoscopeTavernPlugin.instance();
+                var effects = plugin == null ? null : plugin.effects();
+                double amount = (effects == null ? Reach.DEFAULT : effects.reachPolicy).amount(amplifier);
+                bonuses.add(new net.kaleidoscope.lib.effect.EffectTooltipText.Bonus("attribute.name.block_interaction_range", amount, 0));
+                bonuses.add(new net.kaleidoscope.lib.effect.EffectTooltipText.Bonus("attribute.name.entity_interaction_range", amount, 0));
+            }
         }
         for (TooltipBonusProvider provider : EXTRA_TOOLTIP_BONUSES) {
             provider.addBonuses(id, amplifier, bonuses);
@@ -114,7 +149,7 @@ public final class TavernEffects extends LivingEffects implements AutoCloseable 
         grass.changed(player);
         experience.changed(player);
         attribute(player, TavernAttributes.STEP_HEIGHT, "high_heels", HIGH_HEELS_HEIGHT * (amplifier(player, PREFIX + "high_heels") + 1));
-        double reach = LONG_REACH_DISTANCE * (amplifier(player, PREFIX + "long_reach") + 1);
+        double reach = reachPolicy.amount(amplifier(player, PREFIX + "long_reach"));
         attribute(player, TavernAttributes.BLOCK_INTERACTION_RANGE, "long_reach_block", reach);
         attribute(player, TavernAttributes.ENTITY_INTERACTION_RANGE, "long_reach_entity", reach);
     }

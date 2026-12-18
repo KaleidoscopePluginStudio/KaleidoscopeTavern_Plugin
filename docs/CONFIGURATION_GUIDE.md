@@ -350,7 +350,7 @@ kaleidoscope_tavern:cabinet_items:
 | --- | --- | --- |
 | `kaleidoscope_tavern:slightly_tipsy` | 中性 | **微醺**：同步至统一客户端增强模组驱动柔和视角倾斜与可开关暖色暗角；高浓度/劣质酒持续更久，精酿/典藏级显著缩短 |
 | `kaleidoscope_tavern:high_heels` | 有益 | 增加迈步高度（`+0.5 × (等级)` 格） |
-| `kaleidoscope_tavern:long_reach` | 有益 | 增加方块与实体交互距离（`+3.0 × (等级)` 格） |
+| `kaleidoscope_tavern:long_reach` | 有益 | 增加方块与实体交互距离（默认每级 +3 格，不另设上限，见 `long-reach`） |
 | `kaleidoscope_tavern:grass_stealth` | 有益 | 身处草丛或成熟农作物中时隐匿身形并阻止怪物锁定（植物列表见 `config.yml` 与 `effect/grass_stealth.yml`） |
 | `kaleidoscope_tavern:vision` | 有益 | 视野增强 / 高亮探测效果 |
 | `kaleidoscope_tavern:bloody_mary` | 有益 | 血腥玛丽近战吸血/流血联动机制 |
