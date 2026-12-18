@@ -13,7 +13,7 @@
 | **引导类（Bootstrapper）** | `ict.minesunshineone.tavern.plugin.TavernBootstrap` |
 | **主命名空间** | `kaleidoscope_tavern:`（物品、方块、家具、行为、配方、酒柜规则与效果） |
 | **纯展示模型命名空间** | `show:kaleidoscope_tavern/...` |
-| **必需前置** | **CraftEngine `26.11`** + **同版本 `KaleidoscopeCookeryPlugin`**（提供共享核心库 `net.kaleidoscope:kaleidoscope-lib` API Level `12`） |
+| **必需前置** | **CraftEngine `26.11`** + **同版本 `KaleidoscopeCookeryPlugin`**（提供共享核心库 `net.kaleidoscope:kaleidoscope-lib` API Level `>= 13`） |
 | **可选软依赖** | **同版本 `KaleidoscopeGrillingPlugin`**（启用酒桶油类流体容器映射、草丛隐匿联动烟火农作物等可选联动） |
 | **运行平台** | Paper / Folia `1.21.1–26.3`，Java `21+` |
 
@@ -159,7 +159,7 @@ CraftEngine 玩法配置与资产统一释放至 `plugins/CraftEngine/resources/
 
 ```yaml
 namespace: kaleidoscope_tavern
-version: 26.12.14
+version: 26.12.20
 ```
 
 ```
@@ -540,6 +540,10 @@ shaker:
   recipe-end-ticks: 99
   auto-release-ticks: 111
   signature-duration-multiplier: 1.2
+# 长臂每级交互距离增量（0~64）与总增量上限（-1 表示不额外限制）。
+long-reach:
+  per-level: 3.0
+  maximum: -1
 ```
 
 酒桶首次注液锁定该批容量、品质上限和检查间隔，旧批次未记录参数时按 4000 mB、6 级、97 tick 处理，清空后新批次使用新参数。禁用配方不把已装液体强制变醋。检查间隔允许 1..1200 tick，不是配方的发酵用时。雪克杯在一次摇制期间保留开始时的规则，`minimum-quality` 取 0..6，`signature-duration-multiplier` 取 0.1..10。
