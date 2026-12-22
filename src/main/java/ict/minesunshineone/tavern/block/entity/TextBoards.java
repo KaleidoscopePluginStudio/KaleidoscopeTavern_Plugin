@@ -77,7 +77,7 @@ public final class TextBoards implements AutoCloseable {
         @Override public void onLoad(){rebuild();if(anchor!=null)anchor.load(savedAnchor||anchor.installed());}
         @Override public void onUnload(){revision++;if(anchor!=null)anchor.unload();}
         @Override public void preRemove(net.momirealms.craftengine.core.entity.player.Player player){if(anchor!=null)anchor.remove();}
-        @Override public void onVariantChange(FurnitureVariant previous){rebuild();}
+        @Override public void onVariantLoad(){rebuild();}
         @Override public void loadCustomData(CompoundTag tag){data=BoardTextData.hasData(tag)?BoardTextData.read(tag):BoardTextData.read(furniture.sourceItem());savedAnchor=tag.getBoolean("physical_board",false);revision++;}
         @Override public void loadCustomDataFromItem(Item item){data=BoardTextData.read(item);revision++;rebuild();if(anchor!=null&&ict.minesunshineone.tavern.item.SandwichBoardItemBehavior.placing())try{anchor.commit();}catch(RuntimeException error){throw new BoardAnchors.PlacementRejected(furniture,error);}}
         @Override public void saveCustomData(CompoundTag tag){data.save(tag);if(anchor!=null)tag.putBoolean("physical_board",anchor.installed()||savedAnchor);}

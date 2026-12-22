@@ -11,6 +11,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 import net.kaleidoscope.lib.scheduler.SafeScheduler;
 import net.momirealms.craftengine.bukkit.api.event.FurnitureInteractEvent;
+import net.momirealms.craftengine.bukkit.entity.furniture.behavior.SeatFurnitureBehaviorTemplate;
 import net.momirealms.craftengine.bukkit.entity.seat.BukkitSeat;
 import net.momirealms.craftengine.bukkit.entity.seat.BukkitSeatManager;
 import net.momirealms.craftengine.core.world.BlockPos;
@@ -83,13 +84,14 @@ public final class StoolSeats implements Listener,AutoCloseable {
         }
         return true;
     }
-    // Legacy furniture has only a CE seat hitbox, not a StoolController. Leave secondary placement alone.
+    // CE 26.12 folds legacy hitbox seats into a seat behavior. Leave secondary placement alone.
     @EventHandler(ignoreCancelled = true)
     public void legacySeat(FurnitureInteractEvent event) {
-        if (plugin.features().enabled("furniture-seating") || event.hitBox().seats().length == 0) return;
+        if (plugin.features().enabled("furniture-seating")) return;
         var id = event.furniture().id();
         if (!plugin.namespace().equals(id.namespace())
                 || !(id.value().endsWith("_bar_stool") || id.value().endsWith("_sofa"))) return;
+        if (event.furniture().config().behaviors().stream().noneMatch(SeatFurnitureBehaviorTemplate.class::isInstance)) return;
         if (!Bukkit.isOwnedByCurrentRegion(event.player()) || !event.player().isSneaking()) event.setCancelled(true);
     }
 
