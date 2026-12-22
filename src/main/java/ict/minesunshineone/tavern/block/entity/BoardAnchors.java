@@ -39,7 +39,8 @@ public final class BoardAnchors {
     }
     private final KaleidoscopeTavernPlugin plugin;private final Furniture furniture;private final Supplier<Item> output;
     private Location origin;private BlockData[] before;private ImmutableBlockState[] prepared;
-    private boolean installed,removing,claimed;
+    private boolean installed,removing;
+    private final AtomicBoolean claimed=new AtomicBoolean();
     private int removedHalf=-1;
     private final AtomicBoolean reconnecting=new AtomicBoolean();
     public BoardAnchors(KaleidoscopeTavernPlugin plugin,Furniture furniture,Supplier<Item> output){this.plugin=plugin;this.furniture=furniture;this.output=output;}
@@ -144,7 +145,9 @@ public final class BoardAnchors {
         if(binding.removedHalf!=-1&&binding.removedHalf!=location.getBlockY()-binding.origin.getBlockY())return null;
         return claim(binding.furniture.uuid());
     }
-    public static Item claim(UUID owner){var binding=LIVE.get(owner);if(binding==null||binding.removing||binding.claimed||!binding.owned())return null;binding.claimed=true;return binding.output.get();}
+    public boolean isTearingDown(){return removedHalf!=-1||claimed.get();}
+    public Item claimFurnitureDrop(){return removedHalf!=-1||!claimed.compareAndSet(false,true)?null:output.get();}
+    public static Item claim(UUID owner){var binding=LIVE.get(owner);if(binding==null||binding.removing||!binding.owned()||!binding.claimed.compareAndSet(false,true))return null;return binding.output.get();}
     public static void removed(UUID owner,boolean upper){
         var binding=LIVE.get(owner);if(binding==null||binding.removing||!binding.owned())return;
         if(binding.removedHalf!=-1)return;

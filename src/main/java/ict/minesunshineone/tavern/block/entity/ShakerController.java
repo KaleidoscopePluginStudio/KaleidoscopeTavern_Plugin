@@ -2,6 +2,7 @@ package ict.minesunshineone.tavern.block.entity;
 import ict.minesunshineone.tavern.TavernIds;
 
 import net.kaleidoscope.lib.block.WorkstationController;
+import net.kaleidoscope.lib.compat.GameRuleCompat;
 import net.kaleidoscope.lib.plugin.AddonPlugin;
 import net.kaleidoscope.lib.item.Items;
 import net.kaleidoscope.lib.recipe.CraftingPolicy;
@@ -9,6 +10,7 @@ import net.momirealms.craftengine.core.plugin.CraftEngine;
 import ict.minesunshineone.tavern.item.DrinkData;
 import ict.minesunshineone.tavern.item.DrinkTooltipText;
 import ict.minesunshineone.tavern.item.ShakerData;
+import ict.minesunshineone.tavern.item.ShakerItemBehavior;
 import net.kyori.adventure.text.Component;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import ict.minesunshineone.tavern.block.entity.render.ShakerElement;
@@ -77,7 +79,7 @@ public final class ShakerController extends WorkstationController {
             }
         }
     }
-    private boolean suppressDrops;
+    private boolean suppressDrops, initialized;
     private final ShakerElement model;
     private long animationStart=Long.MIN_VALUE;
     private net.kyori.adventure.text.Component ingredientHint;
@@ -93,17 +95,22 @@ public final class ShakerController extends WorkstationController {
         return ingredientHint;
     }
     public ItemStack pendingResult() { return pending == null ? null : pending.clone(); }
-    @Override public void onLoad(){track();ingredientHint=null;animationStart=Long.MIN_VALUE;model.display.activate();model.reset();tick();}
+    @Override public void onLoad(){initialized=initialized||!ShakerItemBehavior.placing(blockEntity);track();ingredientHint=null;animationStart=Long.MIN_VALUE;model.display.activate();model.reset();tick();}
     @Override public void onUnload(){untrack();ingredientHint=null;model.display.deactivate();animationStart=Long.MIN_VALUE;}
     private Location location() { return new Location((org.bukkit.World) blockEntity.world.world().platformWorld(), blockEntity.pos.x(), blockEntity.pos.y(), blockEntity.pos.z()); }
     private KaleidoscopeTavernPlugin tavern() { return (KaleidoscopeTavernPlugin) plugin; }
+    @Override public void loadCustomData(CompoundTag tag) {
+        super.loadCustomData(tag);
+        initialized = true;
+    }
     @Override public void loadCustomDataFromItem(Item item) {
         ItemStack stack = (ItemStack) item.platformItem();
         inputs.clear(); inputs.addAll(ShakerData.ingredients(stack)); pending = ShakerData.result(stack); remaining = 0; changed();
         if (ShakerData.legacy(stack)) legacyContainers();
+        initialized = true;
     }
     private ItemStack prepareIngredient(ItemStack item) {
-        if(delivering()||!sourceOwned())return null;
+        if(!initialized||delivering()||!sourceOwned())return null;
         var ingredient = tavern().cocktailIngredients().get(Items.id(item));
         if (pending != null || inputs.size() >= 3 || ingredient == null || DrinkData.quality(item) < tavern().brewingSettings().shaker().requiredQuality(ingredient.minimumQuality())) return null;
         var added=item.asOne();var next = new ArrayList<>(inputs); next.add(added);
@@ -130,7 +137,7 @@ public final class ShakerController extends WorkstationController {
         return super.use(player);
     }
     @Override public void interact(Player player) {
-        if(delivering()||!sourceOwned()||!Bukkit.isOwnedByCurrentRegion(player))return;
+        if(!initialized||delivering()||!sourceOwned()||!Bukkit.isOwnedByCurrentRegion(player))return;
         ItemStack held = player.getInventory().getItemInMainHand();
         if (held.isEmpty()) {
             var originalInputs=copyItems(inputs);var originalOutputs=copyItems(outputs);var originalPending=pending==null?null:pending.clone();
@@ -212,14 +219,17 @@ public final class ShakerController extends WorkstationController {
     }
     @Override public void onRemove() {
         try {
-            if (suppressDrops || blockEntity.world == null) return;
-            ItemStack shaker = packed();
-            if (shaker == null) throw new IllegalStateException("Cannot return a shaker while its CE item is unavailable");
-            var location = location().add(0.5, 0.5, 0.5);
-            location.getWorld().dropItem(location, shaker);
-            for (ItemStack extra : outputs) location.getWorld().dropItem(location, extra);
+            if (!initialized || suppressDrops || blockEntity.world == null) return;
+            var world = (org.bukkit.World) blockEntity.world.world().platformWorld();
+            if (GameRuleCompat.blockDrops(world)) {
+                ItemStack shaker = packed();
+                if (shaker == null) throw new IllegalStateException("Cannot return a shaker while its CE item is unavailable");
+                var location = location().add(0.5, 0.5, 0.5);
+                world.dropItem(location, shaker);
+                for (ItemStack extra : outputs) world.dropItem(location, extra);
+            }
             inputs.clear(); outputs.clear(); pending = null;
-        } finally { untrack(); model.display.deactivate(); }
+        } finally { initialized = false; untrack(); model.display.deactivate(); }
     }
     @Override protected void saveProcess(CompoundTag data) { data.putBoolean("shaker_native", true); }
     @Override protected void loadProcess(CompoundTag data) {

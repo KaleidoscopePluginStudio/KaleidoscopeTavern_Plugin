@@ -61,6 +61,8 @@ public final class TextBoards implements AutoCloseable {
         private boolean busy;
         Board(Furniture furniture){super(furniture);sandwich=furniture.id().value().endsWith("_sandwich_board");text=new BoardTextElement(furniture);body=sandwich?new BoardBodyElement(furniture):null;anchor=sandwich?new BoardAnchors(plugin,furniture,this::output):null;}
         public boolean stageAnchor(){return anchor==null||anchor.stage();}
+        public boolean anchorTearingDown(){return anchor!=null&&anchor.isTearingDown();}
+        public Item claimDrop(){return anchor!=null?anchor.claimFurnitureDrop():output();}
         public BoardTextData data(){return data;}
         private Entity entity(){return (Entity)furniture.metaDataEntity.platformEntity();}
         private Location location(){return ((BukkitFurniture)furniture).location();}
@@ -144,7 +146,7 @@ public final class TextBoards implements AutoCloseable {
     }
     public static final class Drops extends SingleItemLootEntryContainer {
         public Drops(ConfigSection section){super(section.getNonNullIdentifier("item"),section.getList(ConfigKeys.of("condition(s)"),CommonConditions::fromConfig),section.getList("functions",LootFunctions::fromConfig),section.getInt("weight",1),section.getInt("quality"));}
-        @Override protected void createItem(Consumer<Item> consumer,LootContext context){var furniture=context.getOptionalParameter(DirectContextParameters.FURNITURE);Board board=furniture.isEmpty()?null:board(furniture.get());if(board==null){super.createItem(consumer,context);return;}Item output=board.output();if(output!=null)consumer.accept(output);}
+        @Override protected void createItem(Consumer<Item> consumer,LootContext context){var furniture=context.getOptionalParameter(DirectContextParameters.FURNITURE);Board board=furniture.isEmpty()?null:board(furniture.get());if(board==null){super.createItem(consumer,context);return;}Item output=board.claimDrop();if(output!=null)consumer.accept(output);}
     }
     @Override public void close(){closed=true;BoardAnchors.clear(plugin);}
 }

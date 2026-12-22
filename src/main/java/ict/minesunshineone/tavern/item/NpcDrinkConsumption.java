@@ -3,7 +3,6 @@ package ict.minesunshineone.tavern.item;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import java.util.ArrayDeque;
 import java.util.Deque;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -12,11 +11,9 @@ import net.kaleidoscope.lib.compat.ItemCompat;
 import net.kaleidoscope.lib.consumption.ConsumptionService;
 import net.kaleidoscope.lib.item.Items;
 import org.bukkit.Bukkit;
-import org.bukkit.Location;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.Plugin;
 
 /** Source IHasContainer keeps NPC drinks; retain the existing native effects and shared finish bridge. */
 public final class NpcDrinkConsumption implements AutoCloseable {
@@ -24,19 +21,14 @@ public final class NpcDrinkConsumption implements AutoCloseable {
         final LivingEntity actor;
         final Object stack;
         final int hand;
-        final Location origin;
-        final boolean nested;
         final AutoCloseable guard;
         boolean preserved, ended;
-        ItemStack container;
 
-        Use(LivingEntity actor, Object stack, int hand, boolean nested, AutoCloseable guard) {
+        Use(LivingEntity actor, Object stack, int hand, AutoCloseable guard) {
             this.actor = actor;
             this.stack = stack;
             this.hand = hand;
-            this.nested = nested;
             this.guard = guard;
-            this.origin = actor.getLocation().clone();
         }
     }
 
@@ -86,7 +78,7 @@ public final class NpcDrinkConsumption implements AutoCloseable {
             this.uses.set(active);
         }
         boolean nested = active.stream().anyMatch(use -> use.actor == actor);
-        Use use = new Use(actor, nativeStack, hand, nested, nested ? ConsumptionService.instance().beginNested(actor) : null);
+        Use use = new Use(actor, nativeStack, hand, nested ? ConsumptionService.instance().beginNested(actor) : null);
         active.push(use);
         return failure -> end(use, failure);
     }
@@ -103,9 +95,6 @@ public final class NpcDrinkConsumption implements AutoCloseable {
         if (!ItemCompatBridge.INSTANCE.isConsumeCallerPortion()) {
             return false;
         }
-        ItemStack item = ItemCompat.asCraftMirror(nativeStack);
-        ItemStack remainder = TavernDataComponents.useRemainderItem(item);
-        use.container = remainder == null ? null : remainder.clone();
         use.preserved = true;
         return true;
     }
@@ -116,9 +105,7 @@ public final class NpcDrinkConsumption implements AutoCloseable {
         }
         use.ended = true;
         try {
-            if (failure == null && use.preserved && !use.nested && use.container != null && !use.container.isEmpty()) {
-                drop(use.actor, use.origin, use.container);
-            }
+            // Preserved non-player drinks skip item consumption, so never spawn an empty container.
             if (failure == null && use.hand != 0 && Bukkit.isOwnedByCurrentRegion(use.actor)) {
                 Object current = ItemCompatBridge.INSTANCE.handStack(use.actor, use.hand);
                 if (current != null && current != use.stack) {
@@ -126,7 +113,7 @@ public final class NpcDrinkConsumption implements AutoCloseable {
                 }
             }
         } catch (Exception error) {
-            this.plugin.getLogger().log(Level.WARNING, "NPC drink finished but its container/hand notification failed", error);
+            this.plugin.getLogger().log(Level.WARNING, "NPC drink finished but its hand notification failed", error);
             if (failure != null) {
                 failure.addSuppressed(error);
             }
@@ -151,39 +138,6 @@ public final class NpcDrinkConsumption implements AutoCloseable {
             }
         }
         return null;
-    }
-
-    private void drop(LivingEntity actor, Location fallback, ItemStack item) {
-        if (Bukkit.isOwnedByCurrentRegion(actor)) {
-            spawn(actor.getLocation(), item);
-            return;
-        }
-        Plugin schedulerOwner = Bukkit.getPluginManager().getPlugin("CraftEngine");
-        if (schedulerOwner == null || !schedulerOwner.isEnabled()) {
-            return;
-        }
-        AtomicBoolean claimed = new AtomicBoolean();
-        Runnable retired = () -> Bukkit.getRegionScheduler().execute(schedulerOwner, fallback, () -> {
-            if (claimed.compareAndSet(false, true)) {
-                spawn(fallback, item);
-            }
-        });
-        Object task = actor.getScheduler().run(schedulerOwner, ignored -> {
-            if (claimed.compareAndSet(false, true)) {
-                spawn(actor.getLocation(), item);
-            }
-        }, retired);
-        if (task == null) {
-            retired.run();
-        }
-    }
-
-    private void spawn(Location location, ItemStack item) {
-        org.bukkit.World world = location.getWorld();
-        if (world != null && world.isChunkLoaded(location.getBlockX() >> 4, location.getBlockZ() >> 4)
-                && Bukkit.isOwnedByCurrentRegion(location)) {
-            world.dropItem(location, item.clone());
-        }
     }
 
     @Override

@@ -12,10 +12,12 @@ import net.momirealms.craftengine.bukkit.item.behavior.BlockItemBehavior;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
 import net.momirealms.craftengine.bukkit.util.AdventureModeUtils;
 import net.momirealms.craftengine.bukkit.util.ItemStackUtils;
+import net.momirealms.craftengine.core.block.entity.BlockEntity;
 import net.momirealms.craftengine.core.plugin.config.Config;
 import net.momirealms.craftengine.core.entity.player.InteractionHand;
 import net.momirealms.craftengine.core.entity.player.InteractionResult;
 import net.momirealms.craftengine.core.util.Key;
+import net.momirealms.craftengine.core.world.context.BlockPlaceContext;
 import net.momirealms.craftengine.core.world.context.UseOnContext;
 import net.momirealms.craftengine.libraries.antigrieflib.Flag;
 import org.bukkit.Location;
@@ -29,8 +31,22 @@ import java.util.function.BooleanSupplier;
 import net.momirealms.craftengine.core.plugin.CraftEngine;
 
 public final class ShakerItemBehavior extends BlockItemBehavior {
+    private record Seed(UUID world, long pos) { }
+    private static final ThreadLocal<Seed> PLACING = new ThreadLocal<>();
     private final KaleidoscopeTavernPlugin plugin;
     public ShakerItemBehavior(Key block, KaleidoscopeTavernPlugin plugin) { super(block); this.plugin = plugin; }
+    public static boolean placing(BlockEntity entity) {
+        Seed seed = PLACING.get();
+        return seed != null && entity != null && entity.world != null && entity.world.world() != null
+                && seed.world.equals(entity.world.world().uuid())
+                && seed.pos == entity.pos.asLong();
+    }
+    @Override public InteractionResult place(BlockPlaceContext context) {
+        Seed previous = PLACING.get();
+        PLACING.set(new Seed(context.getLevel().uuid(), context.getClickedPos().asLong()));
+        try { return super.place(context); }
+        finally { if (previous == null) PLACING.remove(); else PLACING.set(previous); }
+    }
     @Override public InteractionResult useOnBlock(UseOnContext context) {
         if(!plugin.isEnabled()||context.getPlayer()==null||CraftEngine.instance().isReloading())return InteractionResult.FAIL;
         Player player = (Player) context.getPlayer().platformPlayer();
