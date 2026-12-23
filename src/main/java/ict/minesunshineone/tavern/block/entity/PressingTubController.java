@@ -15,6 +15,10 @@ import net.momirealms.craftengine.bukkit.util.LocationUtils;
 import net.momirealms.craftengine.bukkit.world.BukkitContainer;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
 import net.momirealms.craftengine.core.block.entity.BlockEntity;
+import net.momirealms.craftengine.core.block.entity.BlockEntityController;
+import net.momirealms.craftengine.core.block.entity.tick.BlockEntityTicker;
+import net.momirealms.craftengine.core.block.entity.tick.SleepingBlockEntityTicker;
+import net.momirealms.craftengine.core.world.CEWorld;
 import net.momirealms.craftengine.core.block.entity.render.element.BlockEntityElement;
 import net.momirealms.craftengine.core.item.Item;
 import net.momirealms.craftengine.core.plugin.CraftEngine;
@@ -36,6 +40,13 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /** One complete stack, a 1000 mB tank, native landing callback, and CE's native hopper container. */
 public final class PressingTubController extends WorkstationController {
+    private final SleepingBlockEntityTicker<PressingTubController> ticker =
+            new SleepingBlockEntityTicker<>((level, pos, state, controller) -> controller.tick());
+
+    @Override public <C extends BlockEntityController> BlockEntityTicker<C> createBlockEntityTicker(CEWorld world, ImmutableBlockState state) {
+        return createTickerHelper(ticker);
+    }
+
     private final PressingTank tank = new PressingTank();
     private final PressingTubContents contents;
     private final Object container;
@@ -238,7 +249,7 @@ public final class PressingTubController extends WorkstationController {
         tank.drain(1000);
         try { changed(); }
         catch (RuntimeException | LinkageError failure) {
-            tank.restore(fluid,1000); dispenserRevision++; dirty=true;
+            tank.restore(fluid,1000); dispenserRevision++; dirty=true; ticker.wakeUp();
             throw failure;
         }
         return true;
@@ -255,15 +266,16 @@ public final class PressingTubController extends WorkstationController {
     }
     @Override public boolean insert(ItemStack item) { return add(item.asOne()) > 0; }
     @Override public boolean begin() { return false; }
-    @Override protected void processChanged() { dispenserRevision++; dirty = true; }
-    @Override public void preBlockStateChange(ImmutableBlockState state) { dispenserRevision++; dirty = true; }
+    @Override protected void processChanged() { dispenserRevision++; dirty = true; ticker.wakeUp(); }
+    @Override public void preBlockStateChange(ImmutableBlockState state) { dispenserRevision++; dirty = true; ticker.wakeUp(); }
     @Override public boolean hasElement() { return true; }
     @Override public void gatherElements(java.util.function.Consumer<BlockEntityElement> consumer) { consumer.accept(contents.display); }
-    @Override public void onLoad() { contents.display.activate(); dirty = true; render(); }
+    @Override public void onLoad() { contents.display.activate(); dirty = true; ticker.wakeUp(); render(); }
     @Override public void onUnload() { contents.display.deactivate(); }
     @Override public void tick() { if (plugin.isEnabled()) render(); }
     private void render() {
         if (!dirty || blockEntity.world == null) return;
+        long revision = dispenserRevision;
         int signal = Math.min(15, tank.amount());
         if (owned() && signal != lastSignal) {
             lastSignal = signal;
@@ -272,7 +284,8 @@ public final class PressingTubController extends WorkstationController {
         }
         var state = blockEntity.blockState;
         contents.rebuild(stack(), tank.fluid(), tank.amount(), state.get(state.<Direction>getProperty("facing"), Direction.NORTH), state.get(state.<Boolean>getProperty("tilt"), false));
-        dirty = false;
+        // Comparator updates may synchronously trigger a second mutation.
+        if (revision == dispenserRevision) { dirty = false; ticker.sleep(); }
     }
     public void suppressDrops(boolean suppress) { suppressDrops = suppress; }
     @Override public void onRemove() {

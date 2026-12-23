@@ -12,6 +12,10 @@ import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.util.BlockStateUtils;
 import net.momirealms.craftengine.bukkit.util.LocationUtils;
 import net.momirealms.craftengine.core.block.entity.BlockEntity;
+import net.momirealms.craftengine.core.block.entity.BlockEntityController;
+import net.momirealms.craftengine.core.block.entity.tick.BlockEntityTicker;
+import net.momirealms.craftengine.core.block.entity.tick.SleepingBlockEntityTicker;
+import net.momirealms.craftengine.core.world.CEWorld;
 import net.momirealms.craftengine.core.block.property.Property;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
 import ict.minesunshineone.tavern.api.TapSink;
@@ -43,6 +47,13 @@ import java.util.Set;
 
 /** A 30-tick extraction rechecks both the source and the physical carrier before committing. */
 public final class TapController extends WorkstationController {
+    private final SleepingBlockEntityTicker<TapController> ticker =
+            new SleepingBlockEntityTicker<>((level, pos, state, controller) -> controller.tick());
+
+    @Override public <C extends BlockEntityController> BlockEntityTicker<C> createBlockEntityTicker(CEWorld world, ImmutableBlockState state) {
+        return createTickerHelper(ticker);
+    }
+
     public static final int EXTRACTION_TICKS = 30;
     private boolean open;
     private boolean emptyTurn;
@@ -73,6 +84,7 @@ public final class TapController extends WorkstationController {
     }
     @Override public void onLoad(){
         lifecycle++;
+        if (open || !pendingPower.isEmpty()) ticker.wakeUp(); else ticker.sleep();
         if (!triggeredLoaded) {
             var prop = blockEntity.blockState.<Boolean>getProperty("triggered");
             if (prop != null) {
@@ -189,6 +201,8 @@ public final class TapController extends WorkstationController {
         if(!validRoot())return false;
         Property<Boolean> property = blockEntity.blockState.getProperty("open");
         changed();open=value;
+        // Native extraction keeps its original scheduled deadline; the visual tick follows open/queued state.
+        ticker.wakeUp();
         if (property != null) {
             var state = blockEntity.blockState.with(property, value);
             CraftEngineBlocks.place(location(), state, false);
@@ -276,7 +290,11 @@ public final class TapController extends WorkstationController {
 
     public void powerChanged(boolean powered) {
         if(!sourceOwned())return;
-        if(busy){if(pendingPower.isEmpty()||pendingPower.peekLast()!=powered)pendingPower.addLast(powered);return;}
+        if (busy) {
+            if (pendingPower.isEmpty() || pendingPower.peekLast() != powered) pendingPower.addLast(powered);
+            ticker.wakeUp();
+            return;
+        }
         busy=true;
         try{powerChangedNow(powered);}finally{busy=false;}
     }
@@ -309,7 +327,8 @@ public final class TapController extends WorkstationController {
         world().playSound(location(), "minecraft:block.iron_trapdoor.close", org.bukkit.SoundCategory.BLOCKS, 1, 0.8f);
     }
     @Override public void tick() {
-        if(busy||!plugin.isEnabled()||!open&&pendingPower.isEmpty())return;
+        if (busy || !plugin.isEnabled()) return;
+        if (!open && pendingPower.isEmpty()) { ticker.sleep(); return; }
         if(!sourceOwned())return;
         if (open) resumeLegacySchedule();
         int queued=pendingPower.size();for(int i=0;i<queued&&sourceOwned();i++)powerChanged(pendingPower.removeFirst());

@@ -27,6 +27,9 @@ import net.momirealms.craftengine.core.block.EmptyBlockDefinition;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
 import net.momirealms.craftengine.core.block.UpdateFlags;
 import net.momirealms.craftengine.core.block.entity.BlockEntity;
+import net.momirealms.craftengine.core.block.entity.BlockEntityController;
+import net.momirealms.craftengine.core.block.entity.tick.BlockEntityTicker;
+import net.momirealms.craftengine.core.block.entity.tick.SleepingBlockEntityTicker;
 import net.momirealms.craftengine.core.block.entity.render.element.BlockEntityElement;
 import net.momirealms.craftengine.core.entity.player.InteractionHand;
 import net.momirealms.craftengine.core.item.Item;
@@ -52,6 +55,13 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 public final class DrinkController extends WorkstationController {
+    private final SleepingBlockEntityTicker<DrinkController> ticker =
+            new SleepingBlockEntityTicker<>((level, pos, state, controller) -> controller.tick());
+
+    @Override public <C extends BlockEntityController> BlockEntityTicker<C> createBlockEntityTicker(CEWorld world, ImmutableBlockState state) {
+        return createTickerHelper(ticker);
+    }
+
     private record Pending(UUID world, long pos) { }
     private record Placement(ImmutableBlockState state, Direction facing, Object token) { }
     public static final class HandToken { }
@@ -116,6 +126,7 @@ public final class DrinkController extends WorkstationController {
     // The persisted input stacks drive rendering and drops. Only old/custom packs mirror their
     // size into a block property; the bundled format does not issue a block update per bottle.
     private void invalidateDisplay(ImmutableBlockState state) {
+        ticker.wakeUp();
         dirty = true;
         countDirty = state.getProperty("count") != null;
     }
@@ -316,6 +327,7 @@ public final class DrinkController extends WorkstationController {
         suppressDrops = false;
         pendingDelivery = false;
         pendingToken = null;
+        ticker.wakeUp();
     }
 
     /** A prepared receiver must not mint default drops before the source transaction commits. */
@@ -357,7 +369,7 @@ public final class DrinkController extends WorkstationController {
             var controller = entity == null ? null : entity.controller.get(DrinkController.class, 0);
             if (controller != null && controller.pendingToken == token && controller.blockEntity.blockState == state) {
                 controller.inputs.clear();
-                controller.dirty = true;
+                controller.invalidateDisplay(controller.blockEntity.blockState);
                 return true;
             }
             return false;
@@ -575,7 +587,7 @@ public final class DrinkController extends WorkstationController {
                     if (!restored) {
                         if (filled != null && filled.pendingToken == ctx.token()) {
                             filled.inputs.clear();
-                            filled.dirty = true;
+                            filled.invalidateDisplay(filled.blockEntity.blockState);
                         }
                         recover.run();
                     }
@@ -704,13 +716,13 @@ public final class DrinkController extends WorkstationController {
 
     @Override
     public void tick() {
-        if (pendingDelivery || delivering() || (!countDirty && !dirty)) {
-            return;
-        }
-        if (owned()) {
+        if (pendingDelivery || delivering()) return;
+        if ((countDirty || dirty) && owned()) {
             syncLegacyCount();
             render();
         }
+        // Retry missing model helpers and legacy count synchronization; only settled groups sleep.
+        if (!dirty && !countDirty) ticker.sleep();
     }
 
     @Override public boolean insert(ItemStack item) { return add(item); }

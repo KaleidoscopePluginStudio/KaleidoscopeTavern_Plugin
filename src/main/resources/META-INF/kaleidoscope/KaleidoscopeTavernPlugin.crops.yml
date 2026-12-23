@@ -1,5 +1,36 @@
 # Reserve exact CE cache keys before allocating new terrain models.
+# Direct terrain crops: allocate every listed block and its stages together before decorations.
+direct-crops:
+  - ['kaleidoscope_tavern:grape_crop']
+  - ['kaleidoscope_tavern:ice_grape_crop']
+  - ['kaleidoscope_tavern:gold_grape_crop']
+  - ['kaleidoscope_tavern:wild_grapevine', 'kaleidoscope_tavern:wild_grapevine_plant']
 reserve:
+  note_block:
+    - 'kaleidoscope_tavern:bar_counter[appearance=connection=left,facing=east]'
+    - 'kaleidoscope_tavern:bar_counter[appearance=connection=left,facing=north]'
+    - 'kaleidoscope_tavern:bar_counter[appearance=connection=left,facing=south]'
+    - 'kaleidoscope_tavern:bar_counter[appearance=connection=left,facing=west]'
+    - 'kaleidoscope_tavern:bar_counter[appearance=connection=left_corner,facing=east]'
+    - 'kaleidoscope_tavern:bar_counter[appearance=connection=left_corner,facing=north]'
+    - 'kaleidoscope_tavern:bar_counter[appearance=connection=left_corner,facing=south]'
+    - 'kaleidoscope_tavern:bar_counter[appearance=connection=left_corner,facing=west]'
+    - 'kaleidoscope_tavern:bar_counter[appearance=connection=middle,facing=east]'
+    - 'kaleidoscope_tavern:bar_counter[appearance=connection=middle,facing=north]'
+    - 'kaleidoscope_tavern:bar_counter[appearance=connection=middle,facing=south]'
+    - 'kaleidoscope_tavern:bar_counter[appearance=connection=middle,facing=west]'
+    - 'kaleidoscope_tavern:bar_counter[appearance=connection=right,facing=east]'
+    - 'kaleidoscope_tavern:bar_counter[appearance=connection=right,facing=north]'
+    - 'kaleidoscope_tavern:bar_counter[appearance=connection=right,facing=south]'
+    - 'kaleidoscope_tavern:bar_counter[appearance=connection=right,facing=west]'
+    - 'kaleidoscope_tavern:bar_counter[appearance=connection=right_corner,facing=east]'
+    - 'kaleidoscope_tavern:bar_counter[appearance=connection=right_corner,facing=north]'
+    - 'kaleidoscope_tavern:bar_counter[appearance=connection=right_corner,facing=south]'
+    - 'kaleidoscope_tavern:bar_counter[appearance=connection=right_corner,facing=west]'
+    - 'kaleidoscope_tavern:bar_counter[appearance=connection=single,facing=east]'
+    - 'kaleidoscope_tavern:bar_counter[appearance=connection=single,facing=north]'
+    - 'kaleidoscope_tavern:bar_counter[appearance=connection=single,facing=south]'
+    - 'kaleidoscope_tavern:bar_counter[appearance=connection=single,facing=west]'
   tripwire:
     - 'higher_tripwire[id=kaleidoscope_tavern/yellow_pendant_lamp_top_ew]'
     - 'higher_tripwire[id=kaleidoscope_tavern/yellow_pendant_lamp_top_ns]'
