@@ -1906,6 +1906,7 @@ items:
 blocks:
   kaleidoscope_tavern:string_lights_black:
     settings:
+      push_reaction: immoveable
       hardness: 0.8
       resistance: 0.8
       luminance: 15
@@ -2023,6 +2024,7 @@ blocks:
               item: kaleidoscope_tavern:string_lights_black
   kaleidoscope_tavern:string_lights_blue:
     settings:
+      push_reaction: immoveable
       hardness: 0.8
       resistance: 0.8
       luminance: 15
@@ -2140,6 +2142,7 @@ blocks:
               item: kaleidoscope_tavern:string_lights_blue
   kaleidoscope_tavern:string_lights_brown:
     settings:
+      push_reaction: immoveable
       hardness: 0.8
       resistance: 0.8
       luminance: 15
@@ -2257,6 +2260,7 @@ blocks:
               item: kaleidoscope_tavern:string_lights_brown
   kaleidoscope_tavern:string_lights_colorless:
     settings:
+      push_reaction: immoveable
       hardness: 0.8
       resistance: 0.8
       luminance: 15
@@ -2374,6 +2378,7 @@ blocks:
               item: kaleidoscope_tavern:string_lights_colorless
   kaleidoscope_tavern:string_lights_cyan:
     settings:
+      push_reaction: immoveable
       hardness: 0.8
       resistance: 0.8
       luminance: 15
@@ -2491,6 +2496,7 @@ blocks:
               item: kaleidoscope_tavern:string_lights_cyan
   kaleidoscope_tavern:string_lights_gray:
     settings:
+      push_reaction: immoveable
       hardness: 0.8
       resistance: 0.8
       luminance: 15
@@ -2608,6 +2614,7 @@ blocks:
               item: kaleidoscope_tavern:string_lights_gray
   kaleidoscope_tavern:string_lights_green:
     settings:
+      push_reaction: immoveable
       hardness: 0.8
       resistance: 0.8
       luminance: 15
@@ -2725,6 +2732,7 @@ blocks:
               item: kaleidoscope_tavern:string_lights_green
   kaleidoscope_tavern:string_lights_light_blue:
     settings:
+      push_reaction: immoveable
       hardness: 0.8
       resistance: 0.8
       luminance: 15
@@ -2842,6 +2850,7 @@ blocks:
               item: kaleidoscope_tavern:string_lights_light_blue
   kaleidoscope_tavern:string_lights_light_gray:
     settings:
+      push_reaction: immoveable
       hardness: 0.8
       resistance: 0.8
       luminance: 15
@@ -2959,6 +2968,7 @@ blocks:
               item: kaleidoscope_tavern:string_lights_light_gray
   kaleidoscope_tavern:string_lights_lime:
     settings:
+      push_reaction: immoveable
       hardness: 0.8
       resistance: 0.8
       luminance: 15
@@ -3076,6 +3086,7 @@ blocks:
               item: kaleidoscope_tavern:string_lights_lime
   kaleidoscope_tavern:string_lights_magenta:
     settings:
+      push_reaction: immoveable
       hardness: 0.8
       resistance: 0.8
       luminance: 15
@@ -3193,6 +3204,7 @@ blocks:
               item: kaleidoscope_tavern:string_lights_magenta
   kaleidoscope_tavern:string_lights_orange:
     settings:
+      push_reaction: immoveable
       hardness: 0.8
       resistance: 0.8
       luminance: 15
@@ -3310,6 +3322,7 @@ blocks:
               item: kaleidoscope_tavern:string_lights_orange
   kaleidoscope_tavern:string_lights_pink:
     settings:
+      push_reaction: immoveable
       hardness: 0.8
       resistance: 0.8
       luminance: 15
@@ -3427,6 +3440,7 @@ blocks:
               item: kaleidoscope_tavern:string_lights_pink
   kaleidoscope_tavern:string_lights_purple:
     settings:
+      push_reaction: immoveable
       hardness: 0.8
       resistance: 0.8
       luminance: 15
@@ -3544,6 +3558,7 @@ blocks:
               item: kaleidoscope_tavern:string_lights_purple
   kaleidoscope_tavern:string_lights_red:
     settings:
+      push_reaction: immoveable
       hardness: 0.8
       resistance: 0.8
       luminance: 15
@@ -3661,6 +3676,7 @@ blocks:
               item: kaleidoscope_tavern:string_lights_red
   kaleidoscope_tavern:string_lights_white:
     settings:
+      push_reaction: immoveable
       hardness: 0.8
       resistance: 0.8
       luminance: 15
@@ -3778,6 +3794,7 @@ blocks:
               item: kaleidoscope_tavern:string_lights_white
   kaleidoscope_tavern:string_lights_yellow:
     settings:
+      push_reaction: immoveable
       hardness: 0.8
       resistance: 0.8
       luminance: 15

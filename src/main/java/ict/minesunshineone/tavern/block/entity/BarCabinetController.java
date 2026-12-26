@@ -74,6 +74,7 @@ public final class BarCabinetController extends BlockEntityController {
         if(busy)return true;if(!owned()||!Bukkit.isOwnedByCurrentRegion(player)||player.getWorld()!=world())return false;
         long palette=plugin.cabinetItems().version();ItemStack held=copy(player.getInventory().getItemInMainHand());boolean insert=!held.isEmpty();
         CabinetItems.Kind kind=plugin.cabinetItems().kind(profile,held);if(insert&&kind==CabinetItems.Kind.NONE)return false;
+        if(insert&&held.asOne().serializeAsBytes().length>2_250_000)return false;
         int index=BarCabinetRules.target(insert,clickedLeft,!items[0].isEmpty(),!items[1].isEmpty(),wide,kind==CabinetItems.Kind.IRREGULAR);
         if(index<0)return false;
         ItemStack before=copy(items[index]);boolean wasWide=wide;var snapshot=Arrays.stream(items).map(BarCabinetController::copy).toArray(ItemStack[]::new);
@@ -96,6 +97,7 @@ public final class BarCabinetController extends BlockEntityController {
         }
         return true;
     }
+    public static void clearLoaded() { LOADED.clear(); }
     public static void refreshAll() {
         for (BarCabinetController controller : LOADED) {
             controller.scheduleRefresh();
@@ -145,6 +147,7 @@ public final class BarCabinetController extends BlockEntityController {
     @Override public void onLoad(){LOADED.add(this);contents.display.activate();dirty=true;sync();}
     @Override public void onUnload(){LOADED.remove(this);contents.display.deactivate();Arrays.fill(removed,null);Arrays.fill(admitted,null);}
     @Override public void onRemove() {
+        if(destroyed)return;
         destroyed=true;
         LOADED.remove(this);
         contents.display.deactivate();

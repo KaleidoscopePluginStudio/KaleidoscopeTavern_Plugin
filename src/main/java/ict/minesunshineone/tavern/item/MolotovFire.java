@@ -27,20 +27,21 @@ final class MolotovFire {
                     Location location = new Location(world, x, centerY + dy, z);
                     if (NativeMolotov.fire(location, facing) == null) continue;
                     var candidate = new Candidate(location, location.getBlock().getBlockData(), facing);
-                    var actor = player == null ? null : Bukkit.getPlayer(player);
-                    if (actor == null) apply(projectile, candidate);
-                    else if (Bukkit.isOwnedByCurrentRegion(actor)) {
-                        if (BukkitCraftEngine.instance().antiGriefProvider().test(actor, Flag.PLACE, location)) apply(projectile, candidate);
-                    }
-                    else {
-                        // A retired callback only queues a global callback; it never edits a world or changes chunk tickets.
-                        Runnable offline = () -> {
-                            if (!closed && plugin.isEnabled()) Bukkit.getGlobalRegionScheduler().run(plugin, ignored -> dispatch(location, () -> apply(projectile, candidate)));
-                        };
-                        var permission = actor.getScheduler().run(plugin, task -> {
-                            if (!closed && BukkitCraftEngine.instance().antiGriefProvider().test(actor, Flag.PLACE, location)) dispatch(location, () -> apply(projectile, candidate));
-                        }, offline);
-                        if (permission == null) offline.run();
+                    if (player == null) {
+                        apply(projectile, candidate);
+                    } else {
+                        var actor = Bukkit.getPlayer(player);
+                        if (actor == null) continue;
+                        if (Bukkit.isOwnedByCurrentRegion(actor)) {
+                            if (BukkitCraftEngine.instance().antiGriefProvider().test(actor, Flag.PLACE, location)) apply(projectile, candidate);
+                        } else {
+                            // Never bypass protection if the player disconnects before their region checks permission.
+                            actor.getScheduler().run(plugin, task -> {
+                                if (!closed && actor.isOnline() && BukkitCraftEngine.instance().antiGriefProvider().test(actor, Flag.PLACE, location)) {
+                                    dispatch(location, () -> apply(projectile, candidate));
+                                }
+                            }, null);
+                        }
                     }
                     break;
                 }

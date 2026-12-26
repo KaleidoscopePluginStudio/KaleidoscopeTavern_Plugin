@@ -2933,6 +2933,7 @@ blocks:
               item: kaleidoscope_tavern:cellar_cabinet
   kaleidoscope_tavern:white_bar_stool:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:white_bar_stool
       hardness: 0.8
       resistance: 0.8
@@ -3025,6 +3026,7 @@ blocks:
               item: kaleidoscope_tavern:white_bar_stool
   kaleidoscope_tavern:orange_bar_stool:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:orange_bar_stool
       hardness: 0.8
       resistance: 0.8
@@ -3117,6 +3119,7 @@ blocks:
               item: kaleidoscope_tavern:orange_bar_stool
   kaleidoscope_tavern:magenta_bar_stool:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:magenta_bar_stool
       hardness: 0.8
       resistance: 0.8
@@ -3209,6 +3212,7 @@ blocks:
               item: kaleidoscope_tavern:magenta_bar_stool
   kaleidoscope_tavern:light_blue_bar_stool:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:light_blue_bar_stool
       hardness: 0.8
       resistance: 0.8
@@ -3301,6 +3305,7 @@ blocks:
               item: kaleidoscope_tavern:light_blue_bar_stool
   kaleidoscope_tavern:yellow_bar_stool:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:yellow_bar_stool
       hardness: 0.8
       resistance: 0.8
@@ -3393,6 +3398,7 @@ blocks:
               item: kaleidoscope_tavern:yellow_bar_stool
   kaleidoscope_tavern:lime_bar_stool:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:lime_bar_stool
       hardness: 0.8
       resistance: 0.8
@@ -3485,6 +3491,7 @@ blocks:
               item: kaleidoscope_tavern:lime_bar_stool
   kaleidoscope_tavern:pink_bar_stool:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:pink_bar_stool
       hardness: 0.8
       resistance: 0.8
@@ -3577,6 +3584,7 @@ blocks:
               item: kaleidoscope_tavern:pink_bar_stool
   kaleidoscope_tavern:gray_bar_stool:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:gray_bar_stool
       hardness: 0.8
       resistance: 0.8
@@ -3669,6 +3677,7 @@ blocks:
               item: kaleidoscope_tavern:gray_bar_stool
   kaleidoscope_tavern:light_gray_bar_stool:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:light_gray_bar_stool
       hardness: 0.8
       resistance: 0.8
@@ -3761,6 +3770,7 @@ blocks:
               item: kaleidoscope_tavern:light_gray_bar_stool
   kaleidoscope_tavern:cyan_bar_stool:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:cyan_bar_stool
       hardness: 0.8
       resistance: 0.8
@@ -3853,6 +3863,7 @@ blocks:
               item: kaleidoscope_tavern:cyan_bar_stool
   kaleidoscope_tavern:purple_bar_stool:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:purple_bar_stool
       hardness: 0.8
       resistance: 0.8
@@ -3945,6 +3956,7 @@ blocks:
               item: kaleidoscope_tavern:purple_bar_stool
   kaleidoscope_tavern:blue_bar_stool:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:blue_bar_stool
       hardness: 0.8
       resistance: 0.8
@@ -4037,6 +4049,7 @@ blocks:
               item: kaleidoscope_tavern:blue_bar_stool
   kaleidoscope_tavern:brown_bar_stool:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:brown_bar_stool
       hardness: 0.8
       resistance: 0.8
@@ -4129,6 +4142,7 @@ blocks:
               item: kaleidoscope_tavern:brown_bar_stool
   kaleidoscope_tavern:green_bar_stool:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:green_bar_stool
       hardness: 0.8
       resistance: 0.8
@@ -4221,6 +4235,7 @@ blocks:
               item: kaleidoscope_tavern:green_bar_stool
   kaleidoscope_tavern:red_bar_stool:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:red_bar_stool
       hardness: 0.8
       resistance: 0.8
@@ -4313,6 +4328,7 @@ blocks:
               item: kaleidoscope_tavern:red_bar_stool
   kaleidoscope_tavern:black_bar_stool:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:black_bar_stool
       hardness: 0.8
       resistance: 0.8
@@ -4405,6 +4421,7 @@ blocks:
               item: kaleidoscope_tavern:black_bar_stool
   kaleidoscope_tavern:glassware_holder:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:glassware_holder
       hardness: 0.8
       resistance: 0.8
@@ -4471,6 +4488,7 @@ blocks:
               item: kaleidoscope_tavern:glassware_holder
   kaleidoscope_tavern:holder:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:holder
       hardness: 2.5
       resistance: 2.5
@@ -4541,6 +4559,7 @@ blocks:
               item: kaleidoscope_tavern:holder
   kaleidoscope_tavern:tilted_rack:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:tilted_rack
       hardness: 2.5
       resistance: 2.5
@@ -4611,6 +4630,7 @@ blocks:
               item: kaleidoscope_tavern:tilted_rack
   kaleidoscope_tavern:circular_rack:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:circular_rack
       hardness: 2.5
       resistance: 2.5
@@ -4681,6 +4701,7 @@ blocks:
               item: kaleidoscope_tavern:circular_rack
   kaleidoscope_tavern:white_sofa:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:white_sofa
       hardness: 0.8
       resistance: 0.8
@@ -4738,6 +4759,7 @@ blocks:
               item: kaleidoscope_tavern:white_sofa
   kaleidoscope_tavern:orange_sofa:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:orange_sofa
       hardness: 0.8
       resistance: 0.8
@@ -4795,6 +4817,7 @@ blocks:
               item: kaleidoscope_tavern:orange_sofa
   kaleidoscope_tavern:magenta_sofa:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:magenta_sofa
       hardness: 0.8
       resistance: 0.8
@@ -4852,6 +4875,7 @@ blocks:
               item: kaleidoscope_tavern:magenta_sofa
   kaleidoscope_tavern:light_blue_sofa:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:light_blue_sofa
       hardness: 0.8
       resistance: 0.8
@@ -4909,6 +4933,7 @@ blocks:
               item: kaleidoscope_tavern:light_blue_sofa
   kaleidoscope_tavern:yellow_sofa:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:yellow_sofa
       hardness: 0.8
       resistance: 0.8
@@ -4966,6 +4991,7 @@ blocks:
               item: kaleidoscope_tavern:yellow_sofa
   kaleidoscope_tavern:lime_sofa:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:lime_sofa
       hardness: 0.8
       resistance: 0.8
@@ -5023,6 +5049,7 @@ blocks:
               item: kaleidoscope_tavern:lime_sofa
   kaleidoscope_tavern:pink_sofa:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:pink_sofa
       hardness: 0.8
       resistance: 0.8
@@ -5080,6 +5107,7 @@ blocks:
               item: kaleidoscope_tavern:pink_sofa
   kaleidoscope_tavern:gray_sofa:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:gray_sofa
       hardness: 0.8
       resistance: 0.8
@@ -5137,6 +5165,7 @@ blocks:
               item: kaleidoscope_tavern:gray_sofa
   kaleidoscope_tavern:light_gray_sofa:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:light_gray_sofa
       hardness: 0.8
       resistance: 0.8
@@ -5194,6 +5223,7 @@ blocks:
               item: kaleidoscope_tavern:light_gray_sofa
   kaleidoscope_tavern:cyan_sofa:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:cyan_sofa
       hardness: 0.8
       resistance: 0.8
@@ -5251,6 +5281,7 @@ blocks:
               item: kaleidoscope_tavern:cyan_sofa
   kaleidoscope_tavern:purple_sofa:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:purple_sofa
       hardness: 0.8
       resistance: 0.8
@@ -5308,6 +5339,7 @@ blocks:
               item: kaleidoscope_tavern:purple_sofa
   kaleidoscope_tavern:blue_sofa:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:blue_sofa
       hardness: 0.8
       resistance: 0.8
@@ -5365,6 +5397,7 @@ blocks:
               item: kaleidoscope_tavern:blue_sofa
   kaleidoscope_tavern:brown_sofa:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:brown_sofa
       hardness: 0.8
       resistance: 0.8
@@ -5422,6 +5455,7 @@ blocks:
               item: kaleidoscope_tavern:brown_sofa
   kaleidoscope_tavern:green_sofa:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:green_sofa
       hardness: 0.8
       resistance: 0.8
@@ -5479,6 +5513,7 @@ blocks:
               item: kaleidoscope_tavern:green_sofa
   kaleidoscope_tavern:red_sofa:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:red_sofa
       hardness: 0.8
       resistance: 0.8
@@ -5536,6 +5571,7 @@ blocks:
               item: kaleidoscope_tavern:red_sofa
   kaleidoscope_tavern:black_sofa:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:black_sofa
       hardness: 0.8
       resistance: 0.8
@@ -5593,6 +5629,7 @@ blocks:
               item: kaleidoscope_tavern:black_sofa
   kaleidoscope_tavern:bar_counter:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:bar_counter
       hardness: 0.8
       resistance: 0.8
@@ -5800,6 +5837,7 @@ blocks:
               item: kaleidoscope_tavern:bar_counter
   kaleidoscope_tavern:stepladder:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:stepladder
       hardness: 0.8
       resistance: 0.8
@@ -5977,6 +6015,7 @@ blocks:
               item: kaleidoscope_tavern:stepladder
   kaleidoscope_tavern:table:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:table
       hardness: 2
       resistance: 3
@@ -6156,6 +6195,7 @@ blocks:
               item: kaleidoscope_tavern:table
   kaleidoscope_tavern:bell_pendant_lamp:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:bell_pendant_lamp
       hardness: 0.8
       resistance: 0.8
@@ -6240,6 +6280,7 @@ blocks:
               item: kaleidoscope_tavern:bell_pendant_lamp
   kaleidoscope_tavern:yellow_pendant_lamp:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:yellow_pendant_lamp
       hardness: 0.8
       resistance: 0.8
@@ -6324,6 +6365,7 @@ blocks:
               item: kaleidoscope_tavern:yellow_pendant_lamp
   kaleidoscope_tavern:blue_pendant_lamp:
     settings:
+      push_reaction: immoveable
       item: kaleidoscope_tavern:blue_pendant_lamp
       hardness: 0.8
       resistance: 0.8

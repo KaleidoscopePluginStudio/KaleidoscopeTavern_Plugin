@@ -13,6 +13,7 @@ import java.util.function.Consumer;
 
 /** Owned by one connection's event loop; preserve upstream membership while borrowing the entry for yellow glow. */
 public final class GoldTeams {
+    private static final int MAX_UPSTREAM = 4096;
     private final String name = "ictlq_" + UUID.randomUUID().toString().substring(0, 8);
     private final Map<String, String> upstream = new HashMap<>();
     private final Set<String> owned = new HashSet<>();
@@ -26,7 +27,9 @@ public final class GoldTeams {
     }
 
     public void seed(String entry, String team) {
-        upstream.putIfAbsent(entry, team == null ? "" : team);
+        if (team != null && !team.isEmpty() && (upstream.size() < MAX_UPSTREAM || upstream.containsKey(entry))) {
+            upstream.putIfAbsent(entry, team);
+        }
     }
 
     public Object filter(Object packet) {
@@ -40,9 +43,17 @@ public final class GoldTeams {
     }
 
     static List<String> observe(int mode, String team, Collection<String> players, Map<String, String> upstream, Set<String> owned) {
-        if (mode == 0 || mode == 3) for (String entry : players) upstream.put(entry, team);
-        else if (mode == 4) for (String entry : players) { if (team.equals(upstream.get(entry))) upstream.put(entry, ""); }
-        else if (mode == 1) upstream.replaceAll((entry, value) -> value.equals(team) ? "" : value);
+        if (mode == 0 || mode == 3) {
+            for (String entry : players) {
+                if (upstream.size() < MAX_UPSTREAM || upstream.containsKey(entry)) {
+                    upstream.put(entry, team);
+                }
+            }
+        } else if (mode == 4) {
+            for (String entry : players) upstream.remove(entry, team);
+        } else if (mode == 1) {
+            upstream.values().removeIf(team::equals);
+        }
         if ((mode == 0 || mode == 3 || mode == 4) && players.stream().anyMatch(owned::contains))
             return players.stream().filter(entry -> !owned.contains(entry)).toList();
         return null;
@@ -54,9 +65,14 @@ public final class GoldTeams {
             if (!created) create(send);
             else send.accept(EffectCompatBridge.INSTANCE.copyTeamPacket(name, 3, Optional.empty(), List.of(entry)));
         } else if (owned.remove(entry)) {
-            if (created) send.accept(EffectCompatBridge.INSTANCE.copyTeamPacket(name, 1, Optional.empty(), List.of()));
-            created = false;
-            if (!owned.isEmpty()) create(send);
+            if (created) {
+                if (owned.isEmpty()) {
+                    send.accept(EffectCompatBridge.INSTANCE.copyTeamPacket(name, 1, Optional.empty(), List.of()));
+                    created = false;
+                } else {
+                    send.accept(EffectCompatBridge.INSTANCE.copyTeamPacket(name, 4, Optional.empty(), List.of(entry)));
+                }
+            }
             restore(List.of(entry), send);
         }
     }

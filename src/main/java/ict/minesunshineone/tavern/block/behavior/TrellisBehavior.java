@@ -180,7 +180,10 @@ public final class TrellisBehavior extends WaterloggedBlockBehavior implements B
         }
         boolean wax = state.get(waxed);
         if (wax && org.bukkit.Tag.ITEMS_AXES.isTagged(held.getType()) || !wax && held.getType() == Material.HONEYCOMB) {
+            if (player.getGameMode() == GameMode.ADVENTURE) return InteractionResult.FAIL;
             if (GrapeAccess.set(level, pos, state.with(waxed, !wax))) {
+                if (!wax) Items.consume(player, held);
+                else if (player.getGameMode() != GameMode.CREATIVE) player.damageItemStack(GrapeAccess.slot(context), 1);
                 player.getWorld().playSound(player.getLocation(), wax ? "minecraft:item.axe.wax_off" : "minecraft:item.honeycomb.wax_on", 1, 1);
                 LevelAccessorProxy.INSTANCE.levelEvent(level, wax ? 3004 : 3003, pos, 0);
             }

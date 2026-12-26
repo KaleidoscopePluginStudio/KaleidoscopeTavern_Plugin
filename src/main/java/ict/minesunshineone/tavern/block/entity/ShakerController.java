@@ -33,6 +33,7 @@ import java.util.*;
 public final class ShakerController extends WorkstationController {
     private static final java.util.concurrent.atomic.AtomicInteger ACTIVE = new java.util.concurrent.atomic.AtomicInteger();
     private static final java.util.concurrent.ConcurrentHashMap<UUID, java.util.concurrent.ConcurrentHashMap<Long, java.util.concurrent.atomic.AtomicInteger>> CHUNK_COUNTS = new java.util.concurrent.ConcurrentHashMap<>();
+    public static void clearTracking() { ACTIVE.set(0); CHUNK_COUNTS.clear(); }
     public static boolean hasActive() { return ACTIVE.get() > 0; }
     public static boolean hasInWorld(org.bukkit.World world) {
         if (ACTIVE.get() <= 0 || world == null) return false;

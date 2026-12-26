@@ -1,6 +1,7 @@
 blocks:
   kaleidoscope_tavern:board_anchor:
     settings:
+      push_reaction: immoveable
       hardness: 0.8
       resistance: 0.8
       map_color: wood

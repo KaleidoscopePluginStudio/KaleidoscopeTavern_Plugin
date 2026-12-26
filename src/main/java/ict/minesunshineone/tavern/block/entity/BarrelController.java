@@ -42,6 +42,8 @@ public final class BarrelController extends WorkstationController {
     private boolean renderDirty = true;
     private int renderTick;
     private long batchSerial;
+    private boolean suppressDrops;
+    private boolean destroyed;
     public record Serving(long batch, int quality, int remaining, ItemStack item) {
         public Serving { item = item.asOne(); }
         @Override public ItemStack item() { return item.asOne(); }
@@ -102,6 +104,8 @@ public final class BarrelController extends WorkstationController {
     public int maxQuality() { return legacy ? 6 : rules().maxQuality(); }
     public String fluid() { return fluid; }
     public String outputId() { return outputs.isEmpty() ? "" : Items.id(outputs.getFirst()); }
+    public boolean dropsSuppressed() { return suppressDrops; }
+    public void suppressDrops(boolean suppress) { this.suppressDrops = suppress; }
     public enum Acceleration { NOT_BREWING, MAXIMUM, APPLIED }
     public Acceleration accelerate() { return accelerate(false); }
     public Acceleration accelerate(boolean maximum) {
@@ -281,7 +285,7 @@ public final class BarrelController extends WorkstationController {
             }
             return;
         }
-        if (fluidAmount < CAPACITY && !tavern().barrelFluids().container(id)) {
+        if (fluidAmount < capacity() && !tavern().barrelFluids().container(id)) {
             player.sendActionBar(Component.translatable("message.kaleidoscope_tavern.barrel.add_ingredient_fluid_not_full")
                     .fallback("需要先把酒桶装满流体，才能添加原料！"));
             return;
@@ -424,12 +428,19 @@ public final class BarrelController extends WorkstationController {
         if(claim(player,rewards,()->legacy&&pending==null&&originalOutputs.equals(outputs)&&originalInputs.equals(inputs),()->{outputs.clear();inputs.clear();legacy=false;brew.reset();brew.open=true;}))message(player, "旧版成品已完整取回；新酒桶装满液体并通过龙头出酒");
     }
     @Override public void onRemove() {
+        if (destroyed) return;
+        destroyed = true;
         contentsElement.display.deactivate();
         BarrelBehavior behavior = blockEntity.blockState.behavior().getFirst(BarrelBehavior.class);
         if (behavior != null && BarrelBehavior.isBarrel(blockEntity.blockState)) {
-            behavior.removeOthers((org.bukkit.World) blockEntity.world.world().platformWorld(), blockEntity.pos, blockEntity.blockState, true);
+            behavior.removeOthers((org.bukkit.World) blockEntity.world.world().platformWorld(), blockEntity.pos, blockEntity.blockState, !suppressDrops);
         }
-        if (!legacy) outputs.clear(); // New outputs represent unbottled wine; breaking a barrel does not supply containers.
+        if (suppressDrops || (blockEntity.world != null && !net.kaleidoscope.lib.compat.GameRuleCompat.blockDrops((org.bukkit.World) blockEntity.world.world().platformWorld()))) {
+            inputs.clear();
+            outputs.clear();
+        } else if (!legacy) {
+            outputs.clear(); // New outputs represent unbottled wine; breaking a barrel does not supply containers.
+        }
         super.onRemove(); fluid = ""; fluidAmount = 0; recipeId = ""; brew.reset();
     }
     @Override protected void saveProcess(CompoundTag data) {

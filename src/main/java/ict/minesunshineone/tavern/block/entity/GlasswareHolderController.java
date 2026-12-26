@@ -64,6 +64,7 @@ public final class GlasswareHolderController extends BlockEntityController {
         if(valid()&&Bukkit.isOwnedByCurrentRegion(player)&&player.getWorld()==origin.getWorld())origin.getWorld().playSound(origin,"minecraft:block.amethyst_block.place",1,1);
         return InteractionResult.SUCCESS_AND_CANCEL;
     }
+    public static void clearLoaded() { LOADED.clear(); }
     public static void refreshAll() {
         for (GlasswareHolderController controller : LOADED) {
             controller.scheduleRefresh();

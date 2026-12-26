@@ -95,9 +95,9 @@ public final class WildGrapevineBehavior extends BukkitBlockBehavior implements 
         if (!CropSettings.of(blockDefinition).boneMeal()) return false;
         Object head = headPos(args[0], args[1]); if (head == null) return false;
         var state = GrapeAccess.state(args[0], head);
-        if (state.get(state.<Boolean>getProperty("sheared"))) return false;
+        if (state == null || state.get(state.<Boolean>getProperty("sheared")) || state.get(state.<Integer>getProperty("age")) >= 25) return false;
         Object below = LocationUtils.below(head);
-        return age == null || GrapeAccess.readable(args[0], below) && BlockBehaviourProxy.BlockStateBaseProxy.INSTANCE.isAir(GrapeAccess.raw(args[0], below));
+        return GrapeAccess.readable(args[0], below) && BlockBehaviourProxy.BlockStateBaseProxy.INSTANCE.isAir(GrapeAccess.raw(args[0], below));
     }
     @Override public boolean isBonemealSuccess(Object block, Object[] args) { return true; }
     @Override public void performBonemeal(Object block, Object[] args) {

@@ -28,6 +28,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class MolotovManager implements Listener, AutoCloseable {
     private static final NamespacedKey MARKER = key("molotov_projectile"), ALLOWED = key("molotov_hit_allowed"), DONE = key("molotov_detonated");
     private static final NamespacedKey PLAYER = key("molotov_player"), BODY = key("molotov_body"), ORIGINAL = key("molotov_original");
+    private static final NamespacedKey CONSUMED = key("molotov_consumed");
     public record Launch(boolean launched, boolean consume) { }
     private static final class Flight {
         final Snowball projectile;
@@ -80,6 +81,8 @@ public final class MolotovManager implements Listener, AutoCloseable {
             consume = event.shouldConsume();
         }
         if (!Bukkit.isOwnedByCurrentRegion(projectile) || !projectile.isValid() || closed || !ItemPolicy.special(TavernIds.MOLOTOV) || !unchanged.getAsBoolean() || ensureBody(projectile) == null || !unchanged.getAsBoolean()) { discard(projectile); return new Launch(false, false); }
+        boolean debited = consume && (!(player instanceof Player human) || human.getGameMode() != GameMode.CREATIVE);
+        if (debited) projectile.getPersistentDataContainer().set(CONSUMED, PersistentDataType.BYTE, (byte) 1);
         track(projectile);
         return new Launch(true, consume);
     }
@@ -96,6 +99,7 @@ public final class MolotovManager implements Listener, AutoCloseable {
         Snowball projectile=create(location,original,null,null,velocity);
         if(projectile==null)return false;
         if(closed||!ItemPolicy.special(TavernIds.MOLOTOV)||!unchanged.getAsBoolean()||ensureBody(projectile) == null||!unchanged.getAsBoolean()){discard(projectile);return false;}
+        projectile.getPersistentDataContainer().set(CONSUMED, PersistentDataType.BYTE, (byte) 1);
         track(projectile);return true;
     }
     private Snowball create(Location location, ItemStack original, UUID owner, LivingEntity shooter) {
@@ -281,13 +285,16 @@ public final class MolotovManager implements Listener, AutoCloseable {
             if (flight.task != null) flight.task.cancel();
             SafeScheduler.runEntity(schedulerOwner, flight.projectile, () -> {
                 if (!flight.projectile.isValid()) return;
-                byte[] stored = flight.projectile.getPersistentDataContainer().get(ORIGINAL, PersistentDataType.BYTE_ARRAY);
+                var pdc = flight.projectile.getPersistentDataContainer();
+                boolean refund = pdc.getOrDefault(CONSUMED, PersistentDataType.BYTE, (byte) 0) == 1;
+                byte[] stored = refund ? pdc.get(ORIGINAL, PersistentDataType.BYTE_ARRAY) : null;
+                Location location = flight.projectile.getLocation();
+                discard(flight.projectile);
+                if (!refund || !net.kaleidoscope.lib.compat.GameRuleCompat.blockDrops(location.getWorld())) return;
                 ItemStack returned = null;
                 try { if (stored != null && stored.length > 0 && stored.length <= 2_097_152) returned = ItemStack.deserializeBytes(stored).asOne(); }
                 catch (RuntimeException error) { plugin.getLogger().warning("Invalid saved molotov stack during disable; returning the default item."); }
                 if (returned == null || !Items.id(returned).equals(TavernIds.MOLOTOV)) returned = Items.create(TavernIds.MOLOTOV, 1);
-                Location location = flight.projectile.getLocation();
-                discard(flight.projectile);
                 if (returned != null) location.getWorld().dropItem(location, returned);
             });
             ItemDisplay body = flight.body;

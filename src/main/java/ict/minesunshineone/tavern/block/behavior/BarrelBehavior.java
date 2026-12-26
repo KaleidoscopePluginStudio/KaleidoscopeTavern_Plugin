@@ -60,6 +60,7 @@ public final class BarrelBehavior extends BukkitBlockBehavior implements EntityB
     private record Structure(UUID world, BlockPos root) { }
 
     private static final Set<Structure> REMOVING = ConcurrentHashMap.newKeySet();
+    public static void clearRemoving() { REMOVING.clear(); }
     private final KaleidoscopeTavernPlugin plugin;
 
     public BarrelBehavior(BlockDefinition definition, KaleidoscopeTavernPlugin plugin) {
@@ -312,11 +313,15 @@ public final class BarrelBehavior extends BukkitBlockBehavior implements EntityB
         ImmutableBlockState state = BlockStateUtils.getNullableCustomBlockState(args[2]);
         if (isBarrel(state)) {
             Player player = ServerPlayerProxy.INSTANCE.getBukkitEntity(args[3]);
-            removeOthers(
-                    LevelProxy.INSTANCE.getWorld(args[0]),
-                    LocationUtils.fromBlockPos(args[1]),
-                    state,
-                    player.getGameMode() != GameMode.CREATIVE);
+            World world = LevelProxy.INSTANCE.getWorld(args[0]);
+            BlockPos pos = LocationUtils.fromBlockPos(args[1]);
+            BlockPos rootPos = origin(world, pos, state);
+            BarrelController controller = owned(world, rootPos) ? BlockControllers.existing(world, rootPos, BarrelController.class) : null;
+            boolean suppress = player.getGameMode() == GameMode.CREATIVE || (controller != null && controller.dropsSuppressed());
+            if (controller != null && suppress) {
+                controller.suppressDrops(true);
+            }
+            removeOthersFromOrigin(world, pos, rootPos, !suppress);
         }
         return args[2];
     }
@@ -354,7 +359,13 @@ public final class BarrelBehavior extends BukkitBlockBehavior implements EntityB
             if (owned(world, target)) {
                 remove.run();
             } else {
-                Bukkit.getRegionScheduler().execute(this.plugin, world, target.x() >> 4, target.z() >> 4, remove);
+                try {
+                    Bukkit.getRegionScheduler().execute(this.plugin, world, target.x() >> 4, target.z() >> 4, remove);
+                } catch (RuntimeException rejected) {
+                    if (pending.decrementAndGet() == 0) {
+                        REMOVING.remove(key);
+                    }
+                }
             }
         }
     }

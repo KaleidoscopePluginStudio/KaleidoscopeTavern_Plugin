@@ -14,8 +14,11 @@ import net.momirealms.craftengine.core.world.BlockPos;
 import org.bukkit.Bukkit;
 import org.bukkit.Particle;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
+import org.bukkit.event.world.WorldUnloadEvent;
 
 /** Reuses rack display-tick sampling with lock-free Long2ObjectOpenHashMap snapshots (zero Long boxing). */
 public final class IncenseParticles implements Listener, AutoCloseable {
@@ -143,6 +146,23 @@ public final class IncenseParticles implements Listener, AutoCloseable {
             player.spawnParticle(particle, x, y, z, 1, 0, 0, 0, 0, data);
         } else {
             player.spawnParticle(particle, x, y, z, 1, 0, 0, 0, 0);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void worldUnload(WorldUnloadEvent event) {
+        WorldState removed = this.worlds.remove(event.getWorld().getUID());
+        if (removed == null) return;
+        int count = 0;
+        synchronized (removed) {
+            for (Map<BlockPos, Entry> positions : removed.mutable.values()) {
+                count += positions.size();
+            }
+            removed.mutable.clear();
+            removed.snapshot = new Long2ObjectOpenHashMap<>(0);
+        }
+        if (count > 0) {
+            this.activeCount.addAndGet(-count);
         }
     }
 

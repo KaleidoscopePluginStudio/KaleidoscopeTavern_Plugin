@@ -169,7 +169,12 @@ public final class ShakerListener implements Listener,AutoCloseable {
         var player=event.getPlayer();
         if(!enabled()||!Bukkit.isOwnedByCurrentRegion(player)||!player.isSneaking())return;
         var held=player.getInventory().getItemInMainHand();
-        if(ShakerData.shaker(held)&&!ShakerData.ingredients(held).isEmpty())clearHeld(player);
+        if(!ShakerData.shaker(held))return;
+        try{
+            if(!ShakerData.ingredients(held).isEmpty()||ShakerData.result(held)!=null)clearHeld(player);
+        }catch(RuntimeException invalid){
+            clearHeld(player);
+        }
     }
     private void clearHeld(Player player){
         var held=player.getInventory().getItemInMainHand();var use=uses.get(player.getUniqueId());if(use!=null&&use.actor==player&&use.hand==EquipmentSlot.HAND)stop(use);

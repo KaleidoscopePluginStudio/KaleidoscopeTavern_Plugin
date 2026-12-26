@@ -150,7 +150,12 @@ public final class ArdentHeat extends RetainingSectionParser implements Listener
         var event = new BlockBreakEvent(block, player);
         var frame = new Destruction(event, before, world, ox, oy, oz, facing, rules, probe);
         if (!frame.permitted()) return false;
-        event.setExpToDrop(access.emptyToolExperience(block));
+        if (player.getGameMode() == GameMode.CREATIVE) {
+            event.setDropItems(false);
+            event.setExpToDrop(0);
+        } else {
+            event.setExpToDrop(access.emptyToolExperience(block));
+        }
         if (!event.callEvent() || !frame.permitted()) return false;
         var previous=destruction.get();boolean changed;destruction.set(frame);
         try{changed=EffectCompatBridge.INSTANCE.destroyBlock(world,player,block.getX(),block.getY(),block.getZ(),event.isDropItems());}

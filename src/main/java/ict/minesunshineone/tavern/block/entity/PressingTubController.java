@@ -69,8 +69,11 @@ public final class PressingTubController extends WorkstationController {
     public int fluidAmount() { return tank.amount(); }
     public boolean isTilted() { return blockEntity.blockState.get(blockEntity.blockState.<Boolean>getProperty("tilt"), false); }
     public Object container() { return owned() ? container : null; }
+    private static ItemStack copy(ItemStack item) {
+        return item == null || item.isEmpty() ? ItemStack.empty() : ItemStackUtils.ensureCraftItemStack(item.clone());
+    }
     private ItemStack stack() { return inputs.isEmpty() ? ItemStack.empty() : inputs.getFirst(); }
-    private void updateStack(ItemStack stack) { inputs.clear(); if (!stack.isEmpty()) inputs.add(stack); changed(); }
+    private void updateStack(ItemStack stack) { inputs.clear(); if (stack != null && !stack.isEmpty()) inputs.add(copy(stack)); changed(); }
     public int add(ItemStack held) {
         var prepared=prepareAddition(held);if(prepared==null)return 0;updateStack(prepared.result);return prepared.accepted;
     }
@@ -81,7 +84,7 @@ public final class PressingTubController extends WorkstationController {
         if (!current.isEmpty() && !current.isSimilar(held)) return null;
         int accepted = Math.min(held.getAmount(), Math.min(64, held.getMaxStackSize()) - current.getAmount());
         if (accepted <= 0) return null;
-        return new Addition(accepted,(current.isEmpty()?held:current).asQuantity(current.getAmount()+accepted));
+        return new Addition(accepted, copy((current.isEmpty()?held:current).asQuantity(current.getAmount()+accepted)));
     }
     public boolean interact(Player player, org.bukkit.inventory.EquipmentSlot hand) {
         if (!owned() || !Bukkit.isOwnedByCurrentRegion(player)||player.getWorld()!=world()) return false;
@@ -92,7 +95,7 @@ public final class PressingTubController extends WorkstationController {
             if (stack.isEmpty()) return false;
             int count = Math.min(stack.getAmount(), player.isSneaking() ? 64 : 1);
             ItemStack before=stack.clone(),removed=stack.asQuantity(count);
-            if(claim(player,List.of(removed),()->stack().equals(before),()->{stack.subtract(count);if(stack.isEmpty())inputs.clear();}))
+            if(claim(player,List.of(removed),()->stack()==stack&&stack().equals(before),()->{ItemStack live=stack();live.subtract(count);if(live.isEmpty())inputs.clear();}))
                 sound("minecraft:entity.item_frame.remove_item", .5f + random(), .6f + random() * .7f);
             return true;
         }
@@ -127,11 +130,16 @@ public final class PressingTubController extends WorkstationController {
                         .fallback("果盆内已有其他物品，请先取出再放入新水果"));
                 return true;
             }
+            if (!existing.isEmpty() && existing.isSimilar(held)) {
+                player.sendActionBar(Component.translatable("message.kaleidoscope_tavern.pressing_tub.full")
+                        .fallback("果盆已放满"));
+                return true;
+            }
             return false;
         }
         var before=copyItems(inputs);String fluid=tank.fluid();int amount=tank.amount();
         // Forge's addIngredient moves the complete accepted portion, even for creative players.
-        if(replaceHand(player,hand,held,held.asQuantity(held.getAmount()-prepared.accepted),()->present()&&!scattering&&before.equals(inputs)&&fluid.equals(tank.fluid())&&amount==tank.amount(),()->{inputs.clear();inputs.add(prepared.result);return true;}))
+        if(replaceHand(player,hand,held,held.asQuantity(held.getAmount()-prepared.accepted),()->present()&&!scattering&&before.equals(inputs)&&fluid.equals(tank.fluid())&&amount==tank.amount(),()->{inputs.clear();inputs.add(copy(prepared.result));return true;}))
             sound("minecraft:entity.item_frame.add_item", .5f + random(), .6f + random() * .7f);return true;
     }
     @Override public void interact(Player player) { interact(player, org.bukkit.inventory.EquipmentSlot.HAND); }
@@ -299,6 +307,7 @@ public final class PressingTubController extends WorkstationController {
         if (data.getBoolean("pressing_native", false)) {
             tank.restore(data.getString("fluid", ""), data.getInt("fluid_amount", 0));
             if (inputs.size() > 1 || !inputs.isEmpty() && inputs.getFirst().getAmount() > Math.min(64, inputs.getFirst().getMaxStackSize())) throw new IllegalArgumentException("Invalid pressing tub inventory");
+            if (!inputs.isEmpty()) inputs.set(0, copy(inputs.getFirst()));
         } else {
             // v0.1's pending result still owns its inputs. Preserve materials, rather than manufacture a second result.
             List<ItemStack> old = new ArrayList<>(inputs); inputs.clear(); pending = null; remainder = null; remaining = 0;

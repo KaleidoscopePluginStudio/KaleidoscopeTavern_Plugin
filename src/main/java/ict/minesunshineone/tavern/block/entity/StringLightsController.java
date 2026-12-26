@@ -45,6 +45,7 @@ public final class StringLightsController extends FurnitureController {
     }
     private record Anchor(UUID world, int x, int y, int z) { }
     private static final Map<Anchor, StringLightsController> ANCHORS = new ConcurrentHashMap<>();
+    public static void clearAnchors() { ANCHORS.clear(); }
     private static Anchor key(Location location) { return new Anchor(location.getWorld().getUID(), location.getBlockX(), location.getBlockY(), location.getBlockZ()); }
     public static StringLightsController at(Location location) { return ANCHORS.get(key(location)); }
     private final KaleidoscopeTavernPlugin plugin;

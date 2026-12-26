@@ -610,6 +610,12 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
              var clientPaintings=paintingClientShapes;var effectSystems=effects;var npcDrinkBridge=npcDrinks;var shaker=shakerListener;var bottleActions=bottleDispenser;var pressingActions=pressingTubDispenser;var shakerHud=shakerOverlay;var projectiles=molotovs;var vines=grapeShapes;var worldgen=grapeWorldgen;
              var items=cabinetItems;var labels=itemLabels;var discovery=recipeDiscovery;var worn=wornLights;var chalk=chalkboards;var tips=drinkTooltips;var mining=lightMining;var incense=incenseParticles;var text=textBoards) {
             try{connectionUpdates.forEach(behavior->behavior.clearPending(false));}finally{connectionUpdates.clear();}
+            ict.minesunshineone.tavern.block.entity.BottleStorageController.clearLoaded();
+            ict.minesunshineone.tavern.block.entity.BarCabinetController.clearLoaded();
+            ict.minesunshineone.tavern.block.entity.GlasswareHolderController.clearLoaded();
+            ict.minesunshineone.tavern.block.entity.ShakerController.clearTracking();
+            ict.minesunshineone.tavern.block.entity.StringLightsController.clearAnchors();
+            BarrelBehavior.clearRemoving();
             ict.minesunshineone.tavern.compat.ItemLabels.clearTemplates();
             // Every scope must close even when an earlier native reset fails.
         } finally {

@@ -31,4 +31,17 @@ public final class BarrelEvents implements Listener {
             if (org.bukkit.Bukkit.isOwnedByCurrentRegion(event.getPlayer())) event.getPlayer().sendMessage("酒桶结构尚未全部加载，或其中一部分受到保护，暂时无法拆除。");
         }
     }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void drops(BlockBreakEvent event) {
+        var block = event.getBlock();
+        var state = CraftEngineBlocks.getCustomBlockState(block);
+        if (!BarrelBehavior.isBarrel(state)) return;
+        BlockPos origin = BarrelBehavior.origin(block.getWorld(), new BlockPos(block.getX(), block.getY(), block.getZ()), state);
+        if (!BarrelBehavior.owned(block.getWorld(), origin)) return;
+        var controller = BlockControllers.existing(block.getWorld(), origin, ict.minesunshineone.tavern.block.entity.BarrelController.class);
+        if (controller != null) {
+            controller.suppressDrops(!event.isDropItems() || event.getPlayer().getGameMode() == org.bukkit.GameMode.CREATIVE);
+        }
+    }
 }

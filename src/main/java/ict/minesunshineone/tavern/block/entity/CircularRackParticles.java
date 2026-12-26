@@ -14,7 +14,11 @@ import net.momirealms.craftengine.core.world.BlockPos;
 import org.bukkit.Bukkit;
 import org.bukkit.Particle;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
+import org.bukkit.event.world.WorldUnloadEvent;
 
 /** Rack owners publish occupancy only; each player samples lock-free Long2ObjectOpenHashMap snapshots (zero Long boxing). */
 public final class CircularRackParticles implements Listener, AutoCloseable {
@@ -106,11 +110,29 @@ public final class CircularRackParticles implements Listener, AutoCloseable {
         }
     }
 
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void worldUnload(WorldUnloadEvent event) {
+        WorldState removed = this.worlds.remove(event.getWorld().getUID());
+        if (removed == null) return;
+        int count = 0;
+        synchronized (removed) {
+            for (Map<BlockPos, Object> positions : removed.mutable.values()) {
+                count += positions.size();
+            }
+            removed.mutable.clear();
+            removed.snapshot = new Long2ObjectOpenHashMap<>(0);
+        }
+        if (count > 0) {
+            this.activeCount.addAndGet(-count);
+        }
+    }
+
     @Override
     public void close() {
         this.closed = true;
         this.activeCount.set(0);
         this.worlds.clear();
+        HandlerList.unregisterAll(this);
         try {
             this.tickHandle.close();
         } catch (Exception ignored) { }

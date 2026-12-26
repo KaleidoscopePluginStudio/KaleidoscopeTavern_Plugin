@@ -320,7 +320,9 @@ final class LightWaterBlockCompat {
             }
         } else if (!evaporates) {
             if (block instanceof LiquidBlockContainer container) {
-                container.placeLiquid(level, position, state, WATER_STATE);
+                if (!container.placeLiquid(level, position, state, WATER_STATE)) {
+                    return InteractionResult.FAIL;
+                }
             } else {
                 if (state.canBeReplaced(Fluids.WATER) && !state.liquid()) {
                     level.destroyBlock(position, true);

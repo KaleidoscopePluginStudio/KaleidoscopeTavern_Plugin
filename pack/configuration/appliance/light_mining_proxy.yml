@@ -7,6 +7,7 @@ block_state_mappings:
 blocks:
   kaleidoscope_tavern:light_mining_proxy_dry:
     settings:
+      push_reaction: immoveable
       hardness: 0.8
       resistance: 0.8
       luminance: 15
@@ -24,6 +25,7 @@ blocks:
       pools: []
   kaleidoscope_tavern:light_mining_proxy_wet:
     settings:
+      push_reaction: immoveable
       hardness: 0.8
       resistance: 0.8
       luminance: 15

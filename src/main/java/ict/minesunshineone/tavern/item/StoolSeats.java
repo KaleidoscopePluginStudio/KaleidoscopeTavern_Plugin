@@ -46,9 +46,21 @@ public final class StoolSeats implements Listener,AutoCloseable {
     }
     private final Map<UUID,Tracked> active=new ConcurrentHashMap<>();
     private final Map<EntityDismountEvent, Byte> exiting = new ConcurrentHashMap<>();
+    private final java.util.Set<ict.minesunshineone.tavern.block.entity.StoolController> bodies = ConcurrentHashMap.newKeySet();
     private final List<Consumer<Entity>> removalHooks=new CopyOnWriteArrayList<>();
     private volatile boolean closed;
     public StoolSeats(KaleidoscopeTavernPlugin plugin){this.plugin=plugin;}
+    public void registerBody(ict.minesunshineone.tavern.block.entity.StoolController controller) {
+        if (!closed) bodies.add(controller);
+    }
+    public void unregisterBody(ict.minesunshineone.tavern.block.entity.StoolController controller) {
+        bodies.remove(controller);
+    }
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void reload(net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent event) {
+        if (closed) return;
+        for (var controller : bodies) controller.wakeBody();
+    }
     public AutoCloseable registerRemovalHook(Consumer<Entity> hook) {
         Objects.requireNonNull(hook, "hook");
         this.removalHooks.add(hook);
@@ -181,6 +193,7 @@ public final class StoolSeats implements Listener,AutoCloseable {
         closed = true;
         HandlerList.unregisterAll(this);
         exiting.clear();
+        bodies.clear();
         active.forEach((id, tracked) -> {
             if (retire(id, tracked)) remove(tracked.entity);
         });

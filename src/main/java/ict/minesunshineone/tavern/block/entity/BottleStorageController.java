@@ -163,6 +163,7 @@ public final class BottleStorageController extends BlockEntityController {
         }
     }
     private static boolean finite(Vector vector){return Double.isFinite(vector.getX())&&Double.isFinite(vector.getY())&&Double.isFinite(vector.getZ());}
+    public static void clearLoaded() { LOADED.clear(); }
     public static void refreshAll() {
         for (BottleStorageController controller : LOADED) {
             controller.scheduleRefresh();

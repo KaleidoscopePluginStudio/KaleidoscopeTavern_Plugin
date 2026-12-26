@@ -11,6 +11,7 @@ import net.momirealms.craftengine.core.block.entity.BlockEntity;
 import net.momirealms.craftengine.core.block.entity.BlockEntityController;
 import net.momirealms.craftengine.core.block.entity.render.element.BlockEntityElement;
 import net.momirealms.craftengine.core.block.entity.tick.BlockEntityTicker;
+import net.momirealms.craftengine.core.block.entity.tick.SleepingBlockEntityTicker;
 import net.momirealms.craftengine.core.entity.player.Player;
 import net.momirealms.craftengine.core.entity.seat.SeatConfig;
 import net.momirealms.craftengine.core.entity.seat.SeatOwner;
@@ -30,6 +31,7 @@ public class StoolController extends BlockEntityController implements SeatOwner 
     private BukkitSeat<StoolController> seat;
     private org.bukkit.entity.Entity nativeSeat;
     private final StoolBody body;
+    private final SleepingBlockEntityTicker<StoolController> ticker;
     private boolean loaded;
     private boolean removed;
     private boolean busy;
@@ -53,6 +55,15 @@ public class StoolController extends BlockEntityController implements SeatOwner 
         this.extension = extension;
         this.seat = new BukkitSeat<>(this, config);
         this.body = model == null ? null : new StoolBody(seats.plugin(), entity.pos, model, idleModel, baseModel);
+        this.ticker = this.body == null ? null
+                : new SleepingBlockEntityTicker<>((level, pos, state, value) -> value.updateBody());
+    }
+
+    public void wakeBody() {
+        this.dirty = true;
+        if (this.ticker != null) {
+            this.ticker.wakeUp();
+        }
     }
 
     private boolean valid() {
@@ -150,7 +161,7 @@ public class StoolController extends BlockEntityController implements SeatOwner 
             if (!valid() || this.blockEntity.blockState != state || entity == null
                     || !Bukkit.isOwnedByCurrentRegion(entity) || !Bukkit.isOwnedByCurrentRegion(actor)
                     || !entity.isValid() || actor.getVehicle() != entity
-                    || !this.seats.track(entity, this.blockEntity.pos, () -> this.dirty = true)) {
+                    || !this.seats.track(entity, this.blockEntity.pos, this::wakeBody)) {
                 if (usedNative) {
                     destroyNativeSeat();
                 } else {
@@ -159,7 +170,7 @@ public class StoolController extends BlockEntityController implements SeatOwner 
                 return false;
             }
             this.occupied = true;
-            this.dirty = true;
+            wakeBody();
         } finally {
             this.busy = false;
         }
@@ -169,11 +180,20 @@ public class StoolController extends BlockEntityController implements SeatOwner 
 
     @Override
     public <C extends BlockEntityController> BlockEntityTicker<C> createBlockEntityTicker(CEWorld world, ImmutableBlockState state) {
-        return this.body == null ? null : createTickerHelper((BlockEntityTicker<StoolController>) (level, pos, block, value) -> value.updateBody());
+        return this.ticker == null ? null : createTickerHelper(this.ticker);
     }
 
     private void updateBody() {
-        if (this.body == null || (!this.dirty && !this.occupied && this.version == this.seats.version()) || !valid() || this.busy) {
+        if (this.body == null || this.busy) {
+            return;
+        }
+        if (!this.dirty && !this.occupied && this.version == this.seats.version()) {
+            if (this.ticker != null) {
+                this.ticker.sleep();
+            }
+            return;
+        }
+        if (!valid()) {
             return;
         }
         this.dirty = false;
@@ -182,7 +202,8 @@ public class StoolController extends BlockEntityController implements SeatOwner 
         float baseYaw = StoolBodyRules.facingYaw(facing);
         float yaw = baseYaw;
         if (this.occupied) {
-            org.bukkit.entity.Entity entity = this.seat.getSeatEntity();
+            boolean customSeat = this.nativeSeat != null;
+            org.bukkit.entity.Entity entity = customSeat ? this.nativeSeat : this.seat.getSeatEntity();
             if (entity != null && Bukkit.isOwnedByCurrentRegion(entity) && entity.isValid()) {
                 var passengers = entity.getPassengers();
                 if (!passengers.isEmpty()
@@ -197,12 +218,19 @@ public class StoolController extends BlockEntityController implements SeatOwner 
                 }
             } else {
                 this.occupied = false;
-                BukkitSeat<StoolController> old = this.seat;
-                this.seat = new BukkitSeat<>(this, this.config);
-                this.seats.destroy(old);
+                if (customSeat) {
+                    destroyNativeSeat();
+                } else {
+                    BukkitSeat<StoolController> old = this.seat;
+                    this.seat = new BukkitSeat<>(this, this.config);
+                    this.seats.destroy(old);
+                }
             }
         }
         this.body.update(baseYaw, yaw, this.occupied, this.version);
+        if (!this.occupied && !this.dirty && this.ticker != null) {
+            this.ticker.sleep();
+        }
     }
 
     @Override
@@ -219,7 +247,7 @@ public class StoolController extends BlockEntityController implements SeatOwner 
 
     @Override
     public void preBlockStateChange(ImmutableBlockState state) {
-        this.dirty = true;
+        wakeBody();
     }
 
     @Override
@@ -230,8 +258,9 @@ public class StoolController extends BlockEntityController implements SeatOwner 
     @Override
     public void onLoad() {
         this.loaded = true;
-        this.dirty = true;
+        wakeBody();
         if (this.body != null) {
+            this.seats.registerBody(this);
             this.body.display.activate();
             updateBody();
         }
@@ -252,6 +281,7 @@ public class StoolController extends BlockEntityController implements SeatOwner 
         destroyNativeSeat();
         this.seats.destroy(this.seat);
         if (this.body != null) {
+            this.seats.unregisterBody(this);
             this.body.display.deactivate();
         }
     }

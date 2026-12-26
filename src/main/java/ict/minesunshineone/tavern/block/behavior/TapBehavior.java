@@ -33,8 +33,18 @@ public final class TapBehavior extends WaterloggedBlockBehavior implements Entit
     }
     @Override public ImmutableBlockState updateStateForPlacement(BlockPlaceContext context, ImmutableBlockState state) {
         var next = super.updateStateForPlacement(context, state);
+        if (next == null) return null;
         Direction face = context.getClickedFace();
-        return next.with(next.<Direction>getProperty("facing"), face == Direction.UP || face == Direction.DOWN ? context.getHorizontalDirection().opposite() : face);
+        Direction facing = face == Direction.UP || face == Direction.DOWN ? context.getHorizontalDirection().opposite() : face;
+        if (context.getPlayer() != null && context.getLevel().platformWorld() instanceof World world) {
+            Player player = (Player) context.getPlayer().platformPlayer();
+            BlockPos attached = context.getClickedPos().relative(facing.opposite());
+            if (!BlockControllers.owned(world, attached)
+                    || !BukkitCraftEngine.instance().antiGriefProvider().test(player, Flag.INTERACT, new Location(world, attached.x(), attached.y(), attached.z()))) {
+                return null;
+            }
+        }
+        return next.with(next.<Direction>getProperty("facing"), facing);
     }
     @Override public void neighborChanged(Object block, Object[] args) {
         var pos = LocationUtils.fromBlockPos(args[2]); var world = LevelProxy.INSTANCE.getWorld(args[1]);

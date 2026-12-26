@@ -510,8 +510,11 @@ public final class StringLightMining implements Listener, AutoCloseable {
         }
         var player = event.getPlayer();
         var furniture = (BukkitFurniture) controller.furniture();
-        if (!ready() || !canBreakLight(player, anchor, controller, furniture)) {
+        if (!canBreakLight(player, anchor, controller, furniture)) {
             event.setCancelled(true);
+            return;
+        }
+        if (!ready()) {
             return;
         }
         var use = current(player, anchor);
