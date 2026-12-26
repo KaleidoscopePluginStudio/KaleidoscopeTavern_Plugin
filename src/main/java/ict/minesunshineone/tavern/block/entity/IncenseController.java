@@ -20,6 +20,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public final class IncenseController extends BlockEntityController {
     private static final class Native {
         static final Tag<EntityType> UNDEAD=Objects.requireNonNull(Bukkit.getTag(Tag.REGISTRY_ENTITY_TYPES,NamespacedKey.minecraft("undead"),EntityType.class),"Missing vanilla undead tag");
+        static final DamageSource MAGIC_DAMAGE=DamageSource.builder(DamageType.MAGIC).build();
     }
     private final KaleidoscopeTavernPlugin plugin;
     private final IncenseParticles particles;
@@ -55,10 +56,13 @@ public final class IncenseController extends BlockEntityController {
     @Override public void onRemove(){onUnload();}
     @Override public <C extends BlockEntityController> BlockEntityTicker<C> createBlockEntityTicker(CEWorld world,ImmutableBlockState state){return state.get(state.<Boolean>getProperty("open"))?createTickerHelper((BlockEntityTicker<IncenseController>)(level,pos,block,value)->value.tick()):null;}
     private void tick(){
-        if(!owned()||!open)return;long time=world().getGameTime();if(!IncenseRules.due(time,previous)||!querying.compareAndSet(false,true))return;previous=time;
+        if(!loaded||!open||!particles.active()||blockEntity.world==null)return;
+        long time=world().getGameTime();
+        if(!IncenseRules.due(time,previous)||!owned()||!querying.compareAndSet(false,true))return;
+        previous=time;
         long version=revision,generation=plugin.contentGeneration(),activation=plugin.activation();World world=world();var pos=blockEntity.pos;var area=IncenseRules.area(pos.x(),pos.y(),pos.z());
         try{
-            var magic=DamageSource.builder(DamageType.MAGIC).build();
+            var magic=Native.MAGIC_DAMAGE;
             EffectEntities.visit(plugin,new Location(world,pos.x()+.5,pos.y()+.5,pos.z()+.5),area,ict.minesunshineone.tavern.block.BlockCompatBridge.INSTANCE.livingEntityClass(),LivingEntity.class,()->live(version,generation,activation),target->{
                 if(target.isDead()||!Native.UNDEAD.isTagged(target.getType()))return;
                 target.damage(1,magic);

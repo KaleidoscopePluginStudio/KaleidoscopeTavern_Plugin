@@ -9,6 +9,10 @@ public final class NativeLootGeneration implements AutoCloseable {
         this.handle = LootCompatBridge.INSTANCE.install(pluginLoader, handler);
     }
 
+    public void setActive(boolean active) {
+        LootCompatBridge.INSTANCE.setActive(active);
+    }
+
     @Override
     public void close() {
         try {

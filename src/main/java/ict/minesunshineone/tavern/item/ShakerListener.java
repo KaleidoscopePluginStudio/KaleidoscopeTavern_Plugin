@@ -68,7 +68,7 @@ public final class ShakerListener implements Listener,AutoCloseable {
     private void repairInventory(Player player){if(enabled()&&Bukkit.isOwnedByCurrentRegion(player))for(int i=0;i<player.getInventory().getSize();i++)repairSlot(player,i);}
     private void repairOnline(){for(var player:Bukkit.getOnlinePlayers())player.getScheduler().run(plugin,task->repairInventory(player),null);}
     @EventHandler public void join(PlayerJoinEvent event){event.getPlayer().getScheduler().run(plugin,task->repairInventory(event.getPlayer()),null);}
-    @EventHandler public void reload(net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent event){repairOnline();}
+    @EventHandler public void reload(net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent event){ShakerController.wakeAll();repairOnline();}
     @EventHandler(priority=EventPriority.MONITOR) public void slotChanged(io.papermc.paper.event.player.PlayerInventorySlotChangeEvent event){
         var stack=event.getNewItemStack();if(enabled()&&ShakerData.shaker(stack)&&(ShakerData.legacyLore(stack)||TavernDataComponents.isDrinkConsumable(stack)))event.getPlayer().getScheduler().run(plugin,task->repairSlot(event.getPlayer(),event.getSlot()),null);
     }

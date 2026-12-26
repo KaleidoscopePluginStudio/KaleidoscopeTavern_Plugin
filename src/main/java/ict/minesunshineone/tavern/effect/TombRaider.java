@@ -60,7 +60,7 @@ final class TombRaider extends RetainingSectionParser implements Listener,AutoCl
         var point=target.getLocation();return point.getWorld()==origin.getWorld()&&point.getX()==origin.getX()&&point.getY()==origin.getY()&&point.getZ()==origin.getZ();
     }
     @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true) public void damage(EntityDamageByEntityEvent event){
-        if(closed||!plugin.isEnabled()||CraftEngine.instance().isReloading()||!(event.getEntity() instanceof LivingEntity target)||!Bukkit.isOwnedByCurrentRegion(target)||!target.isValid()||target.isDead()||!(event.getDamageSource().getCausingEntity() instanceof LivingEntity attacker)||!effects.has(attacker.getUniqueId(),EFFECT))return;
+        if(closed||!effects.hasTombRaiderHolders()||!plugin.isEnabled()||CraftEngine.instance().isReloading()||!(event.getEntity() instanceof LivingEntity target)||!Bukkit.isOwnedByCurrentRegion(target)||!target.isValid()||target.isDead()||!(event.getDamageSource().getCausingEntity() instanceof LivingEntity attacker)||!effects.has(attacker.getUniqueId(),EFFECT))return;
         Rules rules=this.rules;boolean entered=false;
         try{
             if(!matches(target,rules)||!(entered=active.add(target.getUniqueId())))return;

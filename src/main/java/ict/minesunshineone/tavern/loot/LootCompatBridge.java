@@ -11,4 +11,6 @@ public interface LootCompatBridge {
             "ict.minesunshineone.tavern.loot.compat.NativeLootGenerationCompat", LootCompatBridge.class);
 
     AutoCloseable install(ClassLoader pluginLoader, BiFunction<String, Object[], Object> handler);
+
+    default void setActive(boolean active) { }
 }

@@ -5,63 +5,80 @@ import net.kaleidoscope.lib.block.BlockControllers;
 import ict.minesunshineone.tavern.effect.TavernAttributes;
 import net.kaleidoscope.lib.hud.ClientEnhancedHandshake;
 import net.kaleidoscope.lib.item.Items;
+import net.kaleidoscope.lib.scheduler.ClientTickService;
 import net.kaleidoscope.lib.scheduler.SafeScheduler;
 import ict.minesunshineone.tavern.block.entity.ShakerController;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import ict.minesunshineone.tavern.recipe.CocktailIngredients;
-import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.*;
 import net.momirealms.craftengine.core.plugin.CraftEngine;
 import net.momirealms.craftengine.core.world.BlockPos;
 import org.bukkit.*;
 import org.bukkit.entity.*;
-import org.bukkit.event.*;
-import org.bukkit.event.player.*;
 import org.bukkit.inventory.ItemStack;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /** Source material colors and rhombus art, shown without changing device or item data. */
-public final class ShakerOverlay implements Listener,AutoCloseable {
+public final class ShakerOverlay implements AutoCloseable {
     // shortcut: vanilla action-bar anchor and five-tick sampling; exact source screen coordinates need client GUI support.
     private static final net.kyori.adventure.key.Key FONT=net.kyori.adventure.key.Key.key("kaleidoscope_tavern:shaker_ingredients");
     private static final class View {
-        final Player player;ScheduledTask task;Component last=Component.empty();boolean shown;int ticks;
+        final Player player;Component last=Component.empty();boolean shown;int pollTicks;int ticks;
         View(Player player){this.player=player;}
     }
     private final KaleidoscopeTavernPlugin plugin;
     private final Map<UUID,View> views=new ConcurrentHashMap<>();
+    private final AtomicInteger shownCount=new AtomicInteger();
     private final AtomicBoolean reported=new AtomicBoolean();
+    private volatile AutoCloseable tickHandle;
     private volatile boolean closed;
     public ShakerOverlay(KaleidoscopeTavernPlugin plugin){
         this.plugin=plugin;
     }
-    public void start(){Bukkit.getPluginManager().registerEvents(this,plugin);for(Player player:Bukkit.getOnlinePlayers())watch(player);}
-    @EventHandler public void join(PlayerJoinEvent event){watch(event.getPlayer());}
-    @EventHandler public void quit(PlayerQuitEvent event){View view=views.get(event.getPlayer().getUniqueId());if(view!=null&&view.player==event.getPlayer())retire(view);}
-    private void watch(Player player){
-        View view=new View(player),old;
-        synchronized(views){if(closed)return;old=views.put(player.getUniqueId(),view);}
-        if(old!=null)retire(old);
-        view.task=player.getScheduler().runAtFixedRate(plugin,task->tick(view),()->retire(view),1,5);
-        if(view.task==null||closed||views.get(player.getUniqueId())!=view)retire(view);
+    public void start(){
+        tickHandle=ClientTickService.register(plugin,()->!closed&&(ShakerController.hasActive()||shownCount.get()>0),this::onClientTick,this::onQuit);
+    }
+    private void setShown(View view,boolean next){
+        if(view.shown!=next){view.shown=next;shownCount.addAndGet(next?1:-1);}
+    }
+    private void onQuit(Player player){
+        View view=views.get(player.getUniqueId());
+        if(view!=null&&view.player==player)retire(view,false);
+    }
+    private void onClientTick(Player player){
+        if(closed||!plugin.isEnabled()||Bukkit.getPlayer(player.getUniqueId())!=player)return;
+        if(!Bukkit.isOwnedByCurrentRegion(player))return;
+        UUID id=player.getUniqueId();
+        View view=views.get(id);
+        if(view==null||view.player!=player){
+            if(!ShakerController.hasInWorld(player.getWorld())||ClientEnhancedHandshake.instance().isEnhanced(player))return;
+            View fresh=new View(player);
+            View old=views.put(id,fresh);
+            if(old!=null)retire(old,false);
+            view=fresh;
+        }
+        if(view.pollTicks>0&&view.pollTicks<5){view.pollTicks++;return;}
+        view.pollTicks=1;
+        tick(view);
     }
     private void tick(View view){
         Player player=view.player;
-        if(closed||!plugin.isEnabled()||views.get(player.getUniqueId())!=view||Bukkit.getPlayer(player.getUniqueId())!=player){retire(view);return;}
+        if(closed||!plugin.isEnabled()||views.get(player.getUniqueId())!=view||Bukkit.getPlayer(player.getUniqueId())!=player){retire(view,true);return;}
         if(!Bukkit.isOwnedByCurrentRegion(player))return;
         try{
-            if(ClientEnhancedHandshake.instance().isEnhanced(player)){if(view.shown){player.sendActionBar(Component.empty());view.shown=false;view.last=Component.empty();view.ticks=0;}return;}
+            if(ClientEnhancedHandshake.instance().isEnhanced(player)){if(view.shown){player.sendActionBar(Component.empty());setShown(view,false);view.last=Component.empty();view.ticks=0;}views.remove(player.getUniqueId(),view);return;}
             // The active shaker already owns this action-bar channel for its timing marker.
-            if(player.hasActiveItem()&&ShakerData.shaker(player.getActiveItem())){view.shown=false;view.last=Component.empty();return;}
-            if(!ShakerController.hasInWorld(player.getWorld())){if(view.shown){player.sendActionBar(Component.empty());view.shown=false;view.last=Component.empty();view.ticks=0;}return;}
+            if(player.hasActiveItem()&&ShakerData.shaker(player.getActiveItem())){setShown(view,false);view.last=Component.empty();return;}
+            if(!ShakerController.hasInWorld(player.getWorld())){if(view.shown){player.sendActionBar(Component.empty());setShown(view,false);view.last=Component.empty();view.ticks=0;}views.remove(player.getUniqueId(),view);return;}
             Component next=player.isDead()||player.getGameMode()==GameMode.SPECTATOR||CraftEngine.instance().isReloading()?Component.empty():target(player);
             if(next==null)next=Component.empty();view.ticks+=5;
             if(!next.equals(view.last)||!next.equals(Component.empty())&&view.ticks>=20){player.sendActionBar(next);view.ticks=0;}
-            view.last=next;view.shown=!next.equals(Component.empty());
-        }catch(RuntimeException|LinkageError error){retire(view);if(reported.compareAndSet(false,true))plugin.getLogger().log(java.util.logging.Level.WARNING,"Shaker material overlay stopped for this viewer",error);}
+            view.last=next;setShown(view,!next.equals(Component.empty()));
+        }catch(RuntimeException|LinkageError error){retire(view,true);if(reported.compareAndSet(false,true))plugin.getLogger().log(java.util.logging.Level.WARNING,"Shaker material overlay stopped for this viewer",error);}
     }
     private Component target(Player player){
         double blocks=player.getAttribute(TavernAttributes.BLOCK_INTERACTION_RANGE).getValue(),entities=player.getAttribute(TavernAttributes.ENTITY_INTERACTION_RANGE).getValue(),range=Math.max(blocks,entities);
@@ -94,11 +111,22 @@ public final class ShakerOverlay implements Listener,AutoCloseable {
     }
     // Source defaults all have color tags; uncolored operator additions fall back to their names.
     static Component material(Component name,int color){return color<0?name.color(NamedTextColor.GRAY):ItemCompatBridge.INSTANCE.noShadow(Component.text("\ue000").font(FONT).color(TextColor.color(color)));}
-    private void retire(View view){
-        views.remove(view.player.getUniqueId(),view);var task=view.task;if(task!=null)task.cancel();
-        if(!view.shown)return;view.shown=false;
+    private void retire(View view,boolean clearActionBar){
+        views.remove(view.player.getUniqueId(),view);
+        if(!view.shown)return;
+        setShown(view,false);
+        if(!clearActionBar)return;
         Runnable clear=()->{if(!views.containsKey(view.player.getUniqueId())&&Bukkit.getPlayer(view.player.getUniqueId())==view.player)view.player.sendActionBar(Component.empty());};
         if(Bukkit.isOwnedByCurrentRegion(view.player))clear.run();else SafeScheduler.runEntity(Bukkit.getPluginManager().getPlugin("CraftEngine"),view.player,clear);
     }
-    @Override public void close(){List<View> old;synchronized(views){closed=true;old=List.copyOf(views.values());views.clear();}HandlerList.unregisterAll(this);for(var view:old)retire(view);}
+    @Override public void close(){
+        closed=true;
+        AutoCloseable handle=tickHandle;
+        tickHandle=null;
+        if(handle!=null)try{handle.close();}catch(Exception ignored){}
+        List<View> old=List.copyOf(views.values());
+        views.clear();
+        for(var view:old)retire(view,true);
+        shownCount.set(0);
+    }
 }

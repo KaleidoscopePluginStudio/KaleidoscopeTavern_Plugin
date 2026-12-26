@@ -1,6 +1,7 @@
 package ict.minesunshineone.tavern.block.behavior;
 
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
+import net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent;
 import net.momirealms.craftengine.bukkit.api.event.CustomBlockPlaceEvent;
 import net.kaleidoscope.lib.block.BlockControllers;
 import net.kaleidoscope.lib.block.StructureAccess;
@@ -43,5 +44,10 @@ public final class BarrelEvents implements Listener {
         if (controller != null) {
             controller.suppressDrops(!event.isDropItems() || event.getPlayer().getGameMode() == org.bukkit.GameMode.CREATIVE);
         }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void reload(CraftEngineReloadEvent event) {
+        ict.minesunshineone.tavern.block.entity.BarrelController.wakeAll();
     }
 }

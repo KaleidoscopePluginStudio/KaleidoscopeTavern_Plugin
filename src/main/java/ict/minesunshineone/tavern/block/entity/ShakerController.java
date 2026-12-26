@@ -17,8 +17,13 @@ import ict.minesunshineone.tavern.block.entity.render.ShakerElement;
 import ict.minesunshineone.tavern.block.entity.render.ShakerPose;
 import net.momirealms.craftengine.bukkit.util.LocationUtils;
 import net.momirealms.craftengine.proxy.minecraft.world.level.LevelProxy;
+import net.momirealms.craftengine.core.block.ImmutableBlockState;
 import net.momirealms.craftengine.core.block.entity.BlockEntity;
+import net.momirealms.craftengine.core.block.entity.BlockEntityController;
 import net.momirealms.craftengine.core.block.entity.render.element.BlockEntityElement;
+import net.momirealms.craftengine.core.block.entity.tick.BlockEntityTicker;
+import net.momirealms.craftengine.core.block.entity.tick.SleepingBlockEntityTicker;
+import net.momirealms.craftengine.core.world.CEWorld;
 import net.momirealms.craftengine.core.item.Item;
 import net.momirealms.craftengine.libraries.nbt.CompoundTag;
 import org.bukkit.Location;
@@ -33,7 +38,15 @@ import java.util.*;
 public final class ShakerController extends WorkstationController {
     private static final java.util.concurrent.atomic.AtomicInteger ACTIVE = new java.util.concurrent.atomic.AtomicInteger();
     private static final java.util.concurrent.ConcurrentHashMap<UUID, java.util.concurrent.ConcurrentHashMap<Long, java.util.concurrent.atomic.AtomicInteger>> CHUNK_COUNTS = new java.util.concurrent.ConcurrentHashMap<>();
-    public static void clearTracking() { ACTIVE.set(0); CHUNK_COUNTS.clear(); }
+    private static final Set<ShakerController> LOADED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    public static void clearTracking() { ACTIVE.set(0); CHUNK_COUNTS.clear(); LOADED.clear(); }
+    public static void wakeAll() {
+        for (ShakerController controller : LOADED) {
+            controller.ticker.wakeUp();
+        }
+    }
+    private final SleepingBlockEntityTicker<ShakerController> ticker =
+            new SleepingBlockEntityTicker<>((level, pos, state, controller) -> controller.tick());
     public static boolean hasActive() { return ACTIVE.get() > 0; }
     public static boolean hasInWorld(org.bukkit.World world) {
         if (ACTIVE.get() <= 0 || world == null) return false;
@@ -86,9 +99,13 @@ public final class ShakerController extends WorkstationController {
     private net.kyori.adventure.text.Component ingredientHint;
     private long hintGeneration=Long.MIN_VALUE;
     public ShakerController(BlockEntity entity, AddonPlugin plugin) { super(entity, plugin, "shaker"); model=new ShakerElement(plugin,entity.pos); }
+    @Override public <C extends BlockEntityController> BlockEntityTicker<C> createBlockEntityTicker(CEWorld world, ImmutableBlockState state) {
+        return createTickerHelper(ticker);
+    }
     @Override public boolean hasElement(){return true;}
     @Override public void gatherElements(java.util.function.Consumer<BlockEntityElement> consumer){consumer.accept(model.display);}
-    @Override protected void processChanged(){ingredientHint=null;}
+    @Override protected void processChanged(){ingredientHint=null;ticker.wakeUp();}
+    @Override public void preBlockStateChange(ImmutableBlockState state){ticker.wakeUp();}
     public net.kyori.adventure.text.Component ingredientHint(){
         if(!sourceOwned())return net.kyori.adventure.text.Component.empty();
         long generation=plugin.contentGeneration();
@@ -96,8 +113,8 @@ public final class ShakerController extends WorkstationController {
         return ingredientHint;
     }
     public ItemStack pendingResult() { return pending == null ? null : pending.clone(); }
-    @Override public void onLoad(){initialized=initialized||!ShakerItemBehavior.placing(blockEntity);track();ingredientHint=null;animationStart=Long.MIN_VALUE;model.display.activate();model.reset();tick();}
-    @Override public void onUnload(){untrack();ingredientHint=null;model.display.deactivate();animationStart=Long.MIN_VALUE;}
+    @Override public void onLoad(){initialized=initialized||!ShakerItemBehavior.placing(blockEntity);LOADED.add(this);track();ingredientHint=null;animationStart=Long.MIN_VALUE;model.display.activate();model.reset();ticker.wakeUp();tick();}
+    @Override public void onUnload(){LOADED.remove(this);untrack();ingredientHint=null;model.display.deactivate();animationStart=Long.MIN_VALUE;}
     private Location location() { return new Location((org.bukkit.World) blockEntity.world.world().platformWorld(), blockEntity.pos.x(), blockEntity.pos.y(), blockEntity.pos.z()); }
     private KaleidoscopeTavernPlugin tavern() { return (KaleidoscopeTavernPlugin) plugin; }
     @Override public void loadCustomData(CompoundTag tag) {
@@ -213,10 +230,15 @@ public final class ShakerController extends WorkstationController {
     public void suppressDrops(boolean suppress) { suppressDrops = suppress; }
     @Override public boolean begin() { return false; }
     @Override public void tick() {
-        if(animationStart==Long.MIN_VALUE&&model.isIdleUpToDate())return;
-        if(delivering()||!sourceOwned())return;
-        long age=animationStart==Long.MIN_VALUE?-1:((org.bukkit.World)blockEntity.world.world().platformWorld()).getGameTime()-animationStart;model.render(age);
-        if(age>=ShakerPose.DURATION)animationStart=Long.MIN_VALUE;
+        if (animationStart == Long.MIN_VALUE && model.isIdleUpToDate()) {
+            ticker.sleep();
+            return;
+        }
+        if (delivering() || !sourceOwned()) return;
+        long age = animationStart == Long.MIN_VALUE ? -1 : ((org.bukkit.World) blockEntity.world.world().platformWorld()).getGameTime() - animationStart;
+        model.render(age);
+        if (age >= ShakerPose.DURATION) animationStart = Long.MIN_VALUE;
+        if (animationStart == Long.MIN_VALUE && model.isIdleUpToDate()) ticker.sleep();
     }
     @Override public void onRemove() {
         try {
@@ -230,7 +252,7 @@ public final class ShakerController extends WorkstationController {
                 for (ItemStack extra : outputs) world.dropItem(location, extra);
             }
             inputs.clear(); outputs.clear(); pending = null;
-        } finally { initialized = false; untrack(); model.display.deactivate(); }
+        } finally { initialized = false; LOADED.remove(this); untrack(); model.display.deactivate(); }
     }
     @Override protected void saveProcess(CompoundTag data) { data.putBoolean("shaker_native", true); }
     @Override protected void loadProcess(CompoundTag data) {

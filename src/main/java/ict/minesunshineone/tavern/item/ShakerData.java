@@ -23,7 +23,7 @@ public final class ShakerData {
     }
     private ShakerData() { }
     private static NamespacedKey key(String key) { return new NamespacedKey("kaleidoscope_tavern", key); }
-    public static boolean shaker(ItemStack item) { return Items.id(item).equals(TavernIds.SHAKER); }
+    public static boolean shaker(ItemStack item) { return item != null && !item.isEmpty() && item.hasItemMeta() && Items.id(item).equals(TavernIds.SHAKER); }
     public static ItemStack repairUse(ItemStack item){
         if(item==null||item.isEmpty()||!shaker(item))return null;
         Map<String,Object> current=TavernDataComponents.consumableMap(item);

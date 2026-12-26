@@ -104,8 +104,9 @@ public final class GrassStealth extends RetainingSectionParser implements AutoCl
         departed(actor);
         actor.getScheduler().run(plugin,task->changed(actor),null);
     }
+    boolean hasHolders(){return !closed&&!scopes.isEmpty();}
     boolean hidden(LivingEntity actor,World requester){
-        if(closed||!effects.has(actor.getUniqueId(),EFFECT))return false;
+        if(closed||scopes.isEmpty()||!effects.has(actor.getUniqueId(),EFFECT))return false;
         if(Bukkit.isOwnedByCurrentRegion(actor)){if(actor.getWorld()!=requester)return false;var scope=state(actor);return publish(scope,current(actor,scope.rules));}
         var scope=scopes.get(actor.getUniqueId());return scope!=null&&scope.actor==actor&&scope.world==requester&&scope.rules==rules&&scope.hidden;
     }

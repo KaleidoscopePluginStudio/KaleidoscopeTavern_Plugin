@@ -97,7 +97,7 @@ public final class ItemLabels implements Listener, AutoCloseable {
         return false;
     }
     private static boolean candidate(ItemStack item){
-        if(item==null||item.isEmpty())return false;
+        if(item==null||item.isEmpty()||!item.hasItemMeta())return false;
         Material type=item.getType();
         if(type==Material.PAPER)return true;
         for(ItemLabelRule rule:EXTRA_RULES)if(rule.extraMaterial()==type)return true;
@@ -134,17 +134,34 @@ public final class ItemLabels implements Listener, AutoCloseable {
         });
     }
     private static boolean needsRepair(ItemStack item,TemplateProfile profile){
-        var meta=item.hasItemMeta()?item.getItemMeta():null;
-        if(profile.hasItemName&&(meta==null||(!meta.hasItemName()&&!meta.hasDisplayName())))return true;
-        if((profile.juice||profile.extraLore)&&profile.hasLore&&(meta==null||!meta.hasLore()))return true;
-        if(profile.light&&VersionHelper.isOrAbove1_21_2&&!TavernDataComponents.hasEquippable(item))return true;
+        Item wrapped=DataComponentCompat.wrap(item);
+        if(profile.hasItemName){
+            boolean named=wrapped!=null
+                    ?(wrapped.hasNonDefaultComponent(DataComponentKeys.ITEM_NAME)||wrapped.hasComponent(DataComponentKeys.CUSTOM_NAME))
+                    :(item.hasItemMeta()&&(item.getItemMeta().hasItemName()||item.getItemMeta().hasDisplayName()));
+            if(!named)return true;
+        }
+        if((profile.juice||profile.extraLore)&&profile.hasLore){
+            var meta=item.hasItemMeta()?item.getItemMeta():null;
+            if(meta==null||!meta.hasLore())return true;
+        }
+        if(profile.light&&VersionHelper.isOrAbove1_21_2){
+            boolean hasEquip=wrapped!=null?wrapped.hasComponent(DataComponentKeys.EQUIPPABLE):TavernDataComponents.hasEquippable(item);
+            if(!hasEquip)return true;
+        }
         if(profile.juice){
-            if(!TavernDataComponents.hasConsumable(item))return true;
-            if(VersionHelper.isOrAbove1_21_2&&!TavernDataComponents.hasUseRemainder(item))return true;
+            boolean hasConsumable=VersionHelper.isOrAbove1_21_2
+                    ?(wrapped!=null?wrapped.hasComponent(DataComponentKeys.CONSUMABLE):TavernDataComponents.hasConsumable(item))
+                    :TavernDataComponents.hasConsumable(item);
+            if(!hasConsumable)return true;
+            if(VersionHelper.isOrAbove1_21_2){
+                boolean hasRem=wrapped!=null?wrapped.hasComponent(DataComponentKeys.USE_REMAINDER):TavernDataComponents.hasUseRemainder(item);
+                if(!hasRem)return true;
+            }
             if(item.getMaxStackSize()==64&&item.getAmount()<=16&&profile.maxStackSize==16)return true;
         }
         if(profile.drinkTemplate&&VersionHelper.isOrAbove1_21_2){
-            Object currentExact=exactConsumable(item);
+            Object currentExact=wrapped!=null?wrapped.getExactComponent(DataComponentKeys.CONSUMABLE):exactConsumable(item);
             if(currentExact!=null&&!Objects.equals(currentExact,profile.exactConsumable))return true;
         }
         return false;

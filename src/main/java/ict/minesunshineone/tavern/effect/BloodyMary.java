@@ -17,7 +17,7 @@ final class BloodyMary implements Listener,AutoCloseable {
     BloodyMary(AddonPlugin plugin,TavernEffects effects){this.plugin=plugin;this.effects=effects;Bukkit.getPluginManager().registerEvents(this,plugin);}
     static int amount(float maximum){return (int)Math.floor(maximum/3.0f);}
     @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true) public void death(EntityDeathEvent event){
-        if(closed||!plugin.isEnabled()||!Bukkit.isOwnedByCurrentRegion(event.getEntity())||!(event.getDamageSource().getCausingEntity() instanceof LivingEntity killer)||killer==event.getEntity()||!effects.has(killer.getUniqueId(),EFFECT))return;
+        if(closed||!effects.hasBloodyMaryHolders()||!plugin.isEnabled()||!Bukkit.isOwnedByCurrentRegion(event.getEntity())||!(event.getDamageSource().getCausingEntity() instanceof LivingEntity killer)||killer==event.getEntity()||!effects.has(killer.getUniqueId(),EFFECT))return;
         try{
             int amount=amount(EffectCompatBridge.INSTANCE.maxHealth(event.getEntity()));if(amount<=0)return;
             if(Bukkit.isOwnedByCurrentRegion(killer))heal(killer,amount);

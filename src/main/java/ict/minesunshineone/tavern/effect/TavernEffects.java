@@ -64,6 +64,8 @@ public final class TavernEffects extends LivingEffects implements AutoCloseable 
         }
     }
 
+    private final Set<UUID> bloodyMaryHolders = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private final Set<UUID> tombRaiderHolders = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private final TrackedLivingEffect tipsyProjection;
     private final ExperienceDrain experience;
     private final Vision vision;
@@ -139,11 +141,21 @@ public final class TavernEffects extends LivingEffects implements AutoCloseable 
     }
     protected Set<String> supported() { return IDS; }
     public boolean instant(String id) { return INSTANT_IDS.contains(id); }
-    protected void departed(LivingEntity player) { tipsyProjection.departed(player); waves.departed(player);grass.departed(player); vision.departed(player);experience.departed(player); }
+    boolean hasBloodyMaryHolders() { return !bloodyMaryHolders.isEmpty(); }
+    boolean hasTombRaiderHolders() { return !tombRaiderHolders.isEmpty(); }
+    protected void departed(LivingEntity player) {
+        UUID id = player.getUniqueId();
+        bloodyMaryHolders.remove(id);
+        tombRaiderHolders.remove(id);
+        tipsyProjection.departed(player); waves.departed(player);grass.departed(player); vision.departed(player);experience.departed(player);
+    }
     @EventHandler public void effectWorld(PlayerChangedWorldEvent event){experience.departed(event.getPlayer());vision.departed(event.getPlayer());grass.changedWorld(event.getPlayer());}
 
     @Override
     protected void changed(LivingEntity player) {
+        UUID id = player.getUniqueId();
+        if (has(id, BloodyMary.EFFECT)) bloodyMaryHolders.add(id); else bloodyMaryHolders.remove(id);
+        if (has(id, TombRaider.EFFECT)) tombRaiderHolders.add(id); else tombRaiderHolders.remove(id);
         if (player instanceof Player) tipsyProjection.update(player, has(player, TIPSY));
         vision.changed(player);
         grass.changed(player);
@@ -170,10 +182,13 @@ public final class TavernEffects extends LivingEffects implements AutoCloseable 
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void target(EntityTargetLivingEntityEvent event) {
+        if(!grass.hasHolders()) return;
         if(event.getEntity() instanceof LivingEntity&&Bukkit.isOwnedByCurrentRegion(event.getEntity())&&event.getTarget()!=null&&grass.hidden(event.getTarget(),event.getEntity().getWorld()))event.setCancelled(true);
     }
 
     @Override public void close() {
+        bloodyMaryHolders.clear();
+        tombRaiderHolders.clear();
         try(var xp=experience;var sight=vision;var stealth=grass;var collision=ardent;var blood=bloody;var disarming=tomb;var summit=zenith;var instant=waves;var tipsy=tipsyProjection){
             // Preserve shutdown order while attempting every native cleanup after a failure.
         }finally{super.close();}

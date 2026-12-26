@@ -19,6 +19,11 @@ import net.momirealms.craftengine.core.block.entity.render.element.BlockEntityEl
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import org.bukkit.Location;
 import net.momirealms.craftengine.core.block.entity.BlockEntity;
+import net.momirealms.craftengine.core.block.entity.BlockEntityController;
+import net.momirealms.craftengine.core.block.entity.tick.BlockEntityTicker;
+import net.momirealms.craftengine.core.block.entity.tick.SleepingBlockEntityTicker;
+import net.momirealms.craftengine.core.block.ImmutableBlockState;
+import net.momirealms.craftengine.core.world.CEWorld;
 import net.momirealms.craftengine.core.plugin.CraftEngine;
 import net.momirealms.craftengine.libraries.nbt.CompoundTag;
 import org.bukkit.entity.Player;
@@ -30,6 +35,9 @@ public final class BarrelController extends WorkstationController {
     public static final int CAPACITY = 4000;
     private static final String FAILED_BATCH = "kaleidoscope_tavern:empty";
     private static final String VINEGAR = "kaleidoscope_tavern:vinegar";
+    private static final Set<BarrelController> LOADED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private final SleepingBlockEntityTicker<BarrelController> ticker =
+            new SleepingBlockEntityTicker<>((level, pos, state, controller) -> controller.tick());
     private final BarrelFermentation brew = new BarrelFermentation();
     private boolean clockSaved;
     private String fluid = "";
@@ -50,12 +58,22 @@ public final class BarrelController extends WorkstationController {
     }
 
     public BarrelController(BlockEntity entity, AddonPlugin plugin) { super(entity, plugin, "barrel"); contentsElement = new BarrelContentsElement(plugin, entity.pos); }
+    public static void clearLoaded() { LOADED.clear(); }
+    public static void wakeAll() {
+        for (BarrelController controller : LOADED) {
+            controller.renderDirty = true;
+            controller.ticker.wakeUp();
+        }
+    }
+    @Override public <C extends BlockEntityController> BlockEntityTicker<C> createBlockEntityTicker(CEWorld world, ImmutableBlockState state) {
+        return createTickerHelper(ticker);
+    }
     @Override public boolean hasElement() { return true; }
     @Override public void gatherElements(java.util.function.Consumer<BlockEntityElement> consumer) { consumer.accept(contentsElement.display); }
-    @Override protected void processChanged() { renderDirty = true; }
-    @Override public void onLoad() { contentsElement.display.activate(); renderDirty = true; renderContents(); }
-    @Override public void onUnload() { contentsElement.display.deactivate(); }
-    @Override public void preBlockStateChange(net.momirealms.craftengine.core.block.ImmutableBlockState state) { renderDirty = true; }
+    @Override protected void processChanged() { renderDirty = true; ticker.wakeUp(); }
+    @Override public void onLoad() { LOADED.add(this); contentsElement.display.activate(); renderDirty = true; ticker.wakeUp(); renderContents(); }
+    @Override public void onUnload() { LOADED.remove(this); contentsElement.display.deactivate(); }
+    @Override public void preBlockStateChange(net.momirealms.craftengine.core.block.ImmutableBlockState state) { renderDirty = true; ticker.wakeUp(); }
     private void renderContents() {
         if (blockEntity.world == null) return;
         org.bukkit.World world = (org.bukkit.World) blockEntity.world.world().platformWorld();
@@ -355,12 +373,25 @@ public final class BarrelController extends WorkstationController {
         batchSerial++;
         outputs.clear(); outputs.add(result); inputs.clear(); fluid = ""; fluidAmount = 0; changed();
     }
+    private boolean canSleep() {
+        if (delivering() || renderDirty || contentsElement.animates()) return false;
+        if (legacy) return pending == null && (outputs.isEmpty() || legacyQuality <= 0 || legacyQuality >= 6);
+        return recoverInputs || brew.open || brew.quality >= maxQuality()
+                || (brew.quality == 0 && fluidAmount != capacity());
+    }
     @Override public void tick() {
         if (delivering() || !plugin.isEnabled()) return;
         renderContents();
-        if (legacy) { legacyTick(); return; }
-        if (recoverInputs || brew.open || brew.quality >= maxQuality()) return;
-        if (brew.quality == 0 && fluidAmount != capacity()) return;
+        if (legacy) {
+            legacyTick();
+            if (canSleep()) ticker.sleep();
+            return;
+        }
+        if (recoverInputs || brew.open || brew.quality >= maxQuality()
+                || (brew.quality == 0 && fluidAmount != capacity())) {
+            if (canSleep()) ticker.sleep();
+            return;
+        }
         // Save the partial interval even when unloading before the next check. No per-tick render refresh.
         if (clockSaved) {
             clockSaved = false;
@@ -375,6 +406,7 @@ public final class BarrelController extends WorkstationController {
             if (brew.check()) changed();
         }
         else startBatch((org.bukkit.World) blockEntity.world.world().platformWorld());
+        if (canSleep()) ticker.sleep();
     }
     public Set<String> carriers() {
         if (brew.quality == 0 || outputs.isEmpty()) return Set.of();
@@ -430,6 +462,7 @@ public final class BarrelController extends WorkstationController {
     @Override public void onRemove() {
         if (destroyed) return;
         destroyed = true;
+        LOADED.remove(this);
         contentsElement.display.deactivate();
         BarrelBehavior behavior = blockEntity.blockState.behavior().getFirst(BarrelBehavior.class);
         if (behavior != null && BarrelBehavior.isBarrel(blockEntity.blockState)) {
@@ -491,5 +524,7 @@ public final class BarrelController extends WorkstationController {
         if (!legacy && !recoverInputs && (inputs.size() > 4 || inputs.stream().anyMatch(item -> item.getAmount() > Math.min(16, item.getMaxStackSize())))) throw new IllegalArgumentException("Invalid saved barrel ingredients");
         if (!legacy && !recoverInputs && (pending != null || outputs.size() > 1 || outputs.stream().anyMatch(item -> item.getAmount() > 16)
                 || (brew.quality > 0) != !outputs.isEmpty())) throw new IllegalArgumentException("Invalid saved barrel batch");
+        renderDirty = true;
+        ticker.wakeUp();
     }
 }

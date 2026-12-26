@@ -30,14 +30,18 @@ public final class NativeLootGenerationCompat implements LootCompatBridge {
     private static final String CE_TARGET = "net.momirealms.craftengine.core.loot.LootTable";
     private static final String BRIDGE = "ict.minesunshineone.tavern.loot.LootGenerationBridge";
 
+    private volatile Field activeField;
+
     public NativeLootGenerationCompat() { }
 
     @Override
     public AutoCloseable install(ClassLoader pluginLoader, BiFunction<String, Object[], Object> handler) {
         Field callback;
+        Field active;
         try {
             Class<?> bridge = inject(net.minecraft.world.level.storage.loot.LootTable.class.getClassLoader());
             callback = bridge.getField("handler");
+            active = bridge.getField("active");
             if (Class.forName(BRIDGE, false, net.momirealms.craftengine.core.loot.LootTable.class.getClassLoader()) != bridge) {
                 throw new IllegalStateException("Native and CE loot must share one server-loader bridge");
             }
@@ -53,20 +57,38 @@ public final class NativeLootGenerationCompat implements LootCompatBridge {
                 2,
                 (builder, type, loader, module, domain) -> visitor(builder));
         try {
+            this.activeField = active;
+            active.setBoolean(null, true);
             callback.set(null, handler);
         } catch (ReflectiveOperationException error) {
+            this.activeField = null;
             hook.close();
             throw new IllegalStateException(error);
         }
         return () -> {
             try {
+                active.setBoolean(null, false);
                 callback.set(null, null);
+                this.activeField = null;
             } catch (ReflectiveOperationException error) {
                 throw new IllegalStateException(error);
             } finally {
                 hook.close();
             }
         };
+    }
+
+    @Override
+    public void setActive(boolean value) {
+        Field field = this.activeField;
+        if (field == null) {
+            return;
+        }
+        try {
+            field.setBoolean(null, value);
+        } catch (IllegalAccessException error) {
+            throw new IllegalStateException("Cannot toggle LootGenerationBridge.active", error);
+        }
     }
 
     private static Class<?> inject(ClassLoader serverLoader) throws ReflectiveOperationException {
@@ -92,8 +114,11 @@ public final class NativeLootGenerationCompat implements LootCompatBridge {
         public static Object[] begin(@Advice.This Object table,
                                      @Advice.Argument(0) Object context,
                                      @Advice.Argument(value = 1, readOnly = false) Consumer<Object> output) {
+            if (!LootGenerationBridge.active) {
+                return null;
+            }
             Object[] token = LootGenerationBridge.begin(table, context, output);
-            if (token != null) {
+            if (token != null && token.length == 3) {
                 output = (Consumer<Object>) token[2];
             }
             return token;
@@ -101,7 +126,9 @@ public final class NativeLootGenerationCompat implements LootCompatBridge {
 
         @Advice.OnMethodExit(onThrowable = Throwable.class)
         public static void end(@Advice.Enter Object[] token, @Advice.Thrown Throwable failure) {
-            LootGenerationBridge.end(token, failure);
+            if (token != null) {
+                LootGenerationBridge.end(token, failure);
+            }
         }
     }
 }
