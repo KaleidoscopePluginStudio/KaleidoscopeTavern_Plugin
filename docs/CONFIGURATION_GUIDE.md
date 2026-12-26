@@ -28,7 +28,7 @@
 | --- | --- |
 | `KaleidoscopeTavernPlugin-<版本>.jar` | **完整版（推荐）**：内置 CraftEngine 配置与 `resourcepack/` 资源包，放入 `plugins/` 后由托管安装器自动释放至 `plugins/CraftEngine/resources/kaleidoscope_tavern/`。 |
 | `KaleidoscopeTavernPlugin-<版本>-slim.jar` | **精简版**：仅含插件代码、服务端配置 YAML 与托管校验文件，不含 `resourcepack/` 美术与音频资产。 |
-| `KaleidoscopeTavernPlugin-<版本>-resourcepack.zip` | **外置资源包**：与 `-slim.jar` 配套使用，从 GitHub Releases 下载并直接解压至 `plugins/CraftEngine/resources/`（压缩包已自带 `kaleidoscope_tavern/resourcepack/` 顶层目录，请勿再套一层子目录；亦可合并至服主统一托管资源包）；源码仓库的 [`external-pack`](https://github.com/KaleidoscopePluginStudio/KaleidoscopeTavern_Plugin/tree/external-pack) 分支亦同步维护完整源目录。 |
+| `KaleidoscopeTavernPlugin-<版本>-resourcepack.zip` | **外置资源包**：与 `-slim.jar` 配套使用，从 GitHub Releases 下载并直接解压至 `plugins/CraftEngine/resources/`（压缩包已自带 `kaleidoscope_tavern/resourcepack/` 顶层目录，请勿再套一层子目录；亦可合并至服主统一托管资源包）；本地源码构建精简版可传入 `-PincludeResourcePack=false`。 |
 
 > 升级插件时，托管安装器依据 `managed-defaults.properties` 自动更新未修改的官方配置，并按 `retired-assets.list` 清理已退役旧资源；**本地修改过的文件会被完整保留**，并将新版写为同目录 `.new` 文件供人工对比合并。
 
