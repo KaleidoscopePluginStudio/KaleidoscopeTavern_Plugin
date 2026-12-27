@@ -1,5 +1,7 @@
 package ict.minesunshineone.tavern.item;
 
+import net.kaleidoscope.lib.block.SeatExit;
+
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import java.util.List;

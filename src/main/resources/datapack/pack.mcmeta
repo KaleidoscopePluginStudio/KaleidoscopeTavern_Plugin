@@ -1,13 +1,9 @@
 {
   "pack": {
-    "description": "Kaleidoscope Tavern: native recipes and advancements",
-    "min_format": [
-      121,
-      0
-    ],
-    "max_format": [
-      121,
-      0
-    ]
+    "description": "Kaleidoscope Tavern: native recipes and advancements (1.21.1-26.4)",
+    "pack_format": 48,
+    "supported_formats": [48, 129],
+    "min_format": [48, 0],
+    "max_format": [129, 999]
   }
 }
