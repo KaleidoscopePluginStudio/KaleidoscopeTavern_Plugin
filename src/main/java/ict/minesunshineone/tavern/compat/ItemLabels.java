@@ -420,14 +420,19 @@ public final class ItemLabels implements Listener, AutoCloseable {
         return true;
     }
 
-    // The faulty migration copied scalar-only stock maps beside their guarded originals.
+    // Only accept exact stock maps, including version guards on optional sound fields.
     // Check both copies, including scalar types and extra keys, before dropping anything.
     private static boolean sameDefaults(Node value, Node expected) throws IOException {
         if (!(value instanceof MappingNode actual) || !(expected instanceof MappingNode stock)
                 || !actual.getTag().equals(stock.getTag()) || actual.getValue().size() != stock.getValue().size()) return false;
         for (NodeTuple pair : stock.getValue()) {
-            if (!(pair.getKeyNode() instanceof ScalarNode key) || !(pair.getValueNode() instanceof ScalarNode field)
-                    || !(child(actual, key.getValue()) instanceof ScalarNode found)
+            if (!(pair.getKeyNode() instanceof ScalarNode key)) return false;
+            Node current = child(actual, key.getValue());
+            if (key.getValue().equals("$$<26.4") && pair.getValueNode() instanceof MappingNode) {
+                if (!sameDefaults(current, pair.getValueNode())) return false;
+                continue;
+            }
+            if (!(pair.getValueNode() instanceof ScalarNode field) || !(current instanceof ScalarNode found)
                     || !found.getTag().equals(field.getTag()) || !found.getValue().equals(field.getValue())) return false;
         }
         return true;

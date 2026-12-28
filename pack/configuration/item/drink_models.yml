@@ -9,7 +9,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>绒球葱花园 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.allium_garden>
   show:kaleidoscope_tavern/drink/bloody_mary/1:
     material: minecraft:paper
     model:
@@ -20,7 +20,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>血腥玛丽 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.bloody_mary>
   show:kaleidoscope_tavern/drink/brandy/1:
     material: minecraft:paper
     model:
@@ -31,7 +31,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>白兰地 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.brandy>
   show:kaleidoscope_tavern/drink/brandy/2:
     material: minecraft:paper
     model:
@@ -42,7 +42,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>白兰地 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.brandy>
   show:kaleidoscope_tavern/drink/brandy/3:
     material: minecraft:paper
     model:
@@ -53,7 +53,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>白兰地 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.brandy>
   show:kaleidoscope_tavern/drink/brass_heart/1:
     material: minecraft:paper
     model:
@@ -64,7 +64,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>黄铜心脏 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.brass_heart>
   show:kaleidoscope_tavern/drink/carignan/1:
     material: minecraft:paper
     model:
@@ -75,7 +75,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>佳丽私酿 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.carignan>
   show:kaleidoscope_tavern/drink/carignan/2:
     material: minecraft:paper
     model:
@@ -86,7 +86,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>佳丽私酿 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.carignan>
   show:kaleidoscope_tavern/drink/carignan/3:
     material: minecraft:paper
     model:
@@ -97,7 +97,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>佳丽私酿 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.carignan>
   show:kaleidoscope_tavern/drink/champagne/1:
     material: minecraft:paper
     model:
@@ -108,7 +108,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>香槟 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.champagne>
   show:kaleidoscope_tavern/drink/champagne/2:
     material: minecraft:paper
     model:
@@ -119,7 +119,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>香槟 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.champagne>
   show:kaleidoscope_tavern/drink/champagne/3:
     material: minecraft:paper
     model:
@@ -130,7 +130,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>香槟 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.champagne>
   show:kaleidoscope_tavern/drink/champagne/4:
     material: minecraft:paper
     model:
@@ -141,7 +141,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>香槟 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.champagne>
   show:kaleidoscope_tavern/drink/depth_charge/1:
     material: minecraft:paper
     model:
@@ -152,7 +152,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>深水炸弹 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.depth_charge>
   show:kaleidoscope_tavern/drink/emerald/1:
     material: minecraft:paper
     model:
@@ -163,7 +163,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>翡翠 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.emerald>
   show:kaleidoscope_tavern/drink/empty_bottle/1:
     material: minecraft:paper
     model:
@@ -174,7 +174,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>空瓶子 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.empty_bottle>
   show:kaleidoscope_tavern/drink/empty_glassware/1:
     material: minecraft:paper
     model:
@@ -185,7 +185,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>空酒杯 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.empty_glassware>
   show:kaleidoscope_tavern/drink/glowflower_brew/1:
     material: minecraft:paper
     model:
@@ -196,7 +196,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>萤花酿 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.glowflower_brew>
   show:kaleidoscope_tavern/drink/glowflower_brew/2:
     material: minecraft:paper
     model:
@@ -207,7 +207,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>萤花酿 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.glowflower_brew>
   show:kaleidoscope_tavern/drink/glowflower_brew/3:
     material: minecraft:paper
     model:
@@ -218,7 +218,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>萤花酿 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.glowflower_brew>
   show:kaleidoscope_tavern/drink/glowflower_brew/4:
     material: minecraft:paper
     model:
@@ -229,7 +229,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>萤花酿 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.glowflower_brew>
   show:kaleidoscope_tavern/drink/godfather/1:
     material: minecraft:paper
     model:
@@ -240,7 +240,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>教父 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.godfather>
   show:kaleidoscope_tavern/drink/grasshopper/1:
     material: minecraft:paper
     model:
@@ -251,7 +251,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>绿色蚱蜢 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.grasshopper>
   show:kaleidoscope_tavern/drink/honey_wine/1:
     material: minecraft:paper
     model:
@@ -262,7 +262,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>蜂蜜葡萄酒 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.honey_wine>
   show:kaleidoscope_tavern/drink/honey_wine/2:
     material: minecraft:paper
     model:
@@ -273,7 +273,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>蜂蜜葡萄酒 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.honey_wine>
   show:kaleidoscope_tavern/drink/honey_wine/3:
     material: minecraft:paper
     model:
@@ -284,7 +284,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>蜂蜜葡萄酒 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.honey_wine>
   show:kaleidoscope_tavern/drink/honey_wine/4:
     material: minecraft:paper
     model:
@@ -295,7 +295,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>蜂蜜葡萄酒 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.honey_wine>
   show:kaleidoscope_tavern/drink/ice_wine/1:
     material: minecraft:paper
     model:
@@ -306,7 +306,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>冰葡萄酒 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.ice_wine>
   show:kaleidoscope_tavern/drink/ice_wine/2:
     material: minecraft:paper
     model:
@@ -317,7 +317,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>冰葡萄酒 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.ice_wine>
   show:kaleidoscope_tavern/drink/ice_wine/3:
     material: minecraft:paper
     model:
@@ -328,7 +328,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>冰葡萄酒 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.ice_wine>
   show:kaleidoscope_tavern/drink/ice_wine/4:
     material: minecraft:paper
     model:
@@ -339,7 +339,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>冰葡萄酒 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.ice_wine>
   show:kaleidoscope_tavern/drink/luminous_bride/1:
     material: minecraft:paper
     model:
@@ -350,7 +350,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>夜光新娘 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.luminous_bride>
   show:kaleidoscope_tavern/drink/luminous_bride/2:
     material: minecraft:paper
     model:
@@ -361,7 +361,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>夜光新娘 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.luminous_bride>
   show:kaleidoscope_tavern/drink/luminous_bride/3:
     material: minecraft:paper
     model:
@@ -372,7 +372,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>夜光新娘 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.luminous_bride>
   show:kaleidoscope_tavern/drink/luminous_bride/4:
     material: minecraft:paper
     model:
@@ -383,7 +383,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>夜光新娘 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.luminous_bride>
   show:kaleidoscope_tavern/drink/madame_shexiang/1:
     material: minecraft:paper
     model:
@@ -394,7 +394,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>奢香夫人 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.madame_shexiang>
   show:kaleidoscope_tavern/drink/madame_shexiang/2:
     material: minecraft:paper
     model:
@@ -405,7 +405,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>奢香夫人 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.madame_shexiang>
   show:kaleidoscope_tavern/drink/madame_shexiang/3:
     material: minecraft:paper
     model:
@@ -416,7 +416,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>奢香夫人 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.madame_shexiang>
   show:kaleidoscope_tavern/drink/madame_shexiang/4:
     material: minecraft:paper
     model:
@@ -427,7 +427,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>奢香夫人 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.madame_shexiang>
   show:kaleidoscope_tavern/drink/miners_star/1:
     material: minecraft:paper
     model:
@@ -438,7 +438,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>矿工之星 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.miners_star>
   show:kaleidoscope_tavern/drink/miners_star/2:
     material: minecraft:paper
     model:
@@ -449,7 +449,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>矿工之星 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.miners_star>
   show:kaleidoscope_tavern/drink/miners_star/3:
     material: minecraft:paper
     model:
@@ -460,7 +460,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>矿工之星 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.miners_star>
   show:kaleidoscope_tavern/drink/miners_star/4:
     material: minecraft:paper
     model:
@@ -471,7 +471,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>矿工之星 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.miners_star>
   show:kaleidoscope_tavern/drink/mojito/1:
     material: minecraft:paper
     model:
@@ -482,7 +482,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>莫吉托 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.mojito>
   show:kaleidoscope_tavern/drink/molotov/1:
     material: minecraft:paper
     model:
@@ -493,7 +493,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>莫洛托夫鸡尾酒 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.molotov>
   show:kaleidoscope_tavern/drink/mother_snow/1:
     material: minecraft:paper
     model:
@@ -504,7 +504,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>雪婆婆 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.mother_snow>
   show:kaleidoscope_tavern/drink/mother_snow/2:
     material: minecraft:paper
     model:
@@ -515,7 +515,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>雪婆婆 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.mother_snow>
   show:kaleidoscope_tavern/drink/mother_snow/3:
     material: minecraft:paper
     model:
@@ -526,7 +526,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>雪婆婆 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.mother_snow>
   show:kaleidoscope_tavern/drink/mother_snow/4:
     material: minecraft:paper
     model:
@@ -537,7 +537,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>雪婆婆 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.mother_snow>
   show:kaleidoscope_tavern/drink/mystery_cocktail/1:
     material: minecraft:paper
     model:
@@ -548,7 +548,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>谜之鸡尾酒 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.mystery_cocktail>
   show:kaleidoscope_tavern/drink/nether_special/1:
     material: minecraft:paper
     model:
@@ -559,7 +559,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>下界特调 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.nether_special>
   show:kaleidoscope_tavern/drink/plum_wine/1:
     material: minecraft:paper
     model:
@@ -570,7 +570,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>梅酒 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.plum_wine>
   show:kaleidoscope_tavern/drink/plum_wine/2:
     material: minecraft:paper
     model:
@@ -581,7 +581,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>梅酒 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.plum_wine>
   show:kaleidoscope_tavern/drink/plum_wine/3:
     material: minecraft:paper
     model:
@@ -592,7 +592,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>梅酒 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.plum_wine>
   show:kaleidoscope_tavern/drink/plum_wine/4:
     material: minecraft:paper
     model:
@@ -603,7 +603,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>梅酒 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.plum_wine>
   show:kaleidoscope_tavern/drink/polaris_sweet_white/1:
     material: minecraft:paper
     model:
@@ -614,7 +614,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>北极星甜白 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.polaris_sweet_white>
   show:kaleidoscope_tavern/drink/polaris_sweet_white/2:
     material: minecraft:paper
     model:
@@ -625,7 +625,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>北极星甜白 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.polaris_sweet_white>
   show:kaleidoscope_tavern/drink/polaris_sweet_white/3:
     material: minecraft:paper
     model:
@@ -636,7 +636,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>北极星甜白 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.polaris_sweet_white>
   show:kaleidoscope_tavern/drink/polaris_sweet_white/4:
     material: minecraft:paper
     model:
@@ -647,7 +647,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>北极星甜白 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.polaris_sweet_white>
   show:kaleidoscope_tavern/drink/red_queen/1:
     material: minecraft:paper
     model:
@@ -658,7 +658,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>红皇后 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.red_queen>
   show:kaleidoscope_tavern/drink/red_queen/2:
     material: minecraft:paper
     model:
@@ -669,7 +669,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>红皇后 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.red_queen>
   show:kaleidoscope_tavern/drink/red_queen/3:
     material: minecraft:paper
     model:
@@ -680,7 +680,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>红皇后 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.red_queen>
   show:kaleidoscope_tavern/drink/red_queen/4:
     material: minecraft:paper
     model:
@@ -691,7 +691,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>红皇后 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.red_queen>
   show:kaleidoscope_tavern/drink/riesling_dry_white/1:
     material: minecraft:paper
     model:
@@ -702,7 +702,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>雷司令干白 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.riesling_dry_white>
   show:kaleidoscope_tavern/drink/riesling_dry_white/2:
     material: minecraft:paper
     model:
@@ -713,7 +713,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>雷司令干白 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.riesling_dry_white>
   show:kaleidoscope_tavern/drink/riesling_dry_white/3:
     material: minecraft:paper
     model:
@@ -724,7 +724,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>雷司令干白 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.riesling_dry_white>
   show:kaleidoscope_tavern/drink/riesling_dry_white/4:
     material: minecraft:paper
     model:
@@ -735,7 +735,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>雷司令干白 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.riesling_dry_white>
   show:kaleidoscope_tavern/drink/rum/1:
     material: minecraft:paper
     model:
@@ -746,7 +746,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>朗姆酒 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.rum>
   show:kaleidoscope_tavern/drink/rum/2:
     material: minecraft:paper
     model:
@@ -757,7 +757,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>朗姆酒 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.rum>
   show:kaleidoscope_tavern/drink/rum/3:
     material: minecraft:paper
     model:
@@ -768,7 +768,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>朗姆酒 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.rum>
   show:kaleidoscope_tavern/drink/rum/4:
     material: minecraft:paper
     model:
@@ -779,7 +779,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>朗姆酒 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.rum>
   show:kaleidoscope_tavern/drink/sakura_wine/1:
     material: minecraft:paper
     model:
@@ -790,7 +790,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>樱花葡萄酒 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.sakura_wine>
   show:kaleidoscope_tavern/drink/sakura_wine/2:
     material: minecraft:paper
     model:
@@ -801,7 +801,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>樱花葡萄酒 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.sakura_wine>
   show:kaleidoscope_tavern/drink/sakura_wine/3:
     material: minecraft:paper
     model:
@@ -812,7 +812,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>樱花葡萄酒 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.sakura_wine>
   show:kaleidoscope_tavern/drink/sakura_wine/4:
     material: minecraft:paper
     model:
@@ -823,7 +823,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>樱花葡萄酒 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.sakura_wine>
   show:kaleidoscope_tavern/drink/sauvignon_blanc_dry_white/1:
     material: minecraft:paper
     model:
@@ -834,7 +834,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>长相思干白 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.sauvignon_blanc_dry_white>
   show:kaleidoscope_tavern/drink/sauvignon_blanc_dry_white/2:
     material: minecraft:paper
     model:
@@ -845,7 +845,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>长相思干白 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.sauvignon_blanc_dry_white>
   show:kaleidoscope_tavern/drink/sauvignon_blanc_dry_white/3:
     material: minecraft:paper
     model:
@@ -856,7 +856,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>长相思干白 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.sauvignon_blanc_dry_white>
   show:kaleidoscope_tavern/drink/sauvignon_blanc_dry_white/4:
     material: minecraft:paper
     model:
@@ -867,7 +867,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>长相思干白 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.sauvignon_blanc_dry_white>
   show:kaleidoscope_tavern/drink/screwdriver/1:
     material: minecraft:paper
     model:
@@ -878,7 +878,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>螺丝起子 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.screwdriver>
   show:kaleidoscope_tavern/drink/sculk_special/1:
     material: minecraft:paper
     model:
@@ -889,7 +889,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>幽匿特调 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.sculk_special>
   show:kaleidoscope_tavern/drink/sherry/1:
     material: minecraft:paper
     model:
@@ -900,7 +900,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>雪莉 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.sherry>
   show:kaleidoscope_tavern/drink/sherry/2:
     material: minecraft:paper
     model:
@@ -911,7 +911,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>雪莉 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.sherry>
   show:kaleidoscope_tavern/drink/sherry/3:
     material: minecraft:paper
     model:
@@ -922,7 +922,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>雪莉 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.sherry>
   show:kaleidoscope_tavern/drink/sherry/4:
     material: minecraft:paper
     model:
@@ -933,7 +933,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>雪莉 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.sherry>
   show:kaleidoscope_tavern/drink/signature_cocktail/1:
     material: minecraft:paper
     model:
@@ -944,7 +944,7 @@ items:
           index: 0
           default: 5592575
     data:
-      item_name: <!i><white>特调鸡尾酒 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.signature_cocktail>
   show:kaleidoscope_tavern/drink/sunset_glow/1:
     material: minecraft:paper
     model:
@@ -955,7 +955,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>落日余晖 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.sunset_glow>
   show:kaleidoscope_tavern/drink/sunset_glow/2:
     material: minecraft:paper
     model:
@@ -966,7 +966,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>落日余晖 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.sunset_glow>
   show:kaleidoscope_tavern/drink/sunset_glow/3:
     material: minecraft:paper
     model:
@@ -977,7 +977,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>落日余晖 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.sunset_glow>
   show:kaleidoscope_tavern/drink/sweet_berry_wine/1:
     material: minecraft:paper
     model:
@@ -988,7 +988,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>甜浆果酒 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.sweet_berry_wine>
   show:kaleidoscope_tavern/drink/sweet_berry_wine/2:
     material: minecraft:paper
     model:
@@ -999,7 +999,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>甜浆果酒 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.sweet_berry_wine>
   show:kaleidoscope_tavern/drink/sweet_berry_wine/3:
     material: minecraft:paper
     model:
@@ -1010,7 +1010,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>甜浆果酒 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.sweet_berry_wine>
   show:kaleidoscope_tavern/drink/sweet_berry_wine/4:
     material: minecraft:paper
     model:
@@ -1021,7 +1021,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>甜浆果酒 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.sweet_berry_wine>
   show:kaleidoscope_tavern/drink/vinegar/1:
     material: minecraft:paper
     model:
@@ -1032,7 +1032,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>醋 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.vinegar>
   show:kaleidoscope_tavern/drink/vinegar/2:
     material: minecraft:paper
     model:
@@ -1043,7 +1043,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>醋 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.vinegar>
   show:kaleidoscope_tavern/drink/vinegar/3:
     material: minecraft:paper
     model:
@@ -1054,7 +1054,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>醋 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.vinegar>
   show:kaleidoscope_tavern/drink/vinegar/4:
     material: minecraft:paper
     model:
@@ -1065,7 +1065,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>醋 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.vinegar>
   show:kaleidoscope_tavern/drink/vodka/1:
     material: minecraft:paper
     model:
@@ -1076,7 +1076,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>伏特加 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.vodka>
   show:kaleidoscope_tavern/drink/vodka/2:
     material: minecraft:paper
     model:
@@ -1087,7 +1087,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>伏特加 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.vodka>
   show:kaleidoscope_tavern/drink/vodka/3:
     material: minecraft:paper
     model:
@@ -1098,7 +1098,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>伏特加 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.vodka>
   show:kaleidoscope_tavern/drink/vodka/4:
     material: minecraft:paper
     model:
@@ -1109,7 +1109,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>伏特加 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.vodka>
   show:kaleidoscope_tavern/drink/watermelon_juice/1:
     material: minecraft:paper
     model:
@@ -1120,7 +1120,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>西瓜汁 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.watermelon_juice>
   show:kaleidoscope_tavern/drink/watermelon_juice/2:
     material: minecraft:paper
     model:
@@ -1131,7 +1131,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>西瓜汁 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.watermelon_juice>
   show:kaleidoscope_tavern/drink/watermelon_juice/3:
     material: minecraft:paper
     model:
@@ -1142,7 +1142,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>西瓜汁 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.watermelon_juice>
   show:kaleidoscope_tavern/drink/watermelon_juice/4:
     material: minecraft:paper
     model:
@@ -1153,7 +1153,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>西瓜汁 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.watermelon_juice>
   show:kaleidoscope_tavern/drink/whiskey/1:
     material: minecraft:paper
     model:
@@ -1164,7 +1164,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>威士忌 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.whiskey>
   show:kaleidoscope_tavern/drink/whiskey/2:
     material: minecraft:paper
     model:
@@ -1175,7 +1175,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>威士忌 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.whiskey>
   show:kaleidoscope_tavern/drink/whiskey/3:
     material: minecraft:paper
     model:
@@ -1186,7 +1186,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>威士忌 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.whiskey>
   show:kaleidoscope_tavern/drink/whiskey/4:
     material: minecraft:paper
     model:
@@ -1197,7 +1197,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>威士忌 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.whiskey>
   show:kaleidoscope_tavern/drink/white_lady/1:
     material: minecraft:paper
     model:
@@ -1208,7 +1208,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>白色佳人 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.white_lady>
   show:kaleidoscope_tavern/drink/wine/1:
     material: minecraft:paper
     model:
@@ -1219,7 +1219,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>葡萄酒 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.wine>
   show:kaleidoscope_tavern/drink/wine/2:
     material: minecraft:paper
     model:
@@ -1230,7 +1230,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>葡萄酒 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.wine>
   show:kaleidoscope_tavern/drink/wine/3:
     material: minecraft:paper
     model:
@@ -1241,7 +1241,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>葡萄酒 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.wine>
   show:kaleidoscope_tavern/drink/wine/4:
     material: minecraft:paper
     model:
@@ -1252,7 +1252,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><white>葡萄酒 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.wine>
   show:kaleidoscope_tavern/drink/water_bottle/1:
     material: minecraft:paper
     model:
@@ -1263,7 +1263,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:item.minecraft.potion.effect.water>
   show:kaleidoscope_tavern/drink/potion_bottle/1:
     material: minecraft:paper
     model:
@@ -1274,7 +1274,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:item.minecraft.potion>
   show:kaleidoscope_tavern/drink/honey_bottle/1:
     material: minecraft:paper
     model:
@@ -1285,7 +1285,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:item.minecraft.honey_bottle>
   show:kaleidoscope_tavern/drink/dragon_breath_bottle/1:
     material: minecraft:paper
     model:
@@ -1296,7 +1296,7 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:item.minecraft.dragon_breath>
   show:kaleidoscope_tavern/drink/xp_bottle/1:
     material: minecraft:paper
     model:
@@ -1307,4 +1307,4 @@ items:
           index: 0
           default: 16777215
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:item.minecraft.experience_bottle>

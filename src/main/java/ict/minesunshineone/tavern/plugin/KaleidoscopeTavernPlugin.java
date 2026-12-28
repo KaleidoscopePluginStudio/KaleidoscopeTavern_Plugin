@@ -370,6 +370,10 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
         if (!isEnabled()) return;
         ict.minesunshineone.tavern.crop.GrapeShapes.registerCrops(this);
         manage(net.kaleidoscope.lib.block.ClientShapes.instance().register(this,
+                PressingTubBehavior.class,
+                ict.minesunshineone.tavern.block.behavior.StoolBehavior.class,
+                ict.minesunshineone.tavern.block.behavior.SofaBehavior.class,
+                ict.minesunshineone.tavern.block.behavior.TableBehavior.class,
                 ict.minesunshineone.tavern.block.behavior.TapBehavior.class,
                 ict.minesunshineone.tavern.block.behavior.GrapeCropBehavior.class,
                 ict.minesunshineone.tavern.block.behavior.WildGrapevineBehavior.class,
@@ -451,6 +455,7 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
         getServer().getPluginManager().registerEvents(new DrinkEvents(this), this);
         getServer().getPluginManager().registerEvents(new VanillaBottleListener(this), this);
         bottleDispenser=new ict.minesunshineone.tavern.block.dispenser.BottleDispenser(this);
+        registerBlockShape(TavernIds.PRESSING_TUB, PressingTubBehavior::boxes, true);
         getServer().getPluginManager().registerEvents(new PressingTubEvents(), this);
         pressingTubDispenser = new PressingTubDispenser(this);
         effects = new TavernEffects(this);

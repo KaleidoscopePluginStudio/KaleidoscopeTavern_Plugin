@@ -7,7 +7,9 @@ import ict.minesunshineone.tavern.block.entity.SofaRules;
 import ict.minesunshineone.tavern.block.entity.StepladderRules;
 import ict.minesunshineone.tavern.block.entity.StoolBodyRules;
 import java.util.*;
+import net.kaleidoscope.lib.block.ClientShapes;
 import net.kaleidoscope.lib.block.ShapeStateCache;
+import net.momirealms.craftengine.core.block.entity.BlockEntity;
 import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent;
@@ -32,7 +34,16 @@ public final class StoolNative implements Listener,AutoCloseable {
         var storage=BukkitAdaptor.adapt(world).storageWorld();var entity=storage==null?null:storage.getBlockEntityAtIfLoaded(blockPos,false);
         return entity==null?null:entity.controller.get(type,0);
     }
-    private record Shape(Object box,Map<Direction,Object> rotating,Map<Direction,Map<String,Object>> sofas,Map<Direction,List<Object>> steps,Object table,Object incense) implements BlockShape {
+    private record Shape(Object box,Map<Direction,Object> rotating,Map<Direction,Map<String,Object>> sofas,Map<Direction,List<Object>> steps,Object table,Object incense) implements BlockShape, ClientShapes.Variants {
+        @Override public List<Object> shapes(ImmutableBlockState state) {
+            if (state.behavior().getFirst(SofaBehavior.class) == null
+                    || (state.getProperty("facing") != null && state.getProperty("connection") != null)) return List.of();
+            return sofas.values().stream().flatMap(byJoin -> byJoin.values().stream()).distinct().toList();
+        }
+        @Override public Object current(BlockEntity entity) {
+            var sofa = entity.controller.get(SofaController.class, 0);
+            return sofa == null ? null : sofas.get(sofa.facing()).get(sofa.connection());
+        }
         private Object shape(Object state,Object level,Object pos) {
             var custom=state instanceof DelegatingBlockState value?value.blockState():null;
             var behavior=custom==null?null:custom.behavior().getFirst(StoolBehavior.class);

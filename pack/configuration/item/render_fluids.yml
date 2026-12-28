@@ -8,7 +8,7 @@ items:
         - type: constant
           value: 4159204
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.barrel>
   show:kaleidoscope_tavern/pressing_fluid/minecraft/water:
     material: minecraft:paper
     model:
@@ -18,7 +18,7 @@ items:
         - type: constant
           value: 4159204
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.pressing_tub>
   show:kaleidoscope_tavern/fluid/minecraft/lava:
     material: minecraft:paper
     model:
@@ -28,7 +28,7 @@ items:
         - type: constant
           value: 16777215
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.barrel>
   show:kaleidoscope_tavern/pressing_fluid/minecraft/lava:
     material: minecraft:paper
     model:
@@ -38,7 +38,7 @@ items:
         - type: constant
           value: 16777215
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.pressing_tub>
   show:kaleidoscope_tavern/fluid/kaleidoscope_tavern/grape_juice:
     material: minecraft:paper
     model:
@@ -48,7 +48,7 @@ items:
         - type: constant
           value: 16777215
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.barrel>
   show:kaleidoscope_tavern/pressing_fluid/kaleidoscope_tavern/grape_juice:
     material: minecraft:paper
     model:
@@ -58,7 +58,7 @@ items:
         - type: constant
           value: 16777215
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.pressing_tub>
   show:kaleidoscope_tavern/fluid/kaleidoscope_tavern/ice_grape_juice:
     material: minecraft:paper
     model:
@@ -68,7 +68,7 @@ items:
         - type: constant
           value: 16777215
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.barrel>
   show:kaleidoscope_tavern/pressing_fluid/kaleidoscope_tavern/ice_grape_juice:
     material: minecraft:paper
     model:
@@ -78,7 +78,7 @@ items:
         - type: constant
           value: 16777215
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.pressing_tub>
   show:kaleidoscope_tavern/fluid/kaleidoscope_tavern/gold_grape_juice:
     material: minecraft:paper
     model:
@@ -88,7 +88,7 @@ items:
         - type: constant
           value: 16777215
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.barrel>
   show:kaleidoscope_tavern/pressing_fluid/kaleidoscope_tavern/gold_grape_juice:
     material: minecraft:paper
     model:
@@ -98,7 +98,7 @@ items:
         - type: constant
           value: 16777215
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.pressing_tub>
   show:kaleidoscope_tavern/fluid/kaleidoscope_tavern/green_grape_juice:
     material: minecraft:paper
     model:
@@ -108,7 +108,7 @@ items:
         - type: constant
           value: 16777215
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.barrel>
   show:kaleidoscope_tavern/pressing_fluid/kaleidoscope_tavern/green_grape_juice:
     material: minecraft:paper
     model:
@@ -118,7 +118,7 @@ items:
         - type: constant
           value: 16777215
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.pressing_tub>
   show:kaleidoscope_tavern/fluid/kaleidoscope_tavern/sweet_berries_juice:
     material: minecraft:paper
     model:
@@ -128,7 +128,7 @@ items:
         - type: constant
           value: 16777215
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.barrel>
   show:kaleidoscope_tavern/pressing_fluid/kaleidoscope_tavern/sweet_berries_juice:
     material: minecraft:paper
     model:
@@ -138,7 +138,7 @@ items:
         - type: constant
           value: 16777215
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.pressing_tub>
   show:kaleidoscope_tavern/fluid/kaleidoscope_tavern/glow_berries_juice:
     material: minecraft:paper
     model:
@@ -148,7 +148,7 @@ items:
         - type: constant
           value: 16777215
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.barrel>
   show:kaleidoscope_tavern/pressing_fluid/kaleidoscope_tavern/glow_berries_juice:
     material: minecraft:paper
     model:
@@ -158,7 +158,7 @@ items:
         - type: constant
           value: 16777215
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.pressing_tub>
   show:kaleidoscope_tavern/fluid/kaleidoscope_grilling/canola_oil:
     material: minecraft:paper
     model:
@@ -168,7 +168,7 @@ items:
         - type: constant
           value: 12618276
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.barrel>
   show:kaleidoscope_tavern/pressing_fluid/kaleidoscope_grilling/canola_oil:
     material: minecraft:paper
     model:
@@ -178,7 +178,7 @@ items:
         - type: constant
           value: 12618276
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.pressing_tub>
   show:kaleidoscope_tavern/fluid/kaleidoscope_grilling/secret_chili_oil:
     material: minecraft:paper
     model:
@@ -188,7 +188,7 @@ items:
         - type: constant
           value: 14699306
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.barrel>
   show:kaleidoscope_tavern/pressing_fluid/kaleidoscope_grilling/secret_chili_oil:
     material: minecraft:paper
     model:
@@ -198,7 +198,7 @@ items:
         - type: constant
           value: 14699306
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.pressing_tub>
   show:kaleidoscope_tavern/fluid/kaleidoscope_grilling/premium_chili_oil:
     material: minecraft:paper
     model:
@@ -208,7 +208,7 @@ items:
         - type: constant
           value: 10361622
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.barrel>
   show:kaleidoscope_tavern/pressing_fluid/kaleidoscope_grilling/premium_chili_oil:
     material: minecraft:paper
     model:
@@ -218,4 +218,4 @@ items:
         - type: constant
           value: 10361622
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.pressing_tub>

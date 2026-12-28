@@ -37,6 +37,20 @@ public final class PressingTubBehavior extends WaterloggedBlockBehavior implemen
         boolean tilted = face != Direction.UP && face != Direction.DOWN;
         return next.with(next.<Boolean>getProperty("tilt"), tilted).with(next.<Direction>getProperty("facing"), tilted ? face : context.getHorizontalDirection().opposite());
     }
+    // Block model units. The jumping surface is the recessed floor, not the rim.
+    public static double[][] boxes(ImmutableBlockState state) {
+        if (!state.get(state.<Boolean>getProperty("tilt"))) {
+            return new double[][]{{0,0,0,16,4,16}, {0,4,0,16,8,2}, {0,4,14,16,8,16},
+                    {0,4,2,2,8,14}, {14,4,2,16,8,14}};
+        }
+        return switch (state.get(state.<Direction>getProperty("facing"))) {
+            case NORTH -> new double[][]{{0,0,0,16,8,8}, {0,4,4,16,12,12}, {0,8,8,16,16,16}};
+            case SOUTH -> new double[][]{{0,0,8,16,8,16}, {0,4,4,16,12,12}, {0,8,0,16,16,8}};
+            case WEST -> new double[][]{{0,0,0,8,8,16}, {4,4,0,12,12,16}, {8,8,0,16,16,16}};
+            case EAST -> new double[][]{{8,0,0,16,8,16}, {4,4,0,12,12,16}, {0,8,0,8,16,16}};
+            default -> throw new IllegalArgumentException("Expected a horizontal tub");
+        };
+    }
     private PressingTubController controller(org.bukkit.World world, BlockPos pos) {
         if (!Bukkit.isOwnedByCurrentRegion(new Location(world, pos.x(), pos.y(), pos.z()))) return null;
         var storage = BukkitAdaptor.adapt(world).storageWorld();

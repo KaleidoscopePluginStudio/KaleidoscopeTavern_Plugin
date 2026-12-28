@@ -1,289 +1,481 @@
 items:
   show:kaleidoscope_tavern/sofa/white/single:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.white_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/white/single
   show:kaleidoscope_tavern/sofa/white/left:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.white_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/white/left
   show:kaleidoscope_tavern/sofa/white/right:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.white_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/white/right
   show:kaleidoscope_tavern/sofa/white/middle:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.white_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/white/middle
   show:kaleidoscope_tavern/sofa/white/left_corner:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.white_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/white/left_corner
   show:kaleidoscope_tavern/sofa/white/right_corner:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.white_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/white/right_corner
   show:kaleidoscope_tavern/sofa/orange/single:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.orange_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/orange/single
   show:kaleidoscope_tavern/sofa/orange/left:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.orange_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/orange/left
   show:kaleidoscope_tavern/sofa/orange/right:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.orange_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/orange/right
   show:kaleidoscope_tavern/sofa/orange/middle:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.orange_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/orange/middle
   show:kaleidoscope_tavern/sofa/orange/left_corner:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.orange_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/orange/left_corner
   show:kaleidoscope_tavern/sofa/orange/right_corner:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.orange_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/orange/right_corner
   show:kaleidoscope_tavern/sofa/magenta/single:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.magenta_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/magenta/single
   show:kaleidoscope_tavern/sofa/magenta/left:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.magenta_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/magenta/left
   show:kaleidoscope_tavern/sofa/magenta/right:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.magenta_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/magenta/right
   show:kaleidoscope_tavern/sofa/magenta/middle:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.magenta_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/magenta/middle
   show:kaleidoscope_tavern/sofa/magenta/left_corner:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.magenta_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/magenta/left_corner
   show:kaleidoscope_tavern/sofa/magenta/right_corner:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.magenta_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/magenta/right_corner
   show:kaleidoscope_tavern/sofa/light_blue/single:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.light_blue_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/light_blue/single
   show:kaleidoscope_tavern/sofa/light_blue/left:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.light_blue_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/light_blue/left
   show:kaleidoscope_tavern/sofa/light_blue/right:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.light_blue_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/light_blue/right
   show:kaleidoscope_tavern/sofa/light_blue/middle:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.light_blue_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/light_blue/middle
   show:kaleidoscope_tavern/sofa/light_blue/left_corner:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.light_blue_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/light_blue/left_corner
   show:kaleidoscope_tavern/sofa/light_blue/right_corner:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.light_blue_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/light_blue/right_corner
   show:kaleidoscope_tavern/sofa/yellow/single:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.yellow_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/yellow/single
   show:kaleidoscope_tavern/sofa/yellow/left:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.yellow_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/yellow/left
   show:kaleidoscope_tavern/sofa/yellow/right:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.yellow_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/yellow/right
   show:kaleidoscope_tavern/sofa/yellow/middle:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.yellow_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/yellow/middle
   show:kaleidoscope_tavern/sofa/yellow/left_corner:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.yellow_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/yellow/left_corner
   show:kaleidoscope_tavern/sofa/yellow/right_corner:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.yellow_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/yellow/right_corner
   show:kaleidoscope_tavern/sofa/lime/single:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.lime_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/lime/single
   show:kaleidoscope_tavern/sofa/lime/left:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.lime_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/lime/left
   show:kaleidoscope_tavern/sofa/lime/right:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.lime_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/lime/right
   show:kaleidoscope_tavern/sofa/lime/middle:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.lime_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/lime/middle
   show:kaleidoscope_tavern/sofa/lime/left_corner:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.lime_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/lime/left_corner
   show:kaleidoscope_tavern/sofa/lime/right_corner:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.lime_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/lime/right_corner
   show:kaleidoscope_tavern/sofa/pink/single:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.pink_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/pink/single
   show:kaleidoscope_tavern/sofa/pink/left:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.pink_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/pink/left
   show:kaleidoscope_tavern/sofa/pink/right:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.pink_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/pink/right
   show:kaleidoscope_tavern/sofa/pink/middle:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.pink_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/pink/middle
   show:kaleidoscope_tavern/sofa/pink/left_corner:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.pink_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/pink/left_corner
   show:kaleidoscope_tavern/sofa/pink/right_corner:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.pink_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/pink/right_corner
   show:kaleidoscope_tavern/sofa/gray/single:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.gray_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/gray/single
   show:kaleidoscope_tavern/sofa/gray/left:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.gray_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/gray/left
   show:kaleidoscope_tavern/sofa/gray/right:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.gray_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/gray/right
   show:kaleidoscope_tavern/sofa/gray/middle:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.gray_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/gray/middle
   show:kaleidoscope_tavern/sofa/gray/left_corner:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.gray_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/gray/left_corner
   show:kaleidoscope_tavern/sofa/gray/right_corner:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.gray_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/gray/right_corner
   show:kaleidoscope_tavern/sofa/light_gray/single:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.light_gray_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/light_gray/single
   show:kaleidoscope_tavern/sofa/light_gray/left:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.light_gray_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/light_gray/left
   show:kaleidoscope_tavern/sofa/light_gray/right:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.light_gray_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/light_gray/right
   show:kaleidoscope_tavern/sofa/light_gray/middle:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.light_gray_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/light_gray/middle
   show:kaleidoscope_tavern/sofa/light_gray/left_corner:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.light_gray_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/light_gray/left_corner
   show:kaleidoscope_tavern/sofa/light_gray/right_corner:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.light_gray_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/light_gray/right_corner
   show:kaleidoscope_tavern/sofa/cyan/single:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.cyan_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/cyan/single
   show:kaleidoscope_tavern/sofa/cyan/left:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.cyan_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/cyan/left
   show:kaleidoscope_tavern/sofa/cyan/right:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.cyan_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/cyan/right
   show:kaleidoscope_tavern/sofa/cyan/middle:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.cyan_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/cyan/middle
   show:kaleidoscope_tavern/sofa/cyan/left_corner:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.cyan_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/cyan/left_corner
   show:kaleidoscope_tavern/sofa/cyan/right_corner:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.cyan_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/cyan/right_corner
   show:kaleidoscope_tavern/sofa/purple/single:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.purple_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/purple/single
   show:kaleidoscope_tavern/sofa/purple/left:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.purple_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/purple/left
   show:kaleidoscope_tavern/sofa/purple/right:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.purple_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/purple/right
   show:kaleidoscope_tavern/sofa/purple/middle:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.purple_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/purple/middle
   show:kaleidoscope_tavern/sofa/purple/left_corner:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.purple_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/purple/left_corner
   show:kaleidoscope_tavern/sofa/purple/right_corner:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.purple_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/purple/right_corner
   show:kaleidoscope_tavern/sofa/blue/single:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.blue_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/blue/single
   show:kaleidoscope_tavern/sofa/blue/left:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.blue_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/blue/left
   show:kaleidoscope_tavern/sofa/blue/right:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.blue_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/blue/right
   show:kaleidoscope_tavern/sofa/blue/middle:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.blue_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/blue/middle
   show:kaleidoscope_tavern/sofa/blue/left_corner:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.blue_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/blue/left_corner
   show:kaleidoscope_tavern/sofa/blue/right_corner:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.blue_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/blue/right_corner
   show:kaleidoscope_tavern/sofa/brown/single:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.brown_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/brown/single
   show:kaleidoscope_tavern/sofa/brown/left:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.brown_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/brown/left
   show:kaleidoscope_tavern/sofa/brown/right:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.brown_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/brown/right
   show:kaleidoscope_tavern/sofa/brown/middle:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.brown_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/brown/middle
   show:kaleidoscope_tavern/sofa/brown/left_corner:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.brown_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/brown/left_corner
   show:kaleidoscope_tavern/sofa/brown/right_corner:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.brown_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/brown/right_corner
   show:kaleidoscope_tavern/sofa/green/single:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.green_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/green/single
   show:kaleidoscope_tavern/sofa/green/left:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.green_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/green/left
   show:kaleidoscope_tavern/sofa/green/right:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.green_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/green/right
   show:kaleidoscope_tavern/sofa/green/middle:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.green_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/green/middle
   show:kaleidoscope_tavern/sofa/green/left_corner:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.green_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/green/left_corner
   show:kaleidoscope_tavern/sofa/green/right_corner:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.green_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/green/right_corner
   show:kaleidoscope_tavern/sofa/red/single:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.red_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/red/single
   show:kaleidoscope_tavern/sofa/red/left:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.red_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/red/left
   show:kaleidoscope_tavern/sofa/red/right:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.red_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/red/right
   show:kaleidoscope_tavern/sofa/red/middle:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.red_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/red/middle
   show:kaleidoscope_tavern/sofa/red/left_corner:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.red_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/red/left_corner
   show:kaleidoscope_tavern/sofa/red/right_corner:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.red_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/red/right_corner
   show:kaleidoscope_tavern/sofa/black/single:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.black_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/black/single
   show:kaleidoscope_tavern/sofa/black/left:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.black_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/black/left
   show:kaleidoscope_tavern/sofa/black/right:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.black_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/black/right
   show:kaleidoscope_tavern/sofa/black/middle:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.black_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/black/middle
   show:kaleidoscope_tavern/sofa/black/left_corner:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.black_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/black/left_corner
   show:kaleidoscope_tavern/sofa/black/right_corner:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.black_sofa>
     material: minecraft:paper
     model: kaleidoscope_tavern:block/deco/sofa/black/right_corner

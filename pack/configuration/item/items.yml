@@ -982,7 +982,8 @@ items:
               $$>=1.21.11: trident
               $$<1.21.11: spear
             has_consume_particles: false
-            sound: minecraft:intentionally_empty
+            $$<26.4:
+              sound: minecraft:intentionally_empty
         $$<1.21.2:
           minecraft:food:
             nutrition: 0
@@ -1500,7 +1501,8 @@ items:
             consume_seconds: 3600
             animation: none
             has_consume_particles: false
-            sound: minecraft:intentionally_empty
+            $$<26.4:
+              sound: minecraft:intentionally_empty
         $$<1.21.2:
           minecraft:food:
             nutrition: 0
@@ -2120,17 +2122,17 @@ items:
     material: minecraft:paper
     model: kaleidoscope_tavern:item/ported/molotov_carrier
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.molotov>
   show:kaleidoscope_tavern/tap/open:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/brew/tap/open
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.tap>
   show:kaleidoscope_tavern/tap/close:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/brew/tap/close
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.tap>
   # With display context NONE, the client draws A*p + t - c, so t = offset + c - A*c (c = 0.5 on each axis).
   # Pre-26.1: use the assembled barrel at half scale, not the handheld item. See workstations.yml.
   show:kaleidoscope_tavern/barrel_closed:
@@ -2392,7 +2394,7 @@ items:
             - 0.0
             - 1.0
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.barrel>
   show:kaleidoscope_tavern/barrel_open:
     material: minecraft:paper
     legacy_model:
@@ -2671,17 +2673,17 @@ items:
             - 0.0
             - 1.0
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.barrel>
   show:kaleidoscope_tavern/pressing_tub/flat:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/brew/pressing_tub
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.pressing_tub>
   show:kaleidoscope_tavern/pressing_tub/tilted:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/brew/tilt_pressing_tub
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.pressing_tub>
   kaleidoscope_tavern:trellis:
     material: minecraft:paper
     data:
@@ -2698,184 +2700,184 @@ items:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/plant/grapevine_trellis/cross_east_west
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.grapevine_trellis>
   show:kaleidoscope_tavern/plant/grapevine_trellis/cross_north_south:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/plant/grapevine_trellis/cross_north_south
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.grapevine_trellis>
   show:kaleidoscope_tavern/plant/grapevine_trellis/cross_up_down:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/plant/grapevine_trellis/cross_up_down
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.grapevine_trellis>
   show:kaleidoscope_tavern/plant/grapevine_trellis/east_west:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/plant/grapevine_trellis/east_west
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.grapevine_trellis>
   show:kaleidoscope_tavern/plant/grapevine_trellis/north_south:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/plant/grapevine_trellis/north_south
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.grapevine_trellis>
   show:kaleidoscope_tavern/plant/grapevine_trellis/single_stage0:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/plant/grapevine_trellis/single_stage0
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.grapevine_trellis>
   show:kaleidoscope_tavern/plant/grapevine_trellis/six_direction:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/plant/grapevine_trellis/six_direction
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.grapevine_trellis>
   show:kaleidoscope_tavern/plant/grapevine_trellis/single_stage1:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/plant/grapevine_trellis/single_stage1
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.grapevine_trellis>
   show:kaleidoscope_tavern/plant/grapevine_trellis/single_stage2:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/plant/grapevine_trellis/single_stage2
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.grapevine_trellis>
   show:kaleidoscope_tavern/plant/grapevine_trellis/single_stage3:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/plant/grapevine_trellis/single_stage3
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.grapevine_trellis>
   show:kaleidoscope_tavern/plant/ice_grapevine_trellis/cross_east_west:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_east_west
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.ice_grapevine_trellis>
   show:kaleidoscope_tavern/plant/ice_grapevine_trellis/cross_north_south:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_north_south
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.ice_grapevine_trellis>
   show:kaleidoscope_tavern/plant/ice_grapevine_trellis/cross_up_down:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_up_down
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.ice_grapevine_trellis>
   show:kaleidoscope_tavern/plant/ice_grapevine_trellis/east_west:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/east_west
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.ice_grapevine_trellis>
   show:kaleidoscope_tavern/plant/ice_grapevine_trellis/north_south:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/north_south
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.ice_grapevine_trellis>
   show:kaleidoscope_tavern/plant/ice_grapevine_trellis/single_stage0:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/single_stage0
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.ice_grapevine_trellis>
   show:kaleidoscope_tavern/plant/ice_grapevine_trellis/six_direction:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/six_direction
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.ice_grapevine_trellis>
   show:kaleidoscope_tavern/plant/ice_grapevine_trellis/single_stage1:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/single_stage1
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.ice_grapevine_trellis>
   show:kaleidoscope_tavern/plant/ice_grapevine_trellis/single_stage2:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/single_stage2
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.ice_grapevine_trellis>
   show:kaleidoscope_tavern/plant/ice_grapevine_trellis/single_stage3:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/single_stage3
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.ice_grapevine_trellis>
   show:kaleidoscope_tavern/plant/gold_grapevine_trellis/cross_east_west:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_east_west
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.gold_grapevine_trellis>
   show:kaleidoscope_tavern/plant/gold_grapevine_trellis/cross_north_south:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_north_south
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.gold_grapevine_trellis>
   show:kaleidoscope_tavern/plant/gold_grapevine_trellis/cross_up_down:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_up_down
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.gold_grapevine_trellis>
   show:kaleidoscope_tavern/plant/gold_grapevine_trellis/east_west:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/east_west
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.gold_grapevine_trellis>
   show:kaleidoscope_tavern/plant/gold_grapevine_trellis/north_south:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/north_south
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.gold_grapevine_trellis>
   show:kaleidoscope_tavern/plant/gold_grapevine_trellis/single_stage0:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/single_stage0
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.gold_grapevine_trellis>
   show:kaleidoscope_tavern/plant/gold_grapevine_trellis/six_direction:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/six_direction
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.gold_grapevine_trellis>
   show:kaleidoscope_tavern/plant/gold_grapevine_trellis/single_stage1:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/single_stage1
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.gold_grapevine_trellis>
   show:kaleidoscope_tavern/plant/gold_grapevine_trellis/single_stage2:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/single_stage2
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.gold_grapevine_trellis>
   show:kaleidoscope_tavern/plant/gold_grapevine_trellis/single_stage3:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/single_stage3
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.gold_grapevine_trellis>
   show:kaleidoscope_tavern/plant/trellis/cross_east_west:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/plant/trellis/cross_east_west
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.trellis>
   show:kaleidoscope_tavern/plant/trellis/cross_north_south:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/plant/trellis/cross_north_south
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.trellis>
   show:kaleidoscope_tavern/plant/trellis/cross_up_down:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/plant/trellis/cross_up_down
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.trellis>
   show:kaleidoscope_tavern/plant/trellis/east_west:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/plant/trellis/east_west
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.trellis>
   show:kaleidoscope_tavern/plant/trellis/north_south:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/plant/trellis/north_south
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.trellis>
   show:kaleidoscope_tavern/plant/trellis/single:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/plant/trellis/single
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.trellis>
   show:kaleidoscope_tavern/plant/trellis/six_direction:
     material: minecraft:paper
     model: kaleidoscope_tavern:block/plant/trellis/six_direction
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.trellis>

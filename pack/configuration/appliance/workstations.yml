@@ -143,6 +143,7 @@ blocks:
       resistance: 0.8
       push_reaction: immoveable
       item: kaleidoscope_tavern:pressing_tub
+      can_occlude: false
       is_suffocating: false
       is_view_blocking: false
       sounds:
@@ -172,12 +173,14 @@ blocks:
           default: false
       appearances:
         facing=north,tilt=false,waterlogged=false:
-          state: minecraft:barrier
+          state: minecraft:exposed_cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/flat
             yaw: 0
         facing=north,tilt=false,waterlogged=true:
-          state: minecraft:barrier[waterlogged=true]
+          state: minecraft:exposed_cut_copper_slab[type=bottom,waterlogged=true]
+          transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/flat
             yaw: 0
@@ -192,12 +195,14 @@ blocks:
             item: show:kaleidoscope_tavern/pressing_tub/tilted
             yaw: 0
         facing=east,tilt=false,waterlogged=false:
-          state: minecraft:barrier
+          state: minecraft:exposed_cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/flat
             yaw: 90
         facing=east,tilt=false,waterlogged=true:
-          state: minecraft:barrier[waterlogged=true]
+          state: minecraft:exposed_cut_copper_slab[type=bottom,waterlogged=true]
+          transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/flat
             yaw: 90
@@ -212,12 +217,14 @@ blocks:
             item: show:kaleidoscope_tavern/pressing_tub/tilted
             yaw: 90
         facing=south,tilt=false,waterlogged=false:
-          state: minecraft:barrier
+          state: minecraft:exposed_cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/flat
             yaw: 180
         facing=south,tilt=false,waterlogged=true:
-          state: minecraft:barrier[waterlogged=true]
+          state: minecraft:exposed_cut_copper_slab[type=bottom,waterlogged=true]
+          transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/flat
             yaw: 180
@@ -232,12 +239,14 @@ blocks:
             item: show:kaleidoscope_tavern/pressing_tub/tilted
             yaw: 180
         facing=west,tilt=false,waterlogged=false:
-          state: minecraft:barrier
+          state: minecraft:exposed_cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/flat
             yaw: 270
         facing=west,tilt=false,waterlogged=true:
-          state: minecraft:barrier[waterlogged=true]
+          state: minecraft:exposed_cut_copper_slab[type=bottom,waterlogged=true]
+          transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/flat
             yaw: 270

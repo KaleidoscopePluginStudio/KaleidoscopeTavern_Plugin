@@ -1,3 +1,15 @@
+items:
+  show:kaleidoscope_tavern/category/wine:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:item/wine
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.wine>
+  show:kaleidoscope_tavern/category/mojito:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:item/mojito
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.mojito>
+
 categories:
   kaleidoscope_tavern:items:
     name: <!i><gold><lang:item_group.kaleidoscope_tavern.tavern_main.name>
@@ -55,7 +67,7 @@ categories:
   kaleidoscope_tavern:wines:
     hidden: true
     name: <!i><white><lang:category.kaleidoscope_tavern.wines>
-    icon: kaleidoscope_tavern:wine
+    icon: show:kaleidoscope_tavern/category/wine
     list:
       - kaleidoscope_tavern:wine
       - kaleidoscope_tavern:carignan
@@ -79,7 +91,7 @@ categories:
   kaleidoscope_tavern:cocktails:
     hidden: true
     name: <!i><white><lang:category.kaleidoscope_tavern.cocktails>
-    icon: kaleidoscope_tavern:mojito
+    icon: show:kaleidoscope_tavern/category/mojito
     list:
       - kaleidoscope_tavern:mojito
       - kaleidoscope_tavern:bloody_mary

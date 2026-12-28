@@ -9,7 +9,8 @@ items:
         $$>=1.21.2:
           minecraft:equippable:
             slot: chest
-            equip_sound: minecraft:intentionally_empty
+            $$<26.4:
+              equip_sound: minecraft:intentionally_empty
             swappable: false
             dispensable: false
             damage_on_hurt: false
@@ -121,7 +122,8 @@ items:
         $$>=1.21.2:
           minecraft:equippable:
             slot: chest
-            equip_sound: minecraft:intentionally_empty
+            $$<26.4:
+              equip_sound: minecraft:intentionally_empty
             swappable: false
             dispensable: false
             damage_on_hurt: false
@@ -233,7 +235,8 @@ items:
         $$>=1.21.2:
           minecraft:equippable:
             slot: chest
-            equip_sound: minecraft:intentionally_empty
+            $$<26.4:
+              equip_sound: minecraft:intentionally_empty
             swappable: false
             dispensable: false
             damage_on_hurt: false
@@ -345,7 +348,8 @@ items:
         $$>=1.21.2:
           minecraft:equippable:
             slot: chest
-            equip_sound: minecraft:intentionally_empty
+            $$<26.4:
+              equip_sound: minecraft:intentionally_empty
             swappable: false
             dispensable: false
             damage_on_hurt: false
@@ -457,7 +461,8 @@ items:
         $$>=1.21.2:
           minecraft:equippable:
             slot: chest
-            equip_sound: minecraft:intentionally_empty
+            $$<26.4:
+              equip_sound: minecraft:intentionally_empty
             swappable: false
             dispensable: false
             damage_on_hurt: false
@@ -569,7 +574,8 @@ items:
         $$>=1.21.2:
           minecraft:equippable:
             slot: chest
-            equip_sound: minecraft:intentionally_empty
+            $$<26.4:
+              equip_sound: minecraft:intentionally_empty
             swappable: false
             dispensable: false
             damage_on_hurt: false
@@ -681,7 +687,8 @@ items:
         $$>=1.21.2:
           minecraft:equippable:
             slot: chest
-            equip_sound: minecraft:intentionally_empty
+            $$<26.4:
+              equip_sound: minecraft:intentionally_empty
             swappable: false
             dispensable: false
             damage_on_hurt: false
@@ -793,7 +800,8 @@ items:
         $$>=1.21.2:
           minecraft:equippable:
             slot: chest
-            equip_sound: minecraft:intentionally_empty
+            $$<26.4:
+              equip_sound: minecraft:intentionally_empty
             swappable: false
             dispensable: false
             damage_on_hurt: false
@@ -905,7 +913,8 @@ items:
         $$>=1.21.2:
           minecraft:equippable:
             slot: chest
-            equip_sound: minecraft:intentionally_empty
+            $$<26.4:
+              equip_sound: minecraft:intentionally_empty
             swappable: false
             dispensable: false
             damage_on_hurt: false
@@ -1017,7 +1026,8 @@ items:
         $$>=1.21.2:
           minecraft:equippable:
             slot: chest
-            equip_sound: minecraft:intentionally_empty
+            $$<26.4:
+              equip_sound: minecraft:intentionally_empty
             swappable: false
             dispensable: false
             damage_on_hurt: false
@@ -1129,7 +1139,8 @@ items:
         $$>=1.21.2:
           minecraft:equippable:
             slot: chest
-            equip_sound: minecraft:intentionally_empty
+            $$<26.4:
+              equip_sound: minecraft:intentionally_empty
             swappable: false
             dispensable: false
             damage_on_hurt: false
@@ -1241,7 +1252,8 @@ items:
         $$>=1.21.2:
           minecraft:equippable:
             slot: chest
-            equip_sound: minecraft:intentionally_empty
+            $$<26.4:
+              equip_sound: minecraft:intentionally_empty
             swappable: false
             dispensable: false
             damage_on_hurt: false
@@ -1353,7 +1365,8 @@ items:
         $$>=1.21.2:
           minecraft:equippable:
             slot: chest
-            equip_sound: minecraft:intentionally_empty
+            $$<26.4:
+              equip_sound: minecraft:intentionally_empty
             swappable: false
             dispensable: false
             damage_on_hurt: false
@@ -1465,7 +1478,8 @@ items:
         $$>=1.21.2:
           minecraft:equippable:
             slot: chest
-            equip_sound: minecraft:intentionally_empty
+            $$<26.4:
+              equip_sound: minecraft:intentionally_empty
             swappable: false
             dispensable: false
             damage_on_hurt: false
@@ -1577,7 +1591,8 @@ items:
         $$>=1.21.2:
           minecraft:equippable:
             slot: chest
-            equip_sound: minecraft:intentionally_empty
+            $$<26.4:
+              equip_sound: minecraft:intentionally_empty
             swappable: false
             dispensable: false
             damage_on_hurt: false
@@ -1689,7 +1704,8 @@ items:
         $$>=1.21.2:
           minecraft:equippable:
             slot: chest
-            equip_sound: minecraft:intentionally_empty
+            $$<26.4:
+              equip_sound: minecraft:intentionally_empty
             swappable: false
             dispensable: false
             damage_on_hurt: false
@@ -1801,7 +1817,8 @@ items:
         $$>=1.21.2:
           minecraft:equippable:
             slot: chest
-            equip_sound: minecraft:intentionally_empty
+            $$<26.4:
+              equip_sound: minecraft:intentionally_empty
             swappable: false
             dispensable: false
             damage_on_hurt: false

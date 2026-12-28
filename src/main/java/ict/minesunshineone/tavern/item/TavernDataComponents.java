@@ -100,6 +100,7 @@ public final class TavernDataComponents {
             return "minecraft:entity.generic.eat";
         }
         Object value = map.get("sound");
+        if (value == null && VersionHelper.version >= 260400) return "minecraft:intentionally_empty";
         if (value instanceof String text) {
             return text;
         }

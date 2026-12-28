@@ -8804,50 +8804,91 @@ kaleidoscope_tavern:cabinet_items:
 config_factory#decorations_visuals:
   instances:
     - path: brew/bar_cabinet/left
+      label: block.kaleidoscope_tavern.bar_cabinet
     - path: brew/bar_cabinet/middle
+      label: block.kaleidoscope_tavern.bar_cabinet
     - path: brew/bar_cabinet/right
+      label: block.kaleidoscope_tavern.bar_cabinet
     - path: brew/bar_cabinet/single
+      label: block.kaleidoscope_tavern.bar_cabinet
     - path: brew/cellar_cabinet/left
+      label: block.kaleidoscope_tavern.cellar_cabinet
     - path: brew/cellar_cabinet/middle
+      label: block.kaleidoscope_tavern.cellar_cabinet
     - path: brew/cellar_cabinet/right
+      label: block.kaleidoscope_tavern.cellar_cabinet
     - path: brew/cellar_cabinet/single
+      label: block.kaleidoscope_tavern.cellar_cabinet
     - path: brew/glass_bar_cabinet/left
+      label: block.kaleidoscope_tavern.glass_bar_cabinet
     - path: brew/glass_bar_cabinet/middle
+      label: block.kaleidoscope_tavern.glass_bar_cabinet
     - path: brew/glass_bar_cabinet/right
+      label: block.kaleidoscope_tavern.glass_bar_cabinet
     - path: brew/glass_bar_cabinet/single
+      label: block.kaleidoscope_tavern.glass_bar_cabinet
     - path: deco/circular_rack
+      label: block.kaleidoscope_tavern.circular_rack
     - path: deco/glassware_holder
+      label: block.kaleidoscope_tavern.glassware_holder
     - path: deco/holder
+      label: block.kaleidoscope_tavern.holder
     - path: deco/incense/butterfly_incense
+      label: block.kaleidoscope_tavern.butterfly_incense
     - path: deco/incense/catnip_incense
+      label: block.kaleidoscope_tavern.catnip_incense
     - path: deco/incense/firefly_incense
+      label: block.kaleidoscope_tavern.firefly_incense
     - path: deco/incense/ginkgo_incense
+      label: block.kaleidoscope_tavern.ginkgo_incense
     - path: deco/incense/pine_incense
+      label: block.kaleidoscope_tavern.pine_incense
     - path: deco/incense/sakura_incense
+      label: block.kaleidoscope_tavern.sakura_incense
     - path: deco/incense/snow_incense
+      label: block.kaleidoscope_tavern.snow_incense
     - path: deco/incense/spore_incense
+      label: block.kaleidoscope_tavern.spore_incense
     - path: deco/incense_open/butterfly_incense
+      label: block.kaleidoscope_tavern.butterfly_incense
     - path: deco/incense_open/catnip_incense
+      label: block.kaleidoscope_tavern.catnip_incense
     - path: deco/incense_open/firefly_incense
+      label: block.kaleidoscope_tavern.firefly_incense
     - path: deco/incense_open/ginkgo_incense
+      label: block.kaleidoscope_tavern.ginkgo_incense
     - path: deco/incense_open/pine_incense
+      label: block.kaleidoscope_tavern.pine_incense
     - path: deco/incense_open/sakura_incense
+      label: block.kaleidoscope_tavern.sakura_incense
     - path: deco/incense_open/snow_incense
+      label: block.kaleidoscope_tavern.snow_incense
     - path: deco/incense_open/spore_incense
+      label: block.kaleidoscope_tavern.spore_incense
     - path: deco/stepladder/bottom
+      label: block.kaleidoscope_tavern.stepladder
     - path: deco/stepladder/top
+      label: block.kaleidoscope_tavern.stepladder
     - path: deco/table/left
+      label: block.kaleidoscope_tavern.table
     - path: deco/table/left_rot
+      label: block.kaleidoscope_tavern.table
     - path: deco/table/middle
+      label: block.kaleidoscope_tavern.table
     - path: deco/table/middle_rot
+      label: block.kaleidoscope_tavern.table
     - path: deco/table/right
+      label: block.kaleidoscope_tavern.table
     - path: deco/table/right_rot
+      label: block.kaleidoscope_tavern.table
     - path: deco/table/single
+      label: block.kaleidoscope_tavern.table
     - path: deco/tilted_rack
+      label: block.kaleidoscope_tavern.tilted_rack
   blueprint:
     items:
       show:kaleidoscope_tavern/visual/${path}:
         material: minecraft:paper
         model: kaleidoscope_tavern:block/${path}
         data:
-          item_name: <!i><gray>展示模型
+          item_name: <!i><white><lang:${label}>

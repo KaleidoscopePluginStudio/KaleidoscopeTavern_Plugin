@@ -46,7 +46,7 @@ items:
             - 0.0
             - 1.0
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.shaker>
   show:kaleidoscope_tavern/shaker/lid:
     material: minecraft:paper
     legacy_model:
@@ -112,4 +112,4 @@ items:
             - 0.0
             - 1.0
     data:
-      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.shaker>

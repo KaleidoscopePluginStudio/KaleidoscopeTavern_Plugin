@@ -1,4 +1,95 @@
 items:
+  # Tripwire connections are predicted locally and briefly change adjacent fruit models.
+  show:kaleidoscope_tavern/plant/grape_crop/stage0:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/plant/grape_crop/stage0
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.grape_crop>
+  show:kaleidoscope_tavern/plant/grape_crop/stage1:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/plant/grape_crop/stage1
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.grape_crop>
+  show:kaleidoscope_tavern/plant/grape_crop/stage2:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/plant/grape_crop/stage2
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.grape_crop>
+  show:kaleidoscope_tavern/plant/grape_crop/stage3:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/plant/grape_crop/stage3
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.grape_crop>
+  show:kaleidoscope_tavern/plant/grape_crop/stage4:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/plant/grape_crop/stage4
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.grape_crop>
+  show:kaleidoscope_tavern/plant/grape_crop/stage5:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/plant/grape_crop/stage5
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.grape_crop>
+  show:kaleidoscope_tavern/plant/ice_grape_crop/stage0:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/plant/ice_grape_crop/stage0
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.ice_grape_crop>
+  show:kaleidoscope_tavern/plant/ice_grape_crop/stage1:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/plant/ice_grape_crop/stage1
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.ice_grape_crop>
+  show:kaleidoscope_tavern/plant/ice_grape_crop/stage2:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/plant/ice_grape_crop/stage2
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.ice_grape_crop>
+  show:kaleidoscope_tavern/plant/ice_grape_crop/stage3:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/plant/ice_grape_crop/stage3
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.ice_grape_crop>
+  show:kaleidoscope_tavern/plant/ice_grape_crop/stage4:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/plant/ice_grape_crop/stage4
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.ice_grape_crop>
+  show:kaleidoscope_tavern/plant/ice_grape_crop/stage5:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/plant/ice_grape_crop/stage5
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.ice_grape_crop>
+  show:kaleidoscope_tavern/plant/gold_grape_crop/stage0:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/plant/gold_grape_crop/stage0
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.gold_grape_crop>
+  show:kaleidoscope_tavern/plant/gold_grape_crop/stage1:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/plant/gold_grape_crop/stage1
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.gold_grape_crop>
+  show:kaleidoscope_tavern/plant/gold_grape_crop/stage2:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/plant/gold_grape_crop/stage2
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.gold_grape_crop>
+  show:kaleidoscope_tavern/plant/gold_grape_crop/stage3:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/plant/gold_grape_crop/stage3
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.gold_grape_crop>
+  show:kaleidoscope_tavern/plant/gold_grape_crop/stage4:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/plant/gold_grape_crop/stage4
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.gold_grape_crop>
+  show:kaleidoscope_tavern/plant/gold_grape_crop/stage5:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/plant/gold_grape_crop/stage5
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_tavern.gold_grape_crop>
   kaleidoscope_tavern:grapevine:
     material: minecraft:paper
     data:
@@ -283,23 +374,53 @@ blocks:
           default: 0
       appearances:
         kaleidoscope_tavern:block/plant/grape_crop/stage0:
-          auto_state: tripwire
-          model: kaleidoscope_tavern:block/plant/grape_crop/stage0
+          auto_state:
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/grape_crop/stage0
+            yaw: 180
         kaleidoscope_tavern:block/plant/grape_crop/stage1:
-          auto_state: tripwire
-          model: kaleidoscope_tavern:block/plant/grape_crop/stage1
+          auto_state:
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/grape_crop/stage1
+            yaw: 180
         kaleidoscope_tavern:block/plant/grape_crop/stage2:
-          auto_state: tripwire
-          model: kaleidoscope_tavern:block/plant/grape_crop/stage2
+          auto_state:
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/grape_crop/stage2
+            yaw: 180
         kaleidoscope_tavern:block/plant/grape_crop/stage3:
-          auto_state: tripwire
-          model: kaleidoscope_tavern:block/plant/grape_crop/stage3
+          auto_state:
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/grape_crop/stage3
+            yaw: 180
         kaleidoscope_tavern:block/plant/grape_crop/stage4:
-          auto_state: tripwire
-          model: kaleidoscope_tavern:block/plant/grape_crop/stage4
+          auto_state:
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/grape_crop/stage4
+            yaw: 180
         kaleidoscope_tavern:block/plant/grape_crop/stage5:
-          auto_state: tripwire
-          model: kaleidoscope_tavern:block/plant/grape_crop/stage5
+          auto_state:
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/grape_crop/stage5
+            yaw: 180
       variants:
         age=0:
           appearance: kaleidoscope_tavern:block/plant/grape_crop/stage0
@@ -605,23 +726,53 @@ blocks:
           default: 0
       appearances:
         kaleidoscope_tavern:block/plant/ice_grape_crop/stage0:
-          auto_state: tripwire
-          model: kaleidoscope_tavern:block/plant/ice_grape_crop/stage0
+          auto_state:
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/ice_grape_crop/stage0
+            yaw: 180
         kaleidoscope_tavern:block/plant/ice_grape_crop/stage1:
-          auto_state: tripwire
-          model: kaleidoscope_tavern:block/plant/ice_grape_crop/stage1
+          auto_state:
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/ice_grape_crop/stage1
+            yaw: 180
         kaleidoscope_tavern:block/plant/ice_grape_crop/stage2:
-          auto_state: tripwire
-          model: kaleidoscope_tavern:block/plant/ice_grape_crop/stage2
+          auto_state:
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/ice_grape_crop/stage2
+            yaw: 180
         kaleidoscope_tavern:block/plant/ice_grape_crop/stage3:
-          auto_state: tripwire
-          model: kaleidoscope_tavern:block/plant/ice_grape_crop/stage3
+          auto_state:
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/ice_grape_crop/stage3
+            yaw: 180
         kaleidoscope_tavern:block/plant/ice_grape_crop/stage4:
-          auto_state: tripwire
-          model: kaleidoscope_tavern:block/plant/ice_grape_crop/stage4
+          auto_state:
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/ice_grape_crop/stage4
+            yaw: 180
         kaleidoscope_tavern:block/plant/ice_grape_crop/stage5:
-          auto_state: tripwire
-          model: kaleidoscope_tavern:block/plant/ice_grape_crop/stage5
+          auto_state:
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/ice_grape_crop/stage5
+            yaw: 180
       variants:
         age=0:
           appearance: kaleidoscope_tavern:block/plant/ice_grape_crop/stage0
@@ -927,23 +1078,53 @@ blocks:
           default: 0
       appearances:
         kaleidoscope_tavern:block/plant/gold_grape_crop/stage0:
-          auto_state: tripwire
-          model: kaleidoscope_tavern:block/plant/gold_grape_crop/stage0
+          auto_state:
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/gold_grape_crop/stage0
+            yaw: 180
         kaleidoscope_tavern:block/plant/gold_grape_crop/stage1:
-          auto_state: tripwire
-          model: kaleidoscope_tavern:block/plant/gold_grape_crop/stage1
+          auto_state:
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/gold_grape_crop/stage1
+            yaw: 180
         kaleidoscope_tavern:block/plant/gold_grape_crop/stage2:
-          auto_state: tripwire
-          model: kaleidoscope_tavern:block/plant/gold_grape_crop/stage2
+          auto_state:
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/gold_grape_crop/stage2
+            yaw: 180
         kaleidoscope_tavern:block/plant/gold_grape_crop/stage3:
-          auto_state: tripwire
-          model: kaleidoscope_tavern:block/plant/gold_grape_crop/stage3
+          auto_state:
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/gold_grape_crop/stage3
+            yaw: 180
         kaleidoscope_tavern:block/plant/gold_grape_crop/stage4:
-          auto_state: tripwire
-          model: kaleidoscope_tavern:block/plant/gold_grape_crop/stage4
+          auto_state:
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/gold_grape_crop/stage4
+            yaw: 180
         kaleidoscope_tavern:block/plant/gold_grape_crop/stage5:
-          auto_state: tripwire
-          model: kaleidoscope_tavern:block/plant/gold_grape_crop/stage5
+          auto_state:
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/gold_grape_crop/stage5
+            yaw: 180
       variants:
         age=0:
           appearance: kaleidoscope_tavern:block/plant/gold_grape_crop/stage0
