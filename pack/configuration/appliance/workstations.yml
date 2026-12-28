@@ -177,89 +177,89 @@ blocks:
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/flat
-            yaw: 0
+            yaw: 180
         facing=north,tilt=false,waterlogged=true:
           state: minecraft:exposed_cut_copper_slab[type=bottom,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/flat
-            yaw: 0
+            yaw: 180
         facing=north,tilt=true,waterlogged=false:
           state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/tilted
-            yaw: 0
+            yaw: 180
         facing=north,tilt=true,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/tilted
-            yaw: 0
+            yaw: 180
         facing=east,tilt=false,waterlogged=false:
           state: minecraft:exposed_cut_copper_slab[type=bottom,waterlogged=false]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/flat
-            yaw: 90
+            yaw: 270
         facing=east,tilt=false,waterlogged=true:
           state: minecraft:exposed_cut_copper_slab[type=bottom,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/flat
-            yaw: 90
+            yaw: 270
         facing=east,tilt=true,waterlogged=false:
           state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/tilted
-            yaw: 90
+            yaw: 270
         facing=east,tilt=true,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/tilted
-            yaw: 90
+            yaw: 270
         facing=south,tilt=false,waterlogged=false:
           state: minecraft:exposed_cut_copper_slab[type=bottom,waterlogged=false]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/flat
-            yaw: 180
+            yaw: 0
         facing=south,tilt=false,waterlogged=true:
           state: minecraft:exposed_cut_copper_slab[type=bottom,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/flat
-            yaw: 180
+            yaw: 0
         facing=south,tilt=true,waterlogged=false:
           state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/tilted
-            yaw: 180
+            yaw: 0
         facing=south,tilt=true,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/tilted
-            yaw: 180
+            yaw: 0
         facing=west,tilt=false,waterlogged=false:
           state: minecraft:exposed_cut_copper_slab[type=bottom,waterlogged=false]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/flat
-            yaw: 270
+            yaw: 90
         facing=west,tilt=false,waterlogged=true:
           state: minecraft:exposed_cut_copper_slab[type=bottom,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/flat
-            yaw: 270
+            yaw: 90
         facing=west,tilt=true,waterlogged=false:
           state: minecraft:barrier
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/tilted
-            yaw: 270
+            yaw: 90
         facing=west,tilt=true,waterlogged=true:
           state: minecraft:barrier[waterlogged=true]
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/tilted
-            yaw: 270
+            yaw: 90
       variants:
         facing=north,tilt=false,waterlogged=false:
           appearance: facing=north,tilt=false,waterlogged=false
