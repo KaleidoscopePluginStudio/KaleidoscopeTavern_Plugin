@@ -1,5 +1,6 @@
 package ict.minesunshineone.tavern.block.behavior;
 
+import ict.minesunshineone.tavern.TavernIds;
 import ict.minesunshineone.tavern.block.entity.BarrelController;
 import ict.minesunshineone.tavern.block.entity.BarrelPartController;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
@@ -9,7 +10,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
-import net.kaleidoscope.lib.item.Items;
 import net.kaleidoscope.lib.block.BlockControllers;
 import net.kaleidoscope.lib.block.StructureEdits;
 import net.kaleidoscope.lib.block.StructureNeighbors;
@@ -29,6 +29,7 @@ import net.momirealms.craftengine.core.block.entity.BlockEntityController;
 import net.momirealms.craftengine.core.block.property.Property;
 import net.momirealms.craftengine.core.entity.player.InteractionHand;
 import net.momirealms.craftengine.core.entity.player.InteractionResult;
+import net.momirealms.craftengine.core.util.Direction;
 import net.momirealms.craftengine.core.util.Key;
 import net.momirealms.craftengine.core.world.BlockPos;
 import net.momirealms.craftengine.core.world.WorldAccessor;
@@ -44,7 +45,6 @@ import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
 
 /**
  * 3x3x3 multiblock barrel split into a root block ({@code kaleidoscope_tavern:barrel}, 8 states)
@@ -53,6 +53,7 @@ import org.bukkit.inventory.ItemStack;
 public final class BarrelBehavior extends BukkitBlockBehavior implements EntityBlock {
     public static final Key BARREL_ID = Key.of("kaleidoscope_tavern:barrel");
     public static final Key BARREL_PART_ID = Key.of("kaleidoscope_tavern:barrel_part");
+    private static final Key TAP_ID = Key.of(TavernIds.TAP);
     private static final StructureVolume VOLUME = new StructureVolume(3, 3, 3, 4);
     private static final int ROOT_SLOT = VOLUME.anchor();
     private static final StructureEdits PLACING = new StructureEdits();
@@ -151,6 +152,11 @@ public final class BarrelBehavior extends BukkitBlockBehavior implements EntityB
 
     public static BlockPos origin(World world, BlockPos pos, ImmutableBlockState state) {
         return VOLUME.origin(pos, slot(world, pos, state));
+    }
+
+    /** The root is the bottom center; the outlet is one level up, centered on the front wall. */
+    public static boolean isTapPort(BlockPos root, BlockPos part, Direction facing) {
+        return facing.axis().isHorizontal() && root.above().relative(facing).equals(part);
     }
 
     public static boolean owned(World world, BlockPos pos) { return BlockControllers.owned(world, pos); }
@@ -275,9 +281,9 @@ public final class BarrelBehavior extends BukkitBlockBehavior implements EntityB
 
     @Override
     public InteractionResult useOnBlock(UseOnContext context, ImmutableBlockState state) {
-        if (!this.plugin.isEnabled() || context.getPlayer() == null || context.getHand() != InteractionHand.MAIN_HAND) {
-            return InteractionResult.PASS;
-        }
+        if (!this.plugin.isEnabled() || context.getPlayer() == null) return InteractionResult.PASS;
+        boolean tap = !context.getItem().isEmpty() && TAP_ID.equals(context.getItem().id());
+        if (!tap && context.getHand() != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         Player player = (Player) context.getPlayer().platformPlayer();
         if (!Bukkit.isOwnedByCurrentRegion(player) || player.getGameMode() == GameMode.SPECTATOR) {
             return InteractionResult.FAIL;
@@ -291,8 +297,12 @@ public final class BarrelBehavior extends BukkitBlockBehavior implements EntityB
         }
         if (!Bukkit.isOwnedByCurrentRegion(player) || player.getWorld() != world) return InteractionResult.FAIL;
         BarrelController controller = controllerAt(world, clicked, state, pos);
-        if (controller == null) {
-            return InteractionResult.PASS;
+        if (controller == null) return tap ? InteractionResult.FAIL : InteractionResult.PASS;
+        if (tap) {
+            // Only CE's block item may place and consume a tap. Never feed it into the barrel.
+            Direction facing = StructureNeighbors.facing(controller.blockEntity().blockState);
+            if (context.getClickedFace() != facing || !isTapPort(pos, clicked, facing)) return InteractionResult.FAIL;
+            return owned(world, clicked.relative(facing)) ? InteractionResult.PASS : InteractionResult.FAIL;
         }
         if (this.plugin.tryBarrelUse(player, controller, new Location(world, clicked.x(), clicked.y(), clicked.z()))) {
             return InteractionResult.SUCCESS_AND_CANCEL;
@@ -303,9 +313,8 @@ public final class BarrelBehavior extends BukkitBlockBehavior implements EntityB
 
     @Override
     public boolean canUseOnBlockIfSecondaryUseActive(UseOnContext context, ImmutableBlockState state) {
-        // The source skips the barrel's status interaction when sneaking with the tap block item.
-        // Let CE attempt ordinary item placement (including its own placement/protection checks).
-        return !"kaleidoscope_tavern:tap".equals(Items.id((ItemStack) context.getItem().platformItem()));
+        // Sneaking must go through the same outlet and root permission checks.
+        return true;
     }
 
     @Override

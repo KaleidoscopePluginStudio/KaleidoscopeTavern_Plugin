@@ -342,6 +342,6 @@
   "tooltip.kaleidoscope_tavern.shaker.fill": "放下後加入三份材料（瓶裝酒品質至少 4/6），空手拿起",
   "tooltip.kaleidoscope_tavern.shaker.shake": "手持時按住右鍵搖製，放開後完成；對放好的空酒杯按右鍵倒出",
   "tooltip.kaleidoscope_tavern.shaker.empty": "潛行時對空氣按左鍵清空內容，或按交換主副手鍵",
-  "tooltip.kaleidoscope_tavern.tap.place": "緊貼酒桶正面放置",
+  "tooltip.kaleidoscope_tavern.tap.place": "右鍵酒桶正面中央安裝",
   "tooltip.kaleidoscope_tavern.tap.fill": "在下方放置或丟入空瓶，按右鍵裝瓶，約需 1.5 秒"
 }

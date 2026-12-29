@@ -340,6 +340,6 @@
   "tooltip.kaleidoscope_tavern.shaker.fill": "Set down and add three ingredients (bottled spirits need quality 4/6 or higher). Pick up with an empty hand.",
   "tooltip.kaleidoscope_tavern.shaker.shake": "Hold right-click to shake and release to finish. Right-click a placed empty glass to pour.",
   "tooltip.kaleidoscope_tavern.shaker.empty": "Sneak and left-click the air or press the swap hands key to empty.",
-  "tooltip.kaleidoscope_tavern.tap.place": "Place against the front of a barrel.",
+  "tooltip.kaleidoscope_tavern.tap.place": "Right-click the center of the barrel’s front to install.",
   "tooltip.kaleidoscope_tavern.tap.fill": "Place or drop an empty bottle below. Right-click to fill it in about 1.5 seconds."
 }

@@ -239,7 +239,7 @@ plugins/CraftEngine/resources/kaleidoscope_tavern/
 | 设备 / 方块 | 行为 Key | 当前状态属性 | 关键参数与说明 |
 | --- | --- | --- | --- |
 | 🛢️ **大酒桶** `barrel` / `barrel_part` | `kaleidoscope_tavern:barrel` | `barrel`: `facing`(4-dir), `open`(bool)；`barrel_part`: 单状态 | 3×3×3 多方块结构，底层中心为 `barrel`（默认容量 `4000 mB`），其余 26 格为 `barrel_part`。1.21.x 使用独立的开盖、关盖整桶模型，26.1 起使用组合模型；手持图标不作为已放置酒桶的模型。开盖投料/倒液，关盖开始按 `unit_time × quality` 分 6 级陈酿（1 难以下咽 → 6 典藏），支持 `BarrelUseHandler` 与龙头接取。 |
-| 🚰 **龙头** `tap` | `kaleidoscope_tavern:tap` | `facing`(4-dir), `open`(bool), `waterlogged`(bool) | 可贴附在大酒桶侧面出酒，或贴附在 `tap_sources.yml` 配置的源方块上持续滴液取物；支持下方自定义容器通过 `TapSink` SPI 接液。 |
+| 🚰 **龙头** `tap` | `kaleidoscope_tavern:tap` | `facing`(4-dir), `open`(bool), `waterlogged`(bool) | 手持龙头右键大酒桶正面中层中央即可安装，无需潜行；安装后可出酒，或贴附在 `tap_sources.yml` 配置的源方块上持续滴液取物；支持下方自定义容器通过 `TapSink` SPI 接液。 |
 | 🍇 **果盆（压榨桶）** `pressing_tub` | `kaleidoscope_tavern:pressing_tub` | `facing`(4-dir), `tilt`(bool), `waterlogged`(bool) | 平放时投入原料并跳跃踩踏压汁（容量 `1000 mB`，满桶用空桶取汁）；支持倾斜（`tilt=true`）作为展示存储态及发射器自动化。 |
 | 🍸 **雪克杯（摇酒器）** `shaker` | 方块：`kaleidoscope_tavern:workstation` (`station: shaker`)；物品：`kaleidoscope_tavern:shaker` (`block`) | 单状态（`minecraft:barrier`） | 可置桌投料（最多 3 种原料），拿起后长按右键摇制（匹配 12 种固定鸡尾酒，或合成携带原料效果的 `signature_cocktail` 招牌特调 / `mystery_cocktail`），再倒入空酒杯。 |
 

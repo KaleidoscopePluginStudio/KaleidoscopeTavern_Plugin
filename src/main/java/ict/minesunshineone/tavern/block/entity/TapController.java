@@ -125,10 +125,7 @@ public final class TapController extends WorkstationController {
         ImmutableBlockState rootState = CraftEngineBlocks.getCustomBlockState(world().getBlockAt(root.x(), root.y(), root.z()));
         if (!BarrelBehavior.root(rootState)) return null;
         if (rootState.get(rootState.<Direction>getProperty("facing"), Direction.NORTH) != facing()) return null;
-        if (!BarrelBehavior.root(state)) {
-            int front = switch (facing()) { case NORTH -> 1; case SOUTH -> 7; case WEST -> 3; case EAST -> 5; default -> -1; };
-            if (BarrelBehavior.layer(world(), attached, state) != 1 || BarrelBehavior.index(world(), attached, state) != front) return null;
-        }
+        if (!BarrelBehavior.root(state) && !BarrelBehavior.isTapPort(root, attached, facing())) return null;
         var entity = blockEntity.world.getBlockEntityAtIfLoaded(root);
         return entity == null ? null : entity.controller.get(BarrelController.class, 0);
     }
