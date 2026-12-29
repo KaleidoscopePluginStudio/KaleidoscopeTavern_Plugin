@@ -107,7 +107,9 @@ public final class DrinkController extends WorkstationController {
     public String itemId() { return itemId; }
     public boolean pendingDelivery() { return pendingDelivery; }
 
-    private Direction facing() {
+    public int modelCount() { return Math.max(1, Math.min(maxCount, inputs.size())); }
+
+    public Direction facing() {
         return drinkFacing.resolve(blockEntity.blockState);
     }
 
@@ -690,7 +692,7 @@ public final class DrinkController extends WorkstationController {
             }
             return;
         }
-        int count = Math.max(1, Math.min(maxCount, inputs.size()));
+        int count = modelCount();
         String modelName = itemId.startsWith(TavernIds.NAMESPACE + ":")
                 ? itemId.substring(itemId.indexOf(':') + 1)
                 : itemId.replace(':', '/');
@@ -707,7 +709,8 @@ public final class DrinkController extends WorkstationController {
                 helper.setJavaComponent("minecraft:custom_model_data", Map.of("colors", List.of(TavernDataComponents.potionColorRgb(potion))));
             }
         }
-        int yaw = DrinkFacing.yaw(facing);
+        // Cancel the item display renderer's half-turn before applying the blockstate yaw.
+        int yaw = DrinkFacing.yaw(facing) - 180;
         display.publish(List.of(new ItemDisplaySlots.Draw(
                 new ItemDisplaySlots.Appearance(helper, new Vector3f(1), new Quaternionf().rotateY((float) Math.toRadians(-yaw)), (byte) 0, -1),
                 new Vector3f())));

@@ -1,12 +1,12 @@
 package ict.minesunshineone.tavern.block.behavior;
 
 import ict.minesunshineone.tavern.block.entity.DrinkController;
+import net.kaleidoscope.lib.block.TabletopBehavior;
 import ict.minesunshineone.tavern.block.entity.DrinkFacing;
 import ict.minesunshineone.tavern.item.DrinkItemBehavior;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import net.momirealms.craftengine.bukkit.block.behavior.WaterloggedBlockBehavior;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
-import net.momirealms.craftengine.bukkit.util.BlockStateUtils;
 import net.momirealms.craftengine.bukkit.util.LocationUtils;
 import net.momirealms.craftengine.core.block.*;
 import net.momirealms.craftengine.core.block.behavior.EntityBlock;
@@ -16,7 +16,10 @@ import net.momirealms.craftengine.core.entity.player.InteractionResult;
 import net.momirealms.craftengine.core.util.Key;
 import net.momirealms.craftengine.core.world.context.*;
 import net.momirealms.craftengine.libraries.antigrieflib.Flag;
+import net.momirealms.craftengine.proxy.minecraft.core.DirectionProxy;
+import net.momirealms.craftengine.proxy.minecraft.world.level.LevelAccessorProxy;
 import net.momirealms.craftengine.proxy.minecraft.world.level.LevelProxy;
+import net.momirealms.craftengine.proxy.minecraft.world.level.LevelWriterProxy;
 import net.momirealms.craftengine.proxy.minecraft.server.level.ServerPlayerProxy;
 import net.momirealms.craftengine.proxy.minecraft.world.entity.EntityProxy;
 import net.momirealms.craftengine.proxy.minecraft.world.phys.BlockHitResultProxy;
@@ -43,6 +46,20 @@ public final class DrinkBehavior extends WaterloggedBlockBehavior implements Ent
     @Override public ImmutableBlockState updateStateForPlacement(BlockPlaceContext context, ImmutableBlockState state) {
         ImmutableBlockState next = super.updateStateForPlacement(context, state);
         return next == null ? null : DrinkFacing.orient(next, context.getHorizontalDirection().opposite());
+    }
+    @Override public boolean canSurvive(Object block, Object[] args) {
+        return TabletopBehavior.supported(args[0], args[1], args[2]);
+    }
+    @Override public Object updateShape(Object block, Object[] args) {
+        if (args[updateShape$direction] == DirectionProxy.DOWN) {
+            // Recheck after a neighbor replacement has settled; native destruction retains water
+            // and lets the controller drop its actual stored stacks exactly once.
+            LevelAccessorProxy.INSTANCE.scheduleTick$0(args[updateShape$level], args[updateShape$blockPos], block, 1);
+        }
+        return super.updateShape(block, args);
+    }
+    @Override public void tick(Object block, Object[] args) {
+        if (!canSurvive(block, args)) LevelWriterProxy.INSTANCE.destroyBlock(args[1], args[2], true);
     }
     @Override public void placeMultiState(Object block, Object[] args) {
         DrinkItemBehavior.verifyPlacement(args[0], LocationUtils.fromBlockPos(args[1]));

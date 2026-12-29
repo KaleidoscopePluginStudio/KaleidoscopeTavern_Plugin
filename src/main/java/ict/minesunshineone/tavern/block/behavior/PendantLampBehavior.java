@@ -43,7 +43,7 @@ public final class PendantLampBehavior extends BukkitBlockBehavior {
         return facing==null?placed:placed.with(facing,context.getHorizontalDirection());
     }
     @Override public boolean hasMultiState(ImmutableBlockState state){return state.get(half)==DoubleBlockHalf.UPPER;}
-    @Override public boolean canPlaceMultiState(WorldAccessor world,BlockPos pos,ImmutableBlockState state){return pos.y()>world.worldHeight().getMinBuildHeight()&&world.getBlockState(pos.below()).isAir();}
+    @Override public boolean canPlaceMultiState(WorldAccessor world,BlockPos pos,ImmutableBlockState state){return pos.y()>world.worldHeight().getMinBuildHeight()&&world.getBlockState(pos.below()).replaceable();}
     @Override public void placeMultiState(Object block,Object[] args){
         var state=BlockStateUtils.getOptionalCustomBlockState(args[2]).orElse(null);if(state==null)return;
         BlockPos below=LocationUtils.fromBlockPos(args[1]).below();

@@ -206,7 +206,7 @@ public final class ItemLabels implements Listener, AutoCloseable {
     }
     private void slot(Player player,int slot){
         if(!active()||!Bukkit.isOwnedByCurrentRegion(player)||slot<0||slot>=player.getInventory().getSize())return;
-        ItemStack current=player.getInventory().getItem(slot);if(!candidate(current))return;
+        ItemStack current=player.getInventory().getItem(slot);
         ItemStack fixed=prepare(current);if(fixed==null)return;
         if(active()&&Objects.equals(player.getInventory().getItem(slot),current))player.getInventory().setItem(slot,fixed);
     }

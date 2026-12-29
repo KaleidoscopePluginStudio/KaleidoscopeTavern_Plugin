@@ -57,19 +57,19 @@ public final class DrinkTooltips implements NetworkItemProcessor, Listener, Auto
     private static final class Snapshot {
         final Map<String, Definition> definitions;
         final Set<Key> relevantCustomIds;
-        final Set<Key> sneakPlaceableIds;
+        final Set<Key> placeableIds;
         final Map<Key, Set<JsonElement>> categoryIconNames;
         final Function<Effect, DrinkLore.Details> details;
         final Set<String> vanillaBottles;
         final Map<OriginKey, List<JsonElement>> origins = cache(128);
         final Map<Cocktail, DrinkLore> cocktails = cache(64);
 
-        Snapshot(Map<String, Definition> definitions, Set<Key> relevantCustomIds, Set<Key> sneakPlaceableIds,
+        Snapshot(Map<String, Definition> definitions, Set<Key> relevantCustomIds, Set<Key> placeableIds,
                  Map<Key, Set<JsonElement>> categoryIconNames,
                  Function<Effect, DrinkLore.Details> details, Set<String> vanillaBottles) {
             this.definitions = Map.copyOf(definitions);
             this.relevantCustomIds = Set.copyOf(relevantCustomIds);
-            this.sneakPlaceableIds = Set.copyOf(sneakPlaceableIds);
+            this.placeableIds = Set.copyOf(placeableIds);
             this.categoryIconNames = Map.copyOf(categoryIconNames);
             this.details = details;
             this.vanillaBottles = Set.copyOf(vanillaBottles);
@@ -162,17 +162,17 @@ public final class DrinkTooltips implements NetworkItemProcessor, Listener, Auto
             }
             result.put(id, new Definition(bottled, showEffects, style, List.copyOf(levels), profiles.effects(id, 4)));
         }
-        var sneakPlaceableIds = new HashSet<Key>();
+        var placeableIds = new HashSet<Key>();
         for (var customItem : CraftEngineItems.loadedItems().values()) {
             var behavior = customItem.behavior();
             if (behavior != null) {
                 DrinkItemBehavior drink = behavior.getFirst(DrinkItemBehavior.class);
                 if (drink != null && drink.isDrinkable()) {
-                    sneakPlaceableIds.add(customItem.id());
+                    placeableIds.add(customItem.id());
                 }
             }
         }
-        var relevantCustomIds = new HashSet<Key>(sneakPlaceableIds);
+        var relevantCustomIds = new HashSet<Key>(placeableIds);
         for (String id : result.keySet()) {
             relevantCustomIds.add(Key.of(id));
         }
@@ -183,7 +183,7 @@ public final class DrinkTooltips implements NetworkItemProcessor, Listener, Auto
             }
         }
         var categoryIconNames = collectCategoryIconNames(relevantCustomIds);
-        if (!closed) snapshot = new Snapshot(result, relevantCustomIds, sneakPlaceableIds, categoryIconNames, details, vanillaBottles);
+        if (!closed) snapshot = new Snapshot(result, relevantCustomIds, placeableIds, categoryIconNames, details, vanillaBottles);
     }
 
     private static Map<Key, Set<JsonElement>> collectCategoryIconNames(Set<Key> relevantCustomIds) {
@@ -345,7 +345,7 @@ public final class DrinkTooltips implements NetworkItemProcessor, Listener, Auto
         try {
             if (!item.isCustomItem()) {
                 if (!isVanillaBottleEnabled(view, itemKey.asString(), item)) return false;
-                var json = DrinkLore.appendSneakPlaceable(item.loreJson().orElseGet(JsonArray::new));
+                var json = DrinkLore.appendPlaceable(item.loreJson().orElseGet(JsonArray::new));
                 if (json == null || closed || snapshot != view) return false;
                 if (networkData != null) networkData.saveComponent(DataComponentKeys.LORE);
                 context.setItem(item.copy().loreJson(json));
@@ -355,8 +355,8 @@ public final class DrinkTooltips implements NetworkItemProcessor, Listener, Auto
             if (isUiIcon(view, itemKey, item)) return false;
             String id = itemKey.asString();
             var definition = view.definitions.get(id);
-            boolean sneakPlaceable = view.sneakPlaceableIds.contains(itemKey);
-            if (definition == null && !sneakPlaceable) return false;
+            boolean placeable = view.placeableIds.contains(itemKey);
+            if (definition == null && !placeable) return false;
             JsonArray current = item.loreJson().orElseGet(JsonArray::new);
             JsonArray json = null;
             if (definition != null) {
@@ -401,8 +401,8 @@ public final class DrinkTooltips implements NetworkItemProcessor, Listener, Auto
                     }
                 }
             }
-            if (sneakPlaceable) {
-                JsonArray withHint = DrinkLore.appendSneakPlaceable(json != null ? json : current);
+            if (placeable) {
+                JsonArray withHint = DrinkLore.appendPlaceable(json != null ? json : current);
                 if (withHint != null) {
                     json = withHint;
                 }

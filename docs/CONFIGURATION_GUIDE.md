@@ -92,7 +92,7 @@ pressing-tub-drop-contents-on-non-juiceable: true
 # 龙头接在熔岩源上方时是否允许无限接取熔岩
 infinite-lava-from-tap: true
 
-# 原版瓶子潜行放置开关（开启后会同步在物品 Tooltip 附加「潜行右键可放置」提示）
+# 原版瓶子放置开关（开启后在物品 Tooltip 附加「可放置」提示）
 vanilla-bottle-placement:
   water_bottle: true
   potion_bottle: true
@@ -248,7 +248,7 @@ plugins/CraftEngine/resources/kaleidoscope_tavern/
 | 方块 / 物品 | 行为 Key | 当前状态属性 | 关键参数与说明 |
 | --- | --- | --- | --- |
 | 🍾 **饮品方块**（47 种：瓶装酒、鸡尾酒、原版瓶） | 方块：`kaleidoscope_tavern:drink`；物品：`kaleidoscope_tavern:drink` | 默认配置 `waterlogged`(bool)；**`DrinkBehavior` / `DrinkFacing` 同时原生兼容自定义包保留 `facing` + `waterlogged` 状态属性**（省略 `facing` 时由 BlockEntity NBT `drink_facing` 持久化朝向） | 方块参数：`max_count`（`1..4`：鸡尾酒与原版瓶 `1`，宽瓶 `brandy`/`carignan`/`sunset_glow` 为 **`3`**，其余 22 种瓶装酒为 **`4`**）、`bottled`（bool，是否支持多瓶摆放与酒柜收纳）、`stored_item`（原版瓶映射物品 ID）、`populate_default`（默认填充）。物品参数：`block`、`drinkable`（bool）。支持投射物击碎（可由 `DrinkShatterHandler` 接管）与 `DrinkWaterPolicy`。 |
-| 🔥 **燃烧瓶** `molotov` | 饮品方块 + `MolotovListener` / `MolotovManager` | `waterlogged`（潜行可摆放） | 右键蓄力 `>= 10 ticks`（`MolotovRules.canThrow`）即可投掷，命中后在 ±3 格半径内按 `MolotovRules` 概率散布火焰并遵守领地保护判定。 |
+| 🔥 **燃烧瓶** `molotov` | 饮品方块 + `MolotovListener` / `MolotovManager` | `waterlogged`（右键方块摆放） | 对空气右键蓄力 `>= 10 ticks`（`MolotovRules.canThrow`）即可投掷，命中后在 ±3 格半径内按 `MolotovRules` 概率散布火焰并遵守领地保护判定。 |
 
 ### 3. 储酒家具、座椅、照明与装饰
 
@@ -342,7 +342,7 @@ kaleidoscope_tavern:cabinet_items:
 - CE 创造栏、物品浏览器、管理员发放及其他直接按 ID 新建物品的接口都使用 `item/items.yml` 中的物品模板。与原版创造栏一致，23 款基酒和醋在 `data.pdc` 中设置 `kaleidoscope_tavern:brew_level: 6`；醋不是调酒原料。自定义奖励若需其他品质，请显式设置。酒桶出酒时写入实际批次品质，雪克杯默认仍要求基酒达到 4 级。
 - 升级不会重写背包或容器中的旧酒。旧版直接领取且没有品质的酒仍按未发酵处理，请重新领取。若自定义过物品配置，请合并上述 PDC 字段，勿覆盖原有自定义数据。
 - 自动读取 `kaleidoscope_tavern:effects` 对应品质的效果列表并渲染时长与属性加成（支持通过 `TooltipBonusProvider` 注入扩展效果属性行）；对招牌鸡尾酒（`signature_cocktail`）按存储的原料/效果动态计算并缓存。
-- 对所有可饮用且可潜行放置的酒品及启用了 `vanilla-bottle-placement` 的原版瓶子自动追加「潜行右键可放置」提示。
+- 对可摆放的饮品及启用了 `vanilla-bottle-placement` 的原版瓶子追加「可放置」提示。右键有效方块即可摆放，右键空气饮用或使用；容器、设备和同类堆叠优先。
 
 ### 4. 内置 12 种酒馆状态效果（`TavernEffects` & `effect/food_effects.yml`）
 

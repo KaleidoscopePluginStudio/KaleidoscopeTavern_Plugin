@@ -19,8 +19,8 @@ import java.util.function.Function;
 final class DrinkLore {
     private static final GsonComponentSerializer JSON = GsonComponentSerializer.gson();
     private static final int LIMIT = 256;
-    private static final JsonElement SNEAK_PLACEABLE = JSON.serializeToTree(
-            Component.translatable(PlacementTooltips.KEY_PLACEABLE_SNEAK)
+    private static final JsonElement PLACEABLE = JSON.serializeToTree(
+            Component.translatable(PlacementTooltips.KEY_PLACEABLE)
                     .color(NamedTextColor.DARK_GRAY)
                     .decoration(TextDecoration.ITALIC, true));
     record Details(boolean harmful, boolean instant, List<EffectTooltipText.Bonus> bonuses) { }
@@ -147,36 +147,30 @@ final class DrinkLore {
         return json;
     }
 
-    /** Appends the unified sneak-placeable hint once when absent and within the lore line limit. */
-    static JsonArray appendSneakPlaceable(JsonArray current) {
-        if (current.size() >= LIMIT) return null;
-        for (int i = 0; i < current.size(); i++) {
-            JsonElement line = current.get(i);
-            if (same(SNEAK_PLACEABLE, line) || containsTranslation(line, PlacementTooltips.KEY_PLACEABLE_SNEAK)) {
-                return null;
-            }
-        }
+    /** Older packs may wrap the legacy key in MiniMessage siblings. Keep their formatting. */
+    static JsonArray appendPlaceable(JsonArray current) {
+        if (current.size() >= LIMIT || containsPlacementHint(current)) return null;
         var json = new JsonArray(current.size() + 1);
         for (int i = 0; i < current.size(); i++) json.add(current.get(i));
-        json.add(SNEAK_PLACEABLE);
+        json.add(PLACEABLE);
         return json;
     }
 
-    static boolean containsTranslation(JsonElement element, String key) {
+    private static boolean containsPlacementHint(JsonElement element) {
         if (element == null) return false;
         if (element.isJsonObject()) {
             JsonObject object = element.getAsJsonObject();
             JsonElement translate = object.get("translate");
-            if (translate != null && translate.isJsonPrimitive() && key.equals(translate.getAsString())) {
-                return true;
+            if (translate != null && translate.isJsonPrimitive()) {
+                String key = translate.getAsString();
+                if (PlacementTooltips.KEY_PLACEABLE.equals(key) || PlacementTooltips.KEY_PLACEABLE_SNEAK.equals(key)) return true;
             }
-            if (containsTranslation(object.get("extra"), key)) return true;
-            return containsTranslation(object.get("with"), key);
+            return containsPlacementHint(object.get("extra")) || containsPlacementHint(object.get("with"));
         }
         if (element.isJsonArray()) {
             JsonArray array = element.getAsJsonArray();
             for (int i = 0; i < array.size(); i++) {
-                if (containsTranslation(array.get(i), key)) return true;
+                if (containsPlacementHint(array.get(i))) return true;
             }
         }
         return false;

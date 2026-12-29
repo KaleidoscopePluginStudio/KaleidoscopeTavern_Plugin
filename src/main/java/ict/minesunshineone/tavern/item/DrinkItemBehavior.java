@@ -24,7 +24,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
-/** Empty containers place normally; filled drinks place while sneaking and otherwise remain drinkable. */
+/** CE dispatches block interactions first. Air use stays with the item’s native consumable component. */
 public final class DrinkItemBehavior extends BlockItemBehavior {
     private final boolean drinkable;
     public DrinkItemBehavior(Key block, boolean drinkable) { super(block); this.drinkable = drinkable; }
@@ -74,13 +74,10 @@ public final class DrinkItemBehavior extends BlockItemBehavior {
         if (context.getPlayer() != null && !Bukkit.isOwnedByCurrentRegion((Player) context.getPlayer().platformPlayer())) {
             return InteractionResult.FAIL;
         }
-        if (!drinkable || context.getPlayer() == null || context.isSecondaryUseActive()) {
-            if (!owned(context, context.getClickedPos())) return InteractionResult.FAIL;
-            return super.useOnBlock(context);
-        }
-        Player player = (Player) context.getPlayer().platformPlayer();
-        player.startUsingItem(context.getHand() == InteractionHand.MAIN_HAND ? EquipmentSlot.HAND : EquipmentSlot.OFF_HAND);
-        return InteractionResult.SUCCESS_AND_CANCEL;
+        if (!owned(context, context.getClickedPos())) return InteractionResult.FAIL;
+        var result = super.useOnBlock(context);
+        // Do not start consuming the remaining stack after CE has already placed one.
+        return result.success() ? InteractionResult.SUCCESS_AND_CANCEL : result;
     }
 
     @Override public InteractionResult place(BlockPlaceContext context) {

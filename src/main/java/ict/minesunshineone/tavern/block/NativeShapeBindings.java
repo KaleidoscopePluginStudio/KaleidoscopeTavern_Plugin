@@ -4,7 +4,10 @@ import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import net.kaleidoscope.lib.block.ClientShapes;
 import net.kaleidoscope.lib.block.ShapeStateCache;
+import net.momirealms.craftengine.core.block.ImmutableBlockState;
+import net.momirealms.craftengine.core.block.entity.BlockEntity;
 import net.momirealms.craftengine.core.block.BlockShape;
 import net.momirealms.craftengine.core.block.DelegatingBlock;
 import net.momirealms.craftengine.proxy.minecraft.world.level.block.state.BlockBehaviourProxy;
@@ -37,7 +40,7 @@ public final class NativeShapeBindings implements AutoCloseable {
         @Override public Object getSupportShape(Object block, Object state, Object level, Object pos) { return collision; }
     }
 
-    private static final class Binding implements BlockShape {
+    private static final class Binding implements BlockShape, ClientShapes.Variants {
         final DelegatingBlock owner;
         final BlockShape previous;
         final boolean previousCollision;
@@ -50,6 +53,18 @@ public final class NativeShapeBindings implements AutoCloseable {
             this.previousCollision = previousCollision;
         }
 
+        private ClientShapes.Variants variants(ImmutableBlockState state) {
+            var shape = shapes.getOrDefault(state.customBlockState().minecraftState(), previous);
+            return shape instanceof ClientShapes.Variants variants ? variants : null;
+        }
+        @Override public List<Object> shapes(ImmutableBlockState state) {
+            var variants = variants(state);
+            return variants == null ? List.of() : variants.shapes(state);
+        }
+        @Override public Object current(BlockEntity entity) {
+            var variants = variants(entity.blockState);
+            return variants == null ? null : variants.current(entity);
+        }
         @Override public Object getShape(Object block, Object state, Object level, Object pos, Object context) {
             return shapes.getOrDefault(state, previous).getShape(block, state, level, pos, context);
         }
@@ -73,7 +88,11 @@ public final class NativeShapeBindings implements AutoCloseable {
                 installed.add(binding);
                 binding.owner.shapeDelegate().bindValue(binding);
                 access.collision(binding.owner, binding.collision);
-                binding.shapes.keySet().forEach(access::rebuild);
+                binding.shapes.forEach((state, shape) -> {
+                    access.rebuild(state);
+                    // A compact state's geometry is per position, not the cache's empty-world sample.
+                    if (shape instanceof ClientShapes.Variants) BlockBehaviourProxy.BlockStateBaseProxy.INSTANCE.setCache(state, null);
+                });
             }
             pending.clear();
         } catch (RuntimeException | Error failure) {

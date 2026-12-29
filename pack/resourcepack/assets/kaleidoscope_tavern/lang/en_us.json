@@ -286,7 +286,6 @@
   "kaleidoscope_tavern.ponder.tag.brewing": "Brewing",
   "kaleidoscope_tavern.ponder.tag.brewing.description": "Everything you need to know to start brewing from scratch.",
   "tooltip.kaleidoscopecookery.placeable": "Placeable",
-  "tooltip.kaleidoscopecookery.placeable_sneak": "[Sneak + Right-click] Place",
   "tooltip.kaleidoscope_tavern.molotov.throw": "Hold right-click in the air for at least 0.5s, release to throw",
   "tooltip.kaleidoscope_tavern.molotov.ignite": "Ignites when hit by a projectile",
   "tooltip.kaleidoscope_tavern.label.collection_format": "%s · %s",

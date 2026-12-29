@@ -369,8 +369,17 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
         super.onEnable();
         if (!isEnabled()) return;
         ict.minesunshineone.tavern.crop.GrapeShapes.registerCrops(this);
-        manage(net.kaleidoscope.lib.block.ClientShapes.instance().register(this,
+        var clientShapes = net.kaleidoscope.lib.block.ClientShapes.instance();
+        manage(clientShapes.registerBlock(this, TavernIds.SHAKER));
+        manage(clientShapes.register(this,
+                ict.minesunshineone.tavern.block.behavior.StringLightsBehavior.class,
+                ict.minesunshineone.tavern.block.behavior.BarCabinetBehavior.class,
                 PressingTubBehavior.class,
+                DrinkBehavior.class,
+                BarrelBehavior.class,
+                ict.minesunshineone.tavern.block.behavior.GlasswareHolderBehavior.class,
+                ict.minesunshineone.tavern.block.behavior.BottleRackBehavior.class,
+                ict.minesunshineone.tavern.block.behavior.IncenseBehavior.class,
                 ict.minesunshineone.tavern.block.behavior.StoolBehavior.class,
                 ict.minesunshineone.tavern.block.behavior.SofaBehavior.class,
                 ict.minesunshineone.tavern.block.behavior.TableBehavior.class,
