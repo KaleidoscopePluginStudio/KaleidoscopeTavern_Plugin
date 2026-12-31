@@ -1,0 +1,13 @@
+{
+  "name": {
+    "en": "Kaleidoscope Tavern",
+    "zh-Hans": "森罗物语：酒馆"
+  },
+  "author": "Kaleidoscope Plugin Studio",
+  "description": {
+    "en": "Grape growing, barrel brewing, cocktails, and tavern decor for CE.",
+    "zh-Hans": "将森罗物语：酒馆的葡萄酿酒、花式调酒与酒馆家具移植至服务端。"
+  },
+  "accent": "#8b3a62",
+  "qq": "713747443"
+}
