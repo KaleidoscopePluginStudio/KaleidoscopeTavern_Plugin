@@ -62,6 +62,7 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockDamageAbortEvent;
 import org.bukkit.event.block.BlockDamageEvent;
+import org.bukkit.event.player.PlayerAnimationEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
@@ -498,6 +499,15 @@ public final class StringLightMining implements Listener, AutoCloseable {
             } else {
                 use.state.acknowledge();
             }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void swing(PlayerAnimationEvent event) {
+        var viewer = viewers.get(event.getPlayer().getUniqueId());
+        var use = viewer == null ? null : viewer.use;
+        if (use != null) {
+            use.state.swing(use.world.getGameTime());
         }
     }
 
