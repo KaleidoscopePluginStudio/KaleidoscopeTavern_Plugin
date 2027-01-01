@@ -78,7 +78,8 @@ public final class StorageBlockShapes implements Listener,AutoCloseable {
         return new Shape(directions.get(Direction.NORTH),Map.copyOf(directions),ShapesProxy.INSTANCE.create(AABBProxy.INSTANCE.newInstance(0,0,0,0,0,0)));
     }
     // The root occupies the bottom centre. The other 26 cells share a single raw state;
-    // only the two outer columns perpendicular to the barrel axis are recessed by 4 pixels.
+    // retain the 4px recessed selection faces, but never let movement depend on whether
+    // the root chunk or client shape grant is available. Every carrier is a full barrier.
     private static BlockShape barrelParts() {
         var boxes = List.of(box(0, 0, 16, 16), box(4, 0, 16, 16), box(0, 0, 12, 16),
                 box(0, 4, 16, 16), box(0, 0, 16, 12));
@@ -96,7 +97,7 @@ public final class StorageBlockShapes implements Listener,AutoCloseable {
             }
             int dz = entity.pos.z() - root.z();
             return boxes.get(dz < 0 ? 3 : dz > 0 ? 4 : 0);
-        });
+        }, boxes.getFirst());
     }
     private static Object box(double x, double z, double maxX, double maxZ) {
         return ShapesProxy.INSTANCE.create(AABBProxy.INSTANCE.newInstance(x / 16, 0, z / 16, maxX / 16, 1, maxZ / 16));

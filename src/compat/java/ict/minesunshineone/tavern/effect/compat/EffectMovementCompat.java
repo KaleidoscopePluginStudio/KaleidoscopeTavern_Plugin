@@ -1,5 +1,6 @@
 package ict.minesunshineone.tavern.effect.compat;
 
+import net.kaleidoscope.lib.compat.PacketTransport;
 import ict.minesunshineone.tavern.effect.MovementRules;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
@@ -81,8 +82,8 @@ final class EffectMovementCompat {
     }
 
     static void sendEntityMotion(Player player, int entityId, MovementRules.Motion velocity) {
-        BukkitAdaptor.adapt(player).sendPacket(
-                new ClientboundSetEntityMotionPacket(entityId, new Vec3(velocity.x(), velocity.y(), velocity.z())), false);
+        PacketTransport.send(BukkitAdaptor.adapt(player),
+                new ClientboundSetEntityMotionPacket(entityId, new Vec3(velocity.x(), velocity.y(), velocity.z())));
     }
 
     private static MethodHandle unreflectJumpPower(Method method) {

@@ -1,5 +1,6 @@
 package ict.minesunshineone.tavern.item;
 
+import net.kaleidoscope.lib.compat.PacketTransport;
 import ict.minesunshineone.tavern.block.entity.StringLightsController;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import ict.minesunshineone.tavern.recipe.StringLightRules;
@@ -692,7 +693,7 @@ public final class StringLightMining implements Listener, AutoCloseable {
             Player player = viewer.player;
             if (!player.isOnline() || player.getWorld() != use.world || !Bukkit.isOwnedByCurrentRegion(use.anchor)
                     || !use.world.isChunkLoaded(x, z) || !player.isChunkSent(org.bukkit.Chunk.getChunkKey(x, z))) return;
-            viewer.user.sendPacket(packets.lighting(use.anchor), false);
+            PacketTransport.send(viewer.user, packets.lighting(use.anchor));
         }, 2L);
     }
 

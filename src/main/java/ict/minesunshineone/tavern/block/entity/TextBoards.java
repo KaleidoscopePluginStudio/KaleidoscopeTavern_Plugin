@@ -1,6 +1,8 @@
 package ict.minesunshineone.tavern.block.entity;
 
 import net.kaleidoscope.lib.item.Items;
+import net.kaleidoscope.lib.ui.input.SignTextPrompt;
+import java.util.function.BiConsumer;
 import net.kaleidoscope.lib.util.PreparedPlayerOutput;
 import ict.minesunshineone.tavern.block.BlockCompatBridge;
 import ict.minesunshineone.tavern.block.entity.render.*;
@@ -128,7 +130,11 @@ public final class TextBoards implements AutoCloseable {
                 else if(held.getType()==Material.HONEYCOMB)next=data.wax();
                 if(!next.equals(data)){output=output();sound=material.endsWith("_DYE")?"minecraft:item.dye.use":held.getType()==Material.GLOW_INK_SAC?"minecraft:item.glow_ink_sac.use":held.getType()==Material.INK_SAC?"minecraft:item.ink_sac.use":"minecraft:item.honeycomb.wax_on";}
             }
-            if(output==null){if(style!=null&&!style.equals(itemId()))return InteractionResult.FAIL;edit(player);return InteractionResult.SUCCESS_AND_CANCEL;}
+            if (output == null) {
+                if (style != null && !style.equals(itemId())) return InteractionResult.FAIL;
+                edit(player, held.getType() == Material.FEATHER && "minecraft:feather".equals(Items.id(held)));
+                return InteractionResult.SUCCESS_AND_CANCEL;
+            }
             long version=revision;BoardTextData changed=next;Item result=output;boolean wax=!data.waxed()&&next.waxed();String effect=sound;
             busy=true;try{
                 ItemStack remaining=player.getGameMode()==GameMode.CREATIVE?held:held.asQuantity(held.getAmount()-1);
@@ -138,10 +144,26 @@ public final class TextBoards implements AutoCloseable {
         }
         public InteractionResult interactBlock(Player player,EquipmentSlot hand){return permitted(player)?interact(player,hand):InteractionResult.FAIL;}
         private void sound(Player player,String sound){location().getWorld().playSound(location(),sound,SoundCategory.BLOCKS,1,1);}
-        private void edit(Player player){
-            long version=revision,generation=plugin.contentGeneration(),activation=plugin.activation();int limit=maximum();
-            BlockCompatBridge.INSTANCE.openBoardEditor(player,sandwich,data.text(),data.alignment(),limit,(value,alignment)->
-                player.getScheduler().run(plugin,task->{if(!active()||plugin.contentGeneration()!=generation||plugin.activation()!=activation||revision!=version||data.waxed()||!permitted(player)||busy||revision!=version||data.waxed())return;Item item=output();if(item!=null)apply(data.edit(value,alignment,limit),item);},null));
+        private void edit(Player player, boolean quick) {
+            long version = revision, generation = plugin.contentGeneration(), activation = plugin.activation();
+            int limit = maximum();
+            BoardTextData initial = data;
+            BiConsumer<String, BoardTextData.Alignment> save = (value, alignment) ->
+                    player.getScheduler().run(plugin, task -> {
+                        if (!active() || plugin.contentGeneration() != generation || plugin.activation() != activation
+                                || revision != version || data.waxed() || !permitted(player) || busy
+                                || revision != version || data.waxed() || maximum() != limit) return;
+                        if (!sandwich && plugin.chalkboards().textAnchor(furniture) != furniture) return;
+                        if (value.length() > limit) {
+                            player.sendActionBar(net.kyori.adventure.text.Component.text("文字过长，最多 " + limit + " 个字符"));
+                            return;
+                        }
+                        Item item = output();
+                        if (item != null) apply(data.edit(value, alignment, limit), item);
+                    }, null);
+            if (quick && SignTextPrompt.tryOpen(plugin, player, initial.text(),
+                    value -> save.accept(value, initial.alignment()))) return;
+            BlockCompatBridge.INSTANCE.openBoardEditor(player, sandwich, initial.text(), initial.alignment(), limit, save);
         }
     }
     public static final class Drops extends SingleItemLootEntryContainer {

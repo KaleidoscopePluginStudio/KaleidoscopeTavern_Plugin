@@ -10,10 +10,14 @@ import net.momirealms.craftengine.core.block.ImmutableBlockState;
 import net.momirealms.craftengine.core.block.entity.BlockEntity;
 import net.momirealms.craftengine.proxy.minecraft.world.level.LevelProxy;
 
-/** Same finite geometry for collision, support, targeting and nearby client prediction.
- * Shape queries must never load a chunk or create a controller. */
-record ControllerShape<T>(Class<T> type, List<Object> variants, Function<T, Object> select)
+/** Finite per-position outlines, optionally with a single stable physical shape. */
+record ControllerShape<T>(Class<T> type, List<Object> variants, Function<T, Object> select, Object fixedCollision)
         implements BlockShape, ClientShapes.Variants {
+    ControllerShape(Class<T> type, List<Object> variants, Function<T, Object> select) {
+        this(type, variants, select, null);
+    }
+
+    @Override public Object collision(Object outline) { return fixedCollision != null ? fixedCollision : outline; }
     @Override public List<Object> shapes(ImmutableBlockState state) { return variants; }
     @Override public Object current(BlockEntity entity) { return resolve(entity.controller.get(type, 0)); }
 
@@ -27,6 +31,10 @@ record ControllerShape<T>(Class<T> type, List<Object> variants, Function<T, Obje
     }
 
     @Override public Object getShape(Object block, Object state, Object level, Object pos, Object context) { return shape(level, pos); }
-    @Override public Object getCollisionShape(Object block, Object state, Object level, Object pos, Object context) { return shape(level, pos); }
-    @Override public Object getSupportShape(Object block, Object state, Object level, Object pos) { return shape(level, pos); }
+    @Override public Object getCollisionShape(Object block, Object state, Object level, Object pos, Object context) {
+        return fixedCollision != null ? fixedCollision : shape(level, pos);
+    }
+    @Override public Object getSupportShape(Object block, Object state, Object level, Object pos) {
+        return getCollisionShape(block, state, level, pos, null);
+    }
 }

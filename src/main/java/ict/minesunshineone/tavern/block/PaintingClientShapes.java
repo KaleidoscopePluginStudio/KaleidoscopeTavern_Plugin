@@ -1,5 +1,6 @@
 package ict.minesunshineone.tavern.block;
 
+import net.kaleidoscope.lib.compat.PacketTransport;
 import ict.minesunshineone.tavern.block.behavior.PaintingBlockBehavior;
 import io.netty.buffer.Unpooled;
 import net.kaleidoscope.lib.compat.IdentifierCompat;
@@ -168,8 +169,8 @@ public final class PaintingClientShapes implements Listener, AutoCloseable {
     }
 
     private static void send(BukkitServerPlayer user, int mask) {
-        user.sendPacket(customPayload(STATUS, new byte[]{(byte) mask}), false);
-        user.sendPacket(customPayload(LEGACY, new byte[]{(byte) (mask & 1)}), false);
+        PacketTransport.send(user, customPayload(STATUS, new byte[]{(byte) mask}));
+        PacketTransport.send(user, customPayload(LEGACY, new byte[]{(byte) (mask & 1)}));
     }
 
     private static Object customPayload(Object channel, byte[] bytes) {

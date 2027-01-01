@@ -61,6 +61,10 @@ public final class NativeShapeBindings implements AutoCloseable {
             var variants = variants(state);
             return variants == null ? List.of() : variants.shapes(state);
         }
+        @Override public Object collision(ImmutableBlockState state, Object outline) {
+            var variants = variants(state);
+            return variants == null ? outline : variants.collision(state, outline);
+        }
         @Override public Object current(BlockEntity entity) {
             var variants = variants(entity.blockState);
             return variants == null ? null : variants.current(entity);
