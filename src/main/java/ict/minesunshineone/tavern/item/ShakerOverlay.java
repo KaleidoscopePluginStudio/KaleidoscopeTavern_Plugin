@@ -83,12 +83,16 @@ public final class ShakerOverlay implements AutoCloseable {
     private Component target(Player player){
         double blocks=player.getAttribute(TavernAttributes.BLOCK_INTERACTION_RANGE).getValue(),entities=player.getAttribute(TavernAttributes.ENTITY_INTERACTION_RANGE).getValue(),range=Math.max(blocks,entities);
         if(!Double.isFinite(range)||range<=0||range>64||blocks<=0)return null;
-        var eye=player.getEyeLocation();var direction=eye.getDirection();var end=eye.clone().add(direction.clone().multiply(range));var world=player.getWorld();
-        int minX=(int)Math.floor(Math.min(eye.getX(),end.getX())-1)>>4,maxX=(int)Math.floor(Math.max(eye.getX(),end.getX())+1)>>4,minZ=(int)Math.floor(Math.min(eye.getZ(),end.getZ())-1)>>4,maxZ=(int)Math.floor(Math.max(eye.getZ(),end.getZ())+1)>>4;
+        var world=player.getWorld();
+        double px=player.getX(),pz=player.getZ();
+        if(!ShakerController.hasInRange(world,((int)Math.floor(px-range-1))>>4,((int)Math.floor(px+range+1))>>4,((int)Math.floor(pz-range-1))>>4,((int)Math.floor(pz+range+1))>>4))return null;
+        var eye=player.getEyeLocation();var direction=eye.getDirection();
+        double endX=eye.getX()+direction.getX()*range,endZ=eye.getZ()+direction.getZ()*range;
+        int minX=(int)Math.floor(Math.min(eye.getX(),endX)-1)>>4,maxX=(int)Math.floor(Math.max(eye.getX(),endX)+1)>>4,minZ=(int)Math.floor(Math.min(eye.getZ(),endZ)-1)>>4,maxZ=(int)Math.floor(Math.max(eye.getZ(),endZ)+1)>>4;
         if(!ShakerController.hasInRange(world,minX,maxX,minZ,maxZ))return null;
-        if (!BlockHudAccess.ownedSearchArea(world, Math.min(eye.getX(), end.getX()) - 1,
-                Math.min(eye.getZ(), end.getZ()) - 1, Math.max(eye.getX(), end.getX()) + 1,
-                Math.max(eye.getZ(), end.getZ()) + 1)) return null;
+        if (!BlockHudAccess.ownedSearchArea(world, Math.min(eye.getX(), endX) - 1,
+                Math.min(eye.getZ(), endZ) - 1, Math.max(eye.getX(), endX) + 1,
+                Math.max(eye.getZ(), endZ) + 1)) return null;
         var hit = world.rayTraceBlocks(eye, direction, blocks, FluidCollisionMode.NEVER, false);
         if (hit == null || hit.getHitBlock() == null) return null;
         var block = hit.getHitBlock();

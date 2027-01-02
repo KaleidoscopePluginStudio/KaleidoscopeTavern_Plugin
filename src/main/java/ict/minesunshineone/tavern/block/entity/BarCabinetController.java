@@ -54,19 +54,15 @@ public final class BarCabinetController extends BlockEntityController {
         super(entity);this.plugin=plugin;this.profile=profile;this.comparator=comparator;contents=new BarCabinetContents(plugin,entity.pos,profile);
         container=CraftEngine.instance().platform().createContainer(new Container());inventory=CraftInventoryProxy.INSTANCE.newInstance(container);
     }
-    private org.bukkit.World world(){return (org.bukkit.World)blockEntity.world.world().platformWorld();}
-    private Location location(){return new Location(world(),blockEntity.pos.x()+.5,blockEntity.pos.y()+.5,blockEntity.pos.z()+.5);}
-    private boolean valid(){return !destroyed&&plugin.cabinetItems().active()&&blockEntity.world!=null&&blockEntity.isValid()&&world().isChunkLoaded(blockEntity.pos.x()>>4,blockEntity.pos.z()>>4)&&Bukkit.isOwnedByCurrentRegion(world(),blockEntity.pos.x()>>4,blockEntity.pos.z()>>4)&&blockEntity.world.getBlockEntityAtIfLoaded(blockEntity.pos,false)==blockEntity&&blockEntity.world.getBlockStateAtIfLoaded(blockEntity.pos)==blockEntity.blockState;}
+    private org.bukkit.World world(){return StorageControllerSupport.world(blockEntity);}
+    private Location location(){return StorageControllerSupport.center(blockEntity);}
+    private boolean valid(){return plugin.cabinetItems().active()&&StorageControllerSupport.isEntityLive(blockEntity,destroyed);}
     public boolean owned(){return !busy&&valid();}
     public Object container(){return owned()?container:null;}
     public int signal(){return BarCabinetRules.signal(!items[0].isEmpty(),!items[1].isEmpty(),wide);}
     public int capacity(){return wide?1:2;}
-    public List<ItemStack> storedItems(){
-        List<ItemStack> result=new ArrayList<>(2);
-        for(ItemStack item:items)if(!item.isEmpty())result.add(copy(item));
-        return result;
-    }
-    private static ItemStack copy(ItemStack item){return item.isEmpty()?ItemStack.empty():ItemStackUtils.ensureCraftItemStack(item.clone());}
+    public List<ItemStack> storedItems(){return StorageControllerSupport.storedItems(items);}
+    private static ItemStack copy(ItemStack item){return StorageControllerSupport.copy(item);}
     private void changed(){dirty=true;revision++;if(items[0].isEmpty())wide=false;if(blockEntity.world!=null)blockEntity.world.blockEntityChanged(blockEntity.pos);if(!busy)sync();}
     private void slot(int slot,ItemStack value){items[slot]=copy(value);epochs[slot]++;removed[slot]=null;admitted[slot]=null;changed();}
     private void slot(int slot,ItemStack value,boolean nextWide){items[slot]=copy(value);wide=nextWide;epochs[slot]++;removed[slot]=null;admitted[slot]=null;changed();}
@@ -77,7 +73,7 @@ public final class BarCabinetController extends BlockEntityController {
         if(insert&&held.asOne().serializeAsBytes().length>2_250_000)return false;
         int index=BarCabinetRules.target(insert,clickedLeft,!items[0].isEmpty(),!items[1].isEmpty(),wide,kind==CabinetItems.Kind.IRREGULAR);
         if(index<0)return false;
-        ItemStack before=copy(items[index]);boolean wasWide=wide;var snapshot=Arrays.stream(items).map(BarCabinetController::copy).toArray(ItemStack[]::new);
+        ItemStack before=copy(items[index]);boolean wasWide=wide;var snapshot=StorageControllerSupport.snapshot(items);
         var sourceWorld=blockEntity.world;var state=blockEntity.blockState;long serial=revision;Location origin=location();
         ItemStack result=insert?copy(player.getGameMode()==GameMode.CREATIVE?held:held.asQuantity(held.getAmount()-1)):copy(before);
         ItemStack stored=insert?copy(held.asOne()):ItemStack.empty();
@@ -104,24 +100,12 @@ public final class BarCabinetController extends BlockEntityController {
         }
     }
     private void scheduleRefresh() {
-        if (destroyed || blockEntity.world == null || !blockEntity.isValid()) {
-            LOADED.remove(this);
-            return;
-        }
-        org.bukkit.World w = world();
-        int cx = blockEntity.pos.x() >> 4;
-        int cz = blockEntity.pos.z() >> 4;
-        if (w.isChunkLoaded(cx, cz) && Bukkit.isOwnedByCurrentRegion(w, cx, cz)) {
-            dirty = true;
-            sync();
-        } else {
-            SafeScheduler.runRegion(plugin, w, cx, cz, () -> {
-                if (!destroyed && blockEntity.isValid()) {
-                    dirty = true;
-                    sync();
-                }
-            });
-        }
+        StorageControllerSupport.scheduleRefresh(plugin, blockEntity, destroyed, () -> LOADED.remove(this), () -> {
+            if (!destroyed && blockEntity.isValid()) {
+                dirty = true;
+                sync();
+            }
+        });
     }
     private void sync() {
         if(!dirty&&version==plugin.cabinetItems().version()&&contentVersion==plugin.contentGeneration())return;
@@ -156,18 +140,14 @@ public final class BarCabinetController extends BlockEntityController {
     }
     @Override public void saveCustomData(CompoundTag tag) {
         var data=new CompoundTag();data.putInt("version",1);data.putBoolean("wide",wide);
-        for(int index=0;index<2;index++)if(!items[index].isEmpty())data.putString("slot"+index,net.kaleidoscope.lib.item.Items.encodeBytes(items[index]));
+        StorageControllerSupport.saveSlots(data,items);
         tag.put("tavern_bar_cabinet",data);
     }
     @Override public void loadCustomData(CompoundTag tag) {
         if(busy)throw new IllegalStateException("Cannot replace cabinet inventory during an item transfer");
         var data=tag.getCompound("tavern_bar_cabinet");if(data==null)return;
         if(data.getInt("version",0)!=1)throw new IllegalArgumentException("Unknown bar cabinet data version");
-        var restored=new ItemStack[2];
-        for(int index=0;index<2;index++) {
-            String encoded=data.getString("slot"+index,"");
-            restored[index]=encoded.isEmpty()?ItemStack.empty():copy(net.kaleidoscope.lib.item.Items.decodeBytes(encoded));
-        }
+        var restored=StorageControllerSupport.loadSlots(data,2);
         System.arraycopy(restored,0,items,0,2);for(int index=0;index<2;index++){epochs[index]++;removed[index]=null;admitted[index]=null;}
         wide=data.getBoolean("wide",false)&&!items[0].isEmpty();dirty=true;if(LOADED.contains(this))sync();
     }

@@ -28,7 +28,7 @@ import ict.minesunshineone.tavern.recipe.BarrelFluids;
 import ict.minesunshineone.tavern.recipe.CocktailIngredients;
 import ict.minesunshineone.tavern.recipe.PressingRecipes;
 import ict.minesunshineone.tavern.block.behavior.PressingTubBehavior;
-import ict.minesunshineone.tavern.block.behavior.PressingTubEvents;
+import ict.minesunshineone.tavern.block.behavior.TavernBreakDropsListener;
 import ict.minesunshineone.tavern.block.dispenser.PressingTubDispenser;
 import ict.minesunshineone.tavern.block.behavior.TapBehavior;
 import ict.minesunshineone.tavern.recipe.TapSources;
@@ -67,7 +67,9 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
     private ict.minesunshineone.tavern.item.StringLightMining lightMining;
     private net.kaleidoscope.lib.block.NativeShapeUnload shapeUnload;
     private volatile BrewingSettings brewingSettings = BrewingSettings.DEFAULT;
+    private volatile boolean infiniteLavaFromTap = true;
     public BrewingSettings brewingSettings() { return brewingSettings; }
+    public boolean infiniteLavaFromTap() { return infiniteLavaFromTap; }
     private BarrelRecipes barrelRecipes;
     private BarrelFluids barrelFluids;
     private CocktailIngredients cocktailIngredients;
@@ -268,7 +270,7 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
         return java.util.List.of("barrel", "barrel_part", "pressing_tub", "bar_cabinet", "grape_crop");
     }
 
-    @Override protected int requiredLibApiLevel() { return 17; }
+    @Override protected int requiredLibApiLevel() { return 18; }
     @Override protected int bstatsPluginId() { return 36050; }
     @Override
     protected net.kaleidoscope.lib.plugin.KaleidoscopeUpdateChecker.ReleaseTarget updateCheckTarget() {
@@ -405,12 +407,12 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
         cabinetItems=new ict.minesunshineone.tavern.recipe.CabinetItems(this);registerManagedParser(cabinetItems);
         BlockBehaviors.register(Key.of("kaleidoscope_tavern:bar_cabinet"),(block,section)->new ict.minesunshineone.tavern.block.behavior.BarCabinetBehavior(block,this,section));
         BlockBehaviors.register(Key.of("kaleidoscope_tavern:cellar_cabinet"),(block,section)->new ict.minesunshineone.tavern.block.behavior.CellarCabinetBehavior(block,this,section));
-        circularRackParticles=new ict.minesunshineone.tavern.block.entity.CircularRackParticles(this);getServer().getPluginManager().registerEvents(circularRackParticles,this);
+        circularRackParticles=new ict.minesunshineone.tavern.block.entity.CircularRackParticles(this);
         BlockBehaviors.register(Key.of("kaleidoscope_tavern:bottle_rack"),(block,section)->new ict.minesunshineone.tavern.block.behavior.BottleRackBehavior(block,this,section));
         BlockBehaviors.register(Key.of("kaleidoscope_tavern:glassware_holder"),(block,section)->new ict.minesunshineone.tavern.block.behavior.GlasswareHolderBehavior(block,this));
         cabinetNative=new ict.minesunshineone.tavern.block.behavior.StorageBlockShapes();getServer().getPluginManager().registerEvents(cabinetNative,this);
         stoolSeats=new ict.minesunshineone.tavern.item.StoolSeats(this);getServer().getPluginManager().registerEvents(stoolSeats,this);
-        incenseParticles=new ict.minesunshineone.tavern.block.entity.IncenseParticles(this);getServer().getPluginManager().registerEvents(incenseParticles,this);
+        incenseParticles=new ict.minesunshineone.tavern.block.entity.IncenseParticles(this);
         ict.minesunshineone.tavern.block.entity.IncenseController.validate();
         BlockBehaviors.register(Key.of("kaleidoscope_tavern:stool"),(block,section)->new ict.minesunshineone.tavern.block.behavior.StoolBehavior(block,stoolSeats,section));
         BlockBehaviors.register(Key.of("kaleidoscope_tavern:sofa"),(block,section)->{var sofa=new ict.minesunshineone.tavern.block.behavior.SofaBehavior(block,stoolSeats,section);if(sofa.connectionUpdates()!=null)connectionUpdates.add(sofa.connectionUpdates());return sofa;});
@@ -465,7 +467,7 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
         getServer().getPluginManager().registerEvents(new VanillaBottleListener(this), this);
         bottleDispenser=new ict.minesunshineone.tavern.block.dispenser.BottleDispenser(this);
         registerBlockShape(TavernIds.PRESSING_TUB, PressingTubBehavior::boxes, true);
-        getServer().getPluginManager().registerEvents(new PressingTubEvents(), this);
+        getServer().getPluginManager().registerEvents(new TavernBreakDropsListener(), this);
         pressingTubDispenser = new PressingTubDispenser(this);
         effects = new TavernEffects(this);
         effects.start();
@@ -476,6 +478,7 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
         tapSources = new TapSources(this);
         registerManagedParser(barrelRecipes);
         registerManagedParser(barrelFluids);
+        manage(barrelFluids.shareStorage());
         net.kaleidoscope.lib.plugin.IntegrationStatus.register(this, "液体容器", barrelFluids::sharingStatus);
         net.kaleidoscope.lib.plugin.IntegrationStatus.register(this, "酿造", () -> "酒桶配方 " + barrelRecipes.all().size() + "，酒头接收器 " + tapSinks.size());
         registerManagedParser(cocktailIngredients);
@@ -595,6 +598,7 @@ public class KaleidoscopeTavernPlugin extends AddonPlugin {
         boolean barrels = barrelBrewingEnabled();
         boolean specialBottles = specialBottlesEnabled();
         super.reloadConfig();
+        infiniteLavaFromTap = getConfig().getBoolean("infinite-lava-from-tap", true);
         if (effects != null) effects.reloadReach();
         if (barrels != barrelBrewingEnabled() || specialBottles != specialBottlesEnabled()) {
             net.kaleidoscope.lib.recipe.RecipeHub.invalidateRecipes();

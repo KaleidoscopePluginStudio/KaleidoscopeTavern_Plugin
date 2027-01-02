@@ -1,6 +1,6 @@
 package ict.minesunshineone.tavern.worldgen;
 
-import ict.minesunshineone.tavern.compat.CompatLoader;
+import net.kaleidoscope.lib.compat.CompatLoader;
 import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.BooleanSupplier;

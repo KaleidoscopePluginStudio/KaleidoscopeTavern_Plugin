@@ -1,6 +1,7 @@
 package ict.minesunshineone.tavern.block.entity;
 import ict.minesunshineone.tavern.TavernIds;
 
+import net.kaleidoscope.lib.block.LoadedControllers;
 import net.kaleidoscope.lib.block.WorkstationController;
 import net.kaleidoscope.lib.plugin.AddonPlugin;
 import net.kaleidoscope.lib.item.Items;
@@ -30,12 +31,12 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import java.util.*;
 
-public final class BarrelController extends WorkstationController {
+public final class BarrelController extends WorkstationController implements net.kaleidoscope.lib.fluid.FluidPort {
     /** Legacy/default batch capacity; use capacity() for live barrels. */
     public static final int CAPACITY = 4000;
     private static final String FAILED_BATCH = "kaleidoscope_tavern:empty";
     private static final String VINEGAR = "kaleidoscope_tavern:vinegar";
-    private static final Set<BarrelController> LOADED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static final LoadedControllers<BarrelController> LOADED = new LoadedControllers<>();
     private final SleepingBlockEntityTicker<BarrelController> ticker =
             new SleepingBlockEntityTicker<>((level, pos, state, controller) -> controller.tick());
     private final BarrelFermentation brew = new BarrelFermentation();
@@ -60,10 +61,10 @@ public final class BarrelController extends WorkstationController {
     public BarrelController(BlockEntity entity, AddonPlugin plugin) { super(entity, plugin, "barrel"); contentsElement = new BarrelContentsElement(plugin, entity.pos); }
     public static void clearLoaded() { LOADED.clear(); }
     public static void wakeAll() {
-        for (BarrelController controller : LOADED) {
+        LOADED.onRegions(controller -> {
             controller.renderDirty = true;
             controller.ticker.wakeUp();
-        }
+        });
     }
     @Override public <C extends BlockEntityController> BlockEntityTicker<C> createBlockEntityTicker(CEWorld world, ImmutableBlockState state) {
         return createTickerHelper(ticker);
@@ -71,7 +72,7 @@ public final class BarrelController extends WorkstationController {
     @Override public boolean hasElement() { return true; }
     @Override public void gatherElements(java.util.function.Consumer<BlockEntityElement> consumer) { consumer.accept(contentsElement.display); }
     @Override protected void processChanged() { renderDirty = true; ticker.wakeUp(); }
-    @Override public void onLoad() { LOADED.add(this); contentsElement.display.activate(); renderDirty = true; ticker.wakeUp(); renderContents(); }
+    @Override public void onLoad() { LOADED.add(this, plugin); contentsElement.display.activate(); renderDirty = true; ticker.wakeUp(); renderContents(); }
     @Override public void onUnload() { LOADED.remove(this); contentsElement.display.deactivate(); }
     @Override public void preBlockStateChange(net.momirealms.craftengine.core.block.ImmutableBlockState state) { renderDirty = true; ticker.wakeUp(); }
     private void renderContents() {
@@ -100,8 +101,8 @@ public final class BarrelController extends WorkstationController {
             if (!viewer.isOnline() || viewer.getWorld() != world) {
                 continue;
             }
-            int px = viewer.getLocation().getBlockX() >> 4;
-            int pz = viewer.getLocation().getBlockZ() >> 4;
+            int px = ((int) Math.floor(viewer.getX())) >> 4;
+            int pz = ((int) Math.floor(viewer.getZ())) >> 4;
             if (Math.abs(px - cx) <= chunkRadius && Math.abs(pz - cz) <= chunkRadius) {
                 return true;
             }
@@ -115,6 +116,24 @@ public final class BarrelController extends WorkstationController {
     public boolean isBrewing() { return legacy ? (pending != null || (!outputs.isEmpty() && legacyQuality > 0)) : (!recoverInputs && brew.quality > 0 && !outputs.isEmpty()); }
     public boolean isRecoveringInputs() { return recoverInputs; }
     public int fluidAmount() { return fluidAmount; }
+    @Override public int amount() { return fluidAmount; }
+    private boolean portReady() {
+        return !destroyed && !delivering() && sourceOwned() && !legacy && !recoverInputs && brew.open
+                && brew.quality == 0 && inputs.isEmpty() && !CraftEngine.instance().isReloading();
+    }
+    @Override public boolean insertExact(String id, int volume, boolean simulate) {
+        if (!portReady() || volume != BUCKET) return false;
+        var mapping = tavern().barrelFluids().empty("minecraft:bucket", id, volume);
+        var batch = rules();
+        if (mapping == null || mapping.amount() != volume || !acceptsFluid(mapping, batch)) return false;
+        if (!simulate) { addFluid(mapping, batch); changed(); }
+        return true;
+    }
+    @Override public boolean extractExact(String id, int volume, boolean simulate) {
+        if (!portReady() || volume != BUCKET || volume > fluidAmount || !fluid.equals(id) || missingFluid()) return false;
+        if (!simulate) { fluidAmount -= volume; if (fluidAmount == 0) fluid = ""; changed(); }
+        return true;
+    }
     private BrewingSettings.Barrel rules() {
         return fluidAmount > 0 || brew.quality > 0 ? brew.rules : tavern().brewingSettings().barrel();
     }

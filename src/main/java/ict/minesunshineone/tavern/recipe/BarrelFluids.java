@@ -34,6 +34,35 @@ public final class BarrelFluids extends RetainingSectionParser {
     private Set<String> excluded = Set.of();
     private List<Container> local = List.of();
     private volatile View active;
+    private FluidContainers.Provider storage;
+
+    public synchronized AutoCloseable shareStorage() {
+        if (storage == null) storage = FluidContainers.registerStorage(plugin);
+        publishStorage();
+        return storage;
+    }
+
+    private void publishStorage() {
+        if (storage == null) return;
+        storage.replace(local.stream().filter(c -> c.fluid.startsWith("kaleidoscope_tavern:"))
+                .map(c -> new FluidContainers.Mapping(c.fluid, c.filled, c.empty, c.amount,
+                        switch (c.fluid) {
+                            case "kaleidoscope_tavern:grape_juice" -> "葡萄汁";
+                            case "kaleidoscope_tavern:ice_grape_juice" -> "冰葡萄汁";
+                            case "kaleidoscope_tavern:gold_grape_juice" -> "金葡萄汁";
+                            case "kaleidoscope_tavern:green_grape_juice" -> "青葡萄汁";
+                            case "kaleidoscope_tavern:sweet_berries_juice" -> "甜浆果汁";
+                            case "kaleidoscope_tavern:glow_berries_juice" -> "发光浆果汁";
+                            default -> c.fluid;
+                        }, switch (c.fluid) {
+                            case "kaleidoscope_tavern:ice_grape_juice" -> 0xBDA0E8;
+                            case "kaleidoscope_tavern:gold_grape_juice" -> 0xE7B949;
+                            case "kaleidoscope_tavern:green_grape_juice" -> 0xA4C44E;
+                            case "kaleidoscope_tavern:sweet_berries_juice" -> 0xB42F49;
+                            case "kaleidoscope_tavern:glow_berries_juice" -> 0xFF9A2D;
+                            default -> 0x833C91;
+                        })).toList());
+    }
 
     public BarrelFluids(AddonPlugin plugin) { this.plugin = plugin; }
     @Override public Key type() { return Key.of("kaleidoscope_tavern:barrel_fluids"); }
@@ -89,6 +118,7 @@ public final class BarrelFluids extends RetainingSectionParser {
         }
         // Missing items disable only that entry, not the other containers. Retry on every CE reload.
         local = accepted.stream().filter(value -> value.available(items)).toList();
+        publishStorage();
         active = merge(FluidContainers.shared());
         RecipeHub.invalidateRecipes();
     }

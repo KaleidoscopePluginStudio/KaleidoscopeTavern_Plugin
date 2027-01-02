@@ -17,24 +17,11 @@ import org.bukkit.*;
 import org.bukkit.entity.*;
 import org.bukkit.event.*;
 import org.bukkit.event.entity.*;
-import org.bukkit.event.block.BlockBreakEvent;
 import java.util.*;
 
 public final class DrinkEvents implements Listener {
     private final KaleidoscopeTavernPlugin plugin;
     public DrinkEvents(KaleidoscopeTavernPlugin plugin) { this.plugin = plugin; }
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void drops(BlockBreakEvent event) {
-        var block = event.getBlock();
-        var state = CraftEngineBlocks.getCustomBlockState(block);
-        if (state == null || state.behavior().getFirst(DrinkBehavior.class) == null) return;
-        var entity = BukkitAdaptor.adapt(block.getWorld()).storageWorld().getBlockEntityAtIfLoaded(new BlockPos(block.getX(), block.getY(), block.getZ()));
-        DrinkController controller = entity == null ? null : entity.controller.get(DrinkController.class, 0);
-        if (controller != null) {
-            if (!controller.pendingDelivery() && event.isDropItems() && event.getPlayer().getGameMode() != GameMode.CREATIVE) controller.allowDrops();
-            else controller.suppressDrops();
-        }
-    }
     public static void shatter(KaleidoscopeTavernPlugin plugin, Projectile projectile, org.bukkit.block.Block block) {
         if(!plugin.isEnabled()||!plugin.features().enabled("projectile-shatter")||!Bukkit.isOwnedByCurrentRegion(block.getLocation()))return;
         var state = CraftEngineBlocks.getCustomBlockState(block);

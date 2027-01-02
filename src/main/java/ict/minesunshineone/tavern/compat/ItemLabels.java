@@ -485,10 +485,7 @@ public final class ItemLabels implements Listener, AutoCloseable {
     static MappingNode copy(MappingNode node){var copy=new MappingNode(node.getTag(),new ArrayList<>(node.getValue()),node.getFlowStyle());copy.setBlockComments(node.getBlockComments());copy.setInLineComments(node.getInLineComments());copy.setEndComments(node.getEndComments());return copy;}
     static void put(MappingNode map,String name,Node value){var entries=map.getValue();for(int i=0;i<entries.size();i++)if(entries.get(i).getKeyNode() instanceof ScalarNode key&&key.getValue().equals(name)){entries.set(i,new NodeTuple(key,value));return;}entries.add(new NodeTuple(new ScalarNode(Tag.STR,name,null,null,DumperOptions.ScalarStyle.PLAIN),value));}
     private static void save(Path root,Path file,byte[] before,String value)throws IOException{
-        String hash;try{hash=HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(before)).substring(0,16);}catch(NoSuchAlgorithmException error){throw new IllegalStateException(error);}
-        Path backup=file.resolveSibling(file.getFileName()+".pre-item-labels-"+hash+".bak");if(Files.exists(backup)){if(!Arrays.equals(Files.readAllBytes(backup),before))throw new IOException("Conflicting item-label backup");}else Files.write(backup,before,StandardOpenOption.CREATE_NEW);
-        byte[] after=value.getBytes(StandardCharsets.UTF_8);
-        Path temp=Files.createTempFile(file.getParent(),"item-labels-",".tmp");try{Files.write(temp,after);if(!Arrays.equals(Files.readAllBytes(file),before))throw new IOException("Item configuration changed during migration");AtomicFiles.moveReplace(temp,file);}finally{Files.deleteIfExists(temp);}
-        ContentInstaller.recordMigration(root,file,before,after);
+        if(AtomicFiles.migrateFile(root,file,before,value.getBytes(StandardCharsets.UTF_8),"pre-item-labels")==null)
+            throw new IOException("Item configuration changed during migration");
     }
 }

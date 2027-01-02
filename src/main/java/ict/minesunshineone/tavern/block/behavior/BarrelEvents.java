@@ -33,19 +33,6 @@ public final class BarrelEvents implements Listener {
         }
     }
 
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void drops(BlockBreakEvent event) {
-        var block = event.getBlock();
-        var state = CraftEngineBlocks.getCustomBlockState(block);
-        if (!BarrelBehavior.isBarrel(state)) return;
-        BlockPos origin = BarrelBehavior.origin(block.getWorld(), new BlockPos(block.getX(), block.getY(), block.getZ()), state);
-        if (!BarrelBehavior.owned(block.getWorld(), origin)) return;
-        var controller = BlockControllers.existing(block.getWorld(), origin, ict.minesunshineone.tavern.block.entity.BarrelController.class);
-        if (controller != null) {
-            controller.suppressDrops(!event.isDropItems() || event.getPlayer().getGameMode() == org.bukkit.GameMode.CREATIVE);
-        }
-    }
-
     @EventHandler(priority = EventPriority.MONITOR)
     public void reload(CraftEngineReloadEvent event) {
         ict.minesunshineone.tavern.block.entity.BarrelController.wakeAll();

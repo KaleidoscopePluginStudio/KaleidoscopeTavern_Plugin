@@ -57,11 +57,13 @@ public final class WornStringLights implements Listener, AutoCloseable {
         volatile ScheduledTask task;
         volatile net.momirealms.craftengine.core.item.Item item;
         BlockPos anchor;
-        // Cached stationary ArmorStand state to skip redundant matrix/publish work.
+        // Cached stationary wearer state to skip redundant matrix/publish work.
         boolean hasCache;
         double lastX, lastY, lastZ;
-        float lastYaw, lastBodyX, lastBodyY, lastBodyZ;
-        int lastBrightness;
+        float lastYaw, lastBodyX, lastBodyY, lastBodyZ, lastScale;
+        int lastBrightness, lastBed;
+        boolean lastHidden, lastCape;
+        Pose lastPose;
         net.momirealms.craftengine.core.item.Item lastItem;
 
         Wear(LivingEntity actor) {
@@ -285,6 +287,36 @@ public final class WornStringLights implements Listener, AutoCloseable {
             float upside = flipped ? (float) wear.actor.getHeight() : 0;
             float size = snapshot.scale();
             if (!Float.isFinite(size) || size <= 0) throw new IllegalArgumentException("Invalid worn-light entity scale");
+            boolean hidden = wear.actor instanceof Player player
+                    && (player.getGameMode() == GameMode.SPECTATOR || this.plugin.effects() != null && this.plugin.effects().grassHidesModel(player));
+            if (!wear.armorStand) {
+                boolean cacheable = !swim && !fallFlying && deathTicks <= 0 && snapshot.swingProgress() == 0f;
+                if (!created && cacheable && wear.hasCache
+                        && wear.lastX == at.getX() && wear.lastY == at.getY() && wear.lastZ == at.getZ()
+                        && wear.lastYaw == yaw && wear.lastScale == size
+                        && wear.lastBrightness == brightness && wear.lastBed == bed
+                        && wear.lastHidden == hidden && wear.lastCape == flipped
+                        && wear.lastPose == pose
+                        && Objects.equals(wear.lastItem, wear.item)) {
+                    return;
+                }
+                if (cacheable) {
+                    wear.lastX = at.getX();
+                    wear.lastY = at.getY();
+                    wear.lastZ = at.getZ();
+                    wear.lastYaw = yaw;
+                    wear.lastScale = size;
+                    wear.lastBrightness = brightness;
+                    wear.lastBed = bed;
+                    wear.lastHidden = hidden;
+                    wear.lastCape = flipped;
+                    wear.lastPose = pose;
+                    wear.lastItem = wear.item;
+                    wear.hasCache = true;
+                } else {
+                    wear.hasCache = false;
+                }
+            }
             var input = new WornLightPose.Input(yaw, size, bodyX, bodyY, bodyZ, crouch, rootPitch, extraYaw, roll, bed,
                     bed >= 0 ? snapshot.standingEyeHeight() : 0, swim, upside);
             var matrix = WornLightPose.matrix(input);
@@ -293,8 +325,6 @@ public final class WornStringLights implements Listener, AutoCloseable {
                     .add((float) (at.getX() - wear.anchor.x() - 0.5), (float) (at.getY() - wear.anchor.y() - 0.5), (float) (at.getZ() - wear.anchor.z() - 0.5));
             var appearance = new ItemDisplaySlots.Appearance(wear.item, matrix.getScale(new Vector3f()),
                     matrix.getUnnormalizedRotation(new Quaternionf()).normalize(), (byte) 5, brightness);
-            boolean hidden = wear.actor instanceof Player player
-                    && (player.getGameMode() == GameMode.SPECTATOR || this.plugin.effects() != null && this.plugin.effects().grassHidesModel(player));
             wear.slots.publish(hidden ? List.of() : List.of(new ItemDisplaySlots.Draw(appearance, offset)));
             if (created) {
                 for (var user : wear.viewers.values()) {

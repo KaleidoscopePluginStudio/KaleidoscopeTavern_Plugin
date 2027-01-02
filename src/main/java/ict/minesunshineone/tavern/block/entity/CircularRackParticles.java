@@ -1,138 +1,85 @@
 package ict.minesunshineone.tavern.block.entity;
 
-import net.kaleidoscope.lib.scheduler.ClientTickService;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
-import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.ThreadLocalRandom;
 import net.kaleidoscope.lib.block.DisplayTickSampling;
+import net.kaleidoscope.lib.scheduler.ClientTickService;
+import net.kaleidoscope.lib.util.ChunkIndexedRegistry;
 import net.momirealms.craftengine.core.world.BlockPos;
 import org.bukkit.Bukkit;
 import org.bukkit.Particle;
+import org.bukkit.World;
 import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.EventPriority;
-import org.bukkit.event.HandlerList;
-import org.bukkit.event.Listener;
-import org.bukkit.event.world.WorldUnloadEvent;
 
-/** Rack owners publish occupancy only; each player samples lock-free Long2ObjectOpenHashMap snapshots (zero Long boxing). */
-public final class CircularRackParticles implements Listener, AutoCloseable {
-    private static final class WorldState {
-        final Long2ObjectOpenHashMap<Map<BlockPos, Object>> mutable = new Long2ObjectOpenHashMap<>();
-        volatile Long2ObjectOpenHashMap<BlockPos[]> snapshot = new Long2ObjectOpenHashMap<>(0);
-    }
+/** Rack owners publish occupancy only; each player samples lock-free ChunkIndexedRegistry snapshots. */
+public final class CircularRackParticles implements AutoCloseable {
+    private record Entry(BlockPos pos, Object owner) { }
 
     private final KaleidoscopeTavernPlugin plugin;
-    private final ConcurrentMap<UUID, WorldState> worlds = new ConcurrentHashMap<>();
-    private final java.util.concurrent.atomic.AtomicInteger activeCount = new java.util.concurrent.atomic.AtomicInteger();
+    private final ChunkIndexedRegistry<Entry> registry = new ChunkIndexedRegistry<>();
     private final AutoCloseable tickHandle;
+    private final AutoCloseable unloadHandle;
     private volatile boolean closed;
 
     public CircularRackParticles(KaleidoscopeTavernPlugin plugin) {
         this.plugin = plugin;
-        this.tickHandle = ClientTickService.register(plugin, () -> !this.closed && this.activeCount.get() > 0
+        this.unloadHandle = this.registry.registerWorldUnloadCleanup(plugin);
+        this.tickHandle = ClientTickService.register(plugin, () -> !this.closed && !this.registry.isEmpty()
                 && plugin.features().enabled("rack-particles"), this::tickPlayer);
     }
 
-    private static long chunk(int x, int z) { return (x & 0xffffffffL) | ((long) z << 32); }
-
-    public void update(UUID world, BlockPos pos, Object owner, boolean occupied) {
+    public void update(UUID worldId, BlockPos pos, Object owner, boolean occupied) {
         if (this.closed) return;
-        WorldState state = occupied
-                ? this.worlds.computeIfAbsent(world, ignored -> new WorldState())
-                : this.worlds.get(world);
-        if (state == null) return;
-        long key = chunk(pos.x() >> 4, pos.z() >> 4);
-        int delta = 0;
-        synchronized (state) {
+        long posKey = BlockPos.asLong(pos.x(), pos.y(), pos.z());
+        World world = Bukkit.getWorld(worldId);
+        synchronized (this.registry) {
             if (this.closed) return;
-            Map<BlockPos, Object> positions = state.mutable.get(key);
             if (occupied) {
-                if (positions == null) {
-                    positions = new HashMap<>(2);
-                    state.mutable.put(key, positions);
+                if (world == null) return;
+                Entry existing = this.registry.get(world, posKey);
+                if (existing != null && existing.owner == owner) return;
+                this.registry.put(world, posKey, pos.x() >> 4, pos.z() >> 4, new Entry(pos, owner));
+            } else {
+                if (world == null) {
+                    this.registry.removeWorld(worldId);
+                    return;
                 }
-                if (positions.put(pos, owner) == null) {
-                    delta = 1;
-                }
-            } else if (positions != null) {
-                if (positions.remove(pos, owner)) {
-                    delta = -1;
-                    if (positions.isEmpty()) {
-                        state.mutable.remove(key);
-                    }
+                Entry existing = this.registry.get(world, posKey);
+                if (existing != null && existing.owner == owner) {
+                    this.registry.remove(worldId, posKey);
                 }
             }
-            if (delta != 0) {
-                Long2ObjectOpenHashMap<BlockPos[]> next = new Long2ObjectOpenHashMap<>(state.mutable.size());
-                var iterator = state.mutable.long2ObjectEntrySet().fastIterator();
-                while (iterator.hasNext()) {
-                    var entry = iterator.next();
-                    next.put(entry.getLongKey(), entry.getValue().keySet().toArray(BlockPos[]::new));
-                }
-                state.snapshot = next;
-            }
-        }
-        if (delta != 0) {
-            this.activeCount.addAndGet(delta);
         }
     }
 
     private void tickPlayer(Player player) {
         if (!plugin.features().enabled("rack-particles")) return;
-        if (this.closed || this.activeCount.get() <= 0 || !this.plugin.isEnabled() || !Bukkit.isOwnedByCurrentRegion(player)) return;
-        WorldState state = this.worlds.get(player.getWorld().getUID());
-        if (state == null) return;
-        Long2ObjectOpenHashMap<BlockPos[]> chunks = state.snapshot;
-        if (chunks.isEmpty()) return;
-        var point = player.getLocation();
-        int x = point.getBlockX(), y = point.getBlockY(), z = point.getBlockZ();
-        var random = ThreadLocalRandom.current();
-        for (int cx = (x - 31) >> 4; cx <= (x + 31) >> 4; cx++) {
-            for (int cz = (z - 31) >> 4; cz <= (z + 31) >> 4; cz++) {
-                BlockPos[] positions = chunks.get(chunk(cx, cz));
-                if (positions == null) continue;
-                for (BlockPos pos : positions) {
-                    int count = DisplayTickSampling.sample(pos.x() - x, pos.y() - y, pos.z() - z, .125, random);
-                    for (int i = 0; i < count && !this.closed; i++) {
-                        double px = pos.x() + (random.nextBoolean() ? .125 + random.nextDouble() * .25 : .875 - random.nextDouble() * .25);
-                        double py = pos.y() + random.nextDouble();
-                        double pz = pos.z() + (random.nextBoolean() ? .125 + random.nextDouble() * .25 : .875 - random.nextDouble() * .25);
-                        player.spawnParticle(Particle.END_ROD, px, py, pz, 0, .01, .01, .01, 1);
-                    }
-                }
+        if (this.closed || this.registry.isEmpty(player.getWorld()) || !this.plugin.isEnabled()
+                || !Bukkit.isOwnedByCurrentRegion(player)) return;
+        int x = (int) Math.floor(player.getX());
+        int y = (int) Math.floor(player.getY());
+        int z = (int) Math.floor(player.getZ());
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        this.registry.forEachInChunkRange(player, 2, entry -> {
+            BlockPos pos = entry.pos;
+            int count = DisplayTickSampling.sample(pos.x() - x, pos.y() - y, pos.z() - z, .125, random);
+            for (int i = 0; i < count && !this.closed; i++) {
+                double px = pos.x() + (random.nextBoolean() ? .125 + random.nextDouble() * .25 : .875 - random.nextDouble() * .25);
+                double py = pos.y() + random.nextDouble();
+                double pz = pos.z() + (random.nextBoolean() ? .125 + random.nextDouble() * .25 : .875 - random.nextDouble() * .25);
+                player.spawnParticle(Particle.END_ROD, px, py, pz, 0, .01, .01, .01, 1);
             }
-        }
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void worldUnload(WorldUnloadEvent event) {
-        WorldState removed = this.worlds.remove(event.getWorld().getUID());
-        if (removed == null) return;
-        int count = 0;
-        synchronized (removed) {
-            for (Map<BlockPos, Object> positions : removed.mutable.values()) {
-                count += positions.size();
-            }
-            removed.mutable.clear();
-            removed.snapshot = new Long2ObjectOpenHashMap<>(0);
-        }
-        if (count > 0) {
-            this.activeCount.addAndGet(-count);
-        }
+        });
     }
 
     @Override
     public void close() {
         this.closed = true;
-        this.activeCount.set(0);
-        this.worlds.clear();
-        HandlerList.unregisterAll(this);
+        this.registry.clear();
+        try {
+            this.unloadHandle.close();
+        } catch (Exception ignored) { }
         try {
             this.tickHandle.close();
         } catch (Exception ignored) { }

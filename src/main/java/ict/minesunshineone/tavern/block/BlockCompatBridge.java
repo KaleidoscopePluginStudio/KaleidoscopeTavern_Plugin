@@ -1,6 +1,6 @@
 package ict.minesunshineone.tavern.block;
 
-import ict.minesunshineone.tavern.compat.CompatLoader;
+import net.kaleidoscope.lib.compat.CompatLoader;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 

@@ -1,6 +1,6 @@
 package ict.minesunshineone.tavern.effect;
 
-import ict.minesunshineone.tavern.compat.CompatLoader;
+import net.kaleidoscope.lib.compat.CompatLoader;
 import net.kaleidoscope.lib.plugin.RetainingSectionParser;
 
 import com.destroystokyo.paper.event.block.BlockDestroyEvent;
@@ -27,7 +27,6 @@ import org.bukkit.potion.*;
 import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.function.Consumer;
 
 /** Ability destruction uses an empty tool, never the player's held tool or its enchantments. */
 public final class ArdentHeat extends RetainingSectionParser implements Listener,AutoCloseable {
@@ -70,7 +69,6 @@ public final class ArdentHeat extends RetainingSectionParser implements Listener
     private final ThreadLocal<Destruction> destruction=new ThreadLocal<>();
     private volatile Rules rules;
     private Rules pending;
-    private boolean failed;
     private final AtomicBoolean reported=new AtomicBoolean();
     private volatile boolean closed;
 
@@ -90,10 +88,9 @@ public final class ArdentHeat extends RetainingSectionParser implements Listener
     @Override public LoadingStage loadingStage(){return stage;}
     @Override public List<LoadingStage> dependencies(){return List.of(LoadingStages.BLOCK);}
     @Override public int count(){return pending==null?0:1;}
-    @Override public void preProcess(){pending=null;failed=false;clearIdToPath();}
-    @Override public void setErrorHandler(Consumer<ResourceException> handler){super.setErrorHandler(error->{failed=true;handler.accept(error);});}
+    @Override public void preProcess(){pending=null;clearIdToPath();}
     @Override protected void parseSection(Pack pack,Path path,Key id,ConfigSection data){if(pending!=null||!id.equals(type()))throw new IllegalArgumentException("Expected one ardent heat profile");pending=selectors(data.keySet().contains("breakable")?data.getStringList("breakable"):plugin.getConfig().getStringList("ardent-heat-breakable"));}
-    @Override public void postProcess(){if(failed)return;try{rules=pending==null?legacy():pending;}catch(IllegalArgumentException error){plugin.getLogger().warning("Invalid ardent heat fallback; retaining previous rules: "+error.getMessage());}}
+    @Override public void postProcess(){if(loadFailed())return;try{rules=pending==null?legacy():pending;}catch(IllegalArgumentException error){plugin.getLogger().warning("Invalid ardent heat fallback; retaining previous rules: "+error.getMessage());}}
     private Rules legacy(){return selectors(plugin.getConfig().getStringList("ardent-heat-breakable"));}
     static Rules selectors(List<String> values){var ids=new HashSet<Key>();var tags=new HashSet<Key>();for(String value:values){if(value==null||value.isBlank()||value.equals("#"))throw new IllegalArgumentException("Empty ardent heat selector");boolean tag=value.startsWith("#");(tag?tags:ids).add(Key.of(tag?value.substring(1):value));}return new Rules(Set.copyOf(ids),Set.copyOf(tags));}
     private boolean matches(Block block,Rules rules){

@@ -1,6 +1,6 @@
 package ict.minesunshineone.tavern.loot;
 
-import ict.minesunshineone.tavern.compat.CompatLoader;
+import net.kaleidoscope.lib.compat.CompatLoader;
 import java.util.function.BiFunction;
 
 /**

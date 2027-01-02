@@ -32,16 +32,12 @@ public final class GlasswareHolderController extends BlockEntityController {
     private long version=Long.MIN_VALUE;
     public GlasswareHolderController(BlockEntity entity,KaleidoscopeTavernPlugin plugin){super(entity);this.plugin=plugin;Arrays.fill(items,ItemStack.empty());contents=new GlasswareHolderContents(plugin,entity.pos);}
     public int capacity(){return items.length;}
-    public List<ItemStack> storedItems(){
-        List<ItemStack> result=new ArrayList<>(items.length);
-        for(ItemStack item:items)if(!item.isEmpty())result.add(copy(item));
-        return result;
-    }
-    private org.bukkit.World world(){return (org.bukkit.World)blockEntity.world.world().platformWorld();}
-    private Location location(){return new Location(world(),blockEntity.pos.x()+.5,blockEntity.pos.y()+.5,blockEntity.pos.z()+.5);}
-    private boolean exists(){return !destroyed&&blockEntity.world!=null&&blockEntity.isValid()&&world().isChunkLoaded(blockEntity.pos.x()>>4,blockEntity.pos.z()>>4)&&Bukkit.isOwnedByCurrentRegion(world(),blockEntity.pos.x()>>4,blockEntity.pos.z()>>4)&&blockEntity.world.getBlockEntityAtIfLoaded(blockEntity.pos,false)==blockEntity&&blockEntity.world.getBlockStateAtIfLoaded(blockEntity.pos)==blockEntity.blockState;}
+    public List<ItemStack> storedItems(){return StorageControllerSupport.storedItems(items);}
+    private org.bukkit.World world(){return StorageControllerSupport.world(blockEntity);}
+    private Location location(){return StorageControllerSupport.center(blockEntity);}
+    private boolean exists(){return StorageControllerSupport.isEntityLive(blockEntity,destroyed);}
     private boolean valid(){return plugin.isEnabled()&&!CraftEngine.instance().isReloading()&&exists();}
-    private static ItemStack copy(ItemStack value){return value.isEmpty()?ItemStack.empty():ItemStackUtils.ensureCraftItemStack(value.clone());}
+    private static ItemStack copy(ItemStack value){return StorageControllerSupport.copy(value);}
     private void changed(){dirty=true;if(blockEntity.world!=null)blockEntity.world.blockEntityChanged(blockEntity.pos);}
     public InteractionResult interact(Player player,int slot) {
         if(busy||!valid()||!Bukkit.isOwnedByCurrentRegion(player)||player.getWorld()!=world()||slot<0||slot>3)return InteractionResult.PASS;
@@ -51,7 +47,7 @@ public final class GlasswareHolderController extends BlockEntityController {
         if(transfer.action()==GlasswareHolderRules.Action.OCCUPIED)return InteractionResult.SUCCESS_AND_CANCEL;
         boolean insert=transfer.action()==GlasswareHolderRules.Action.PUT;
         if(insert&&held.asOne().serializeAsBytes().length>2_250_000)return InteractionResult.FAIL;
-        ItemStack before=copy(items[slot]);var snapshot=Arrays.stream(items).map(GlasswareHolderController::copy).toArray(ItemStack[]::new);
+        ItemStack before=copy(items[slot]);var snapshot=StorageControllerSupport.snapshot(items);
         ItemStack hand=copy((insert?held:before).asQuantity(transfer.hand()));
         ItemStack stored=copy((insert?held:before).asQuantity(transfer.stored()));var sourceWorld=blockEntity.world;var state=blockEntity.blockState;Location origin=location();
         java.util.function.BooleanSupplier same=()->valid()&&blockEntity.world==sourceWorld&&blockEntity.blockState==state&&Arrays.equals(items,snapshot);
@@ -71,36 +67,24 @@ public final class GlasswareHolderController extends BlockEntityController {
         }
     }
     private void scheduleRefresh() {
-        if (destroyed || blockEntity.world == null || !blockEntity.isValid()) {
-            LOADED.remove(this);
-            return;
-        }
-        org.bukkit.World w = world();
-        int cx = blockEntity.pos.x() >> 4;
-        int cz = blockEntity.pos.z() >> 4;
-        if (w.isChunkLoaded(cx, cz) && Bukkit.isOwnedByCurrentRegion(w, cx, cz)) {
-            dirty = true;
-            sync();
-        } else {
-            SafeScheduler.runRegion(plugin, w, cx, cz, () -> {
-                if (!destroyed && blockEntity.isValid()) {
-                    dirty = true;
-                    sync();
-                }
-            });
-        }
+        StorageControllerSupport.scheduleRefresh(plugin, blockEntity, destroyed, () -> LOADED.remove(this), () -> {
+            if (!destroyed && blockEntity.isValid()) {
+                dirty = true;
+                sync();
+            }
+        });
     }
     private void sync(){long current=plugin.contentGeneration();if(!dirty&&version==current||!valid())return;version=current;contents.rebuild(items,current);dirty=false;}
     @Override public boolean hasElement(){return true;}
     @Override public void gatherElements(java.util.function.Consumer<BlockEntityElement> consumer){consumer.accept(contents.display);}
     @Override public void onLoad(){LOADED.add(this);contents.display.activate();dirty=true;sync();}
     @Override public void onUnload(){LOADED.remove(this);contents.display.deactivate();}
-    @Override public void onRemove(){if(destroyed)return;destroyed=true;LOADED.remove(this);contents.display.deactivate();var drops=Arrays.stream(items).map(GlasswareHolderController::copy).toList();Arrays.fill(items,ItemStack.empty());if(blockEntity.world!=null&&net.kaleidoscope.lib.compat.GameRuleCompat.blockDrops(world()))for(var item:drops)if(!item.isEmpty())world().dropItem(location(),item);}
-    @Override public void saveCustomData(CompoundTag tag){var data=new CompoundTag();data.putInt("version",1);for(int slot=0;slot<4;slot++)if(!items[slot].isEmpty())data.putString("slot"+slot,net.kaleidoscope.lib.item.Items.encodeBytes(items[slot]));tag.put("tavern_glassware_holder",data);}
+    @Override public void onRemove(){if(destroyed)return;destroyed=true;LOADED.remove(this);contents.display.deactivate();ItemStack[] drops=StorageControllerSupport.snapshot(items);Arrays.fill(items,ItemStack.empty());if(blockEntity.world!=null&&net.kaleidoscope.lib.compat.GameRuleCompat.blockDrops(world()))for(var item:drops)if(!item.isEmpty())world().dropItem(location(),item);}
+    @Override public void saveCustomData(CompoundTag tag){var data=new CompoundTag();data.putInt("version",1);StorageControllerSupport.saveSlots(data,items);tag.put("tavern_glassware_holder",data);}
     @Override public void loadCustomData(CompoundTag tag) {
         if(busy)throw new IllegalStateException("Cannot replace cup cells during a transfer");
-        var data=tag.getCompound("tavern_glassware_holder");if(data==null)return;if(data.getInt("version",0)!=1)throw new IllegalArgumentException("Unknown glassware holder data version");var restored=new ItemStack[4];
-        for(int slot=0;slot<4;slot++){String value=data.getString("slot"+slot,"");restored[slot]=value.isEmpty()?ItemStack.empty():copy(net.kaleidoscope.lib.item.Items.decodeBytes(value));}
+        var data=tag.getCompound("tavern_glassware_holder");if(data==null)return;if(data.getInt("version",0)!=1)throw new IllegalArgumentException("Unknown glassware holder data version");
+        var restored=StorageControllerSupport.loadSlots(data,4);
         System.arraycopy(restored,0,items,0,4);dirty=true;if(LOADED.contains(this))sync();
     }
 }

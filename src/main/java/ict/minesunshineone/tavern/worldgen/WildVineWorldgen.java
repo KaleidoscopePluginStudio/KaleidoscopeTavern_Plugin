@@ -12,7 +12,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.function.Consumer;
 import net.kaleidoscope.lib.plugin.AddonPlugin;
 import net.kaleidoscope.lib.plugin.RetainingSectionParser;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
@@ -22,7 +21,6 @@ import net.momirealms.craftengine.bukkit.util.RegistryUtils;
 import net.momirealms.craftengine.core.pack.Pack;
 import net.momirealms.craftengine.core.plugin.CraftEngine;
 import net.momirealms.craftengine.core.plugin.config.ConfigSection;
-import net.momirealms.craftengine.core.plugin.config.ResourceException;
 import net.momirealms.craftengine.core.plugin.config.lifecycle.LoadingStage;
 import net.momirealms.craftengine.core.plugin.config.lifecycle.LoadingStages;
 import net.momirealms.craftengine.core.util.Key;
@@ -42,7 +40,6 @@ public final class WildVineWorldgen extends RetainingSectionParser implements Li
     private volatile Map<Key, Profile> profiles = Map.of();
     private volatile Snapshot snapshot = new Snapshot(Map.of());
     private volatile boolean ready, closed;
-    private boolean failed;
     private NativeTreeGeneration hook;
     private final AtomicBoolean reported = new AtomicBoolean();
 
@@ -66,9 +63,7 @@ public final class WildVineWorldgen extends RetainingSectionParser implements Li
 
     @Override public int count() { return pending.size(); }
 
-    @Override public void preProcess() { ready = false; pending.clear(); clearIdToPath(); failed = false; }
-
-    @Override public void setErrorHandler(Consumer<ResourceException> handler) { super.setErrorHandler(error -> { failed = true; handler.accept(error); }); }
+    @Override public void preProcess() { ready = false; pending.clear(); clearIdToPath(); }
 
     @Override protected void parseSection(Pack pack, Path path, Key id, ConfigSection data) {
         pending.put(id, new Profile(new VineDecoration(data.getFloat("probability", .002f), data.getInt("max_vine_count", 3), data.getInt("vine_chain_length", 3)),
@@ -77,7 +72,7 @@ public final class WildVineWorldgen extends RetainingSectionParser implements Li
     }
 
     @Override public void postProcess() {
-        if (!failed) profiles = Collections.unmodifiableMap(new LinkedHashMap<>(pending));
+        if (!loadFailed()) profiles = Collections.unmodifiableMap(new LinkedHashMap<>(pending));
         else plugin.getLogger().warning("Grape worldgen configuration failed; retaining previous source profiles.");
     }
 

@@ -25,7 +25,6 @@ import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.function.Consumer;
 
 /** Authoritative plant/AI behavior and projection to clients with the optional renderer. */
 public final class GrassStealth extends RetainingSectionParser implements AutoCloseable {
@@ -45,7 +44,6 @@ public final class GrassStealth extends RetainingSectionParser implements AutoCl
     private final ConcurrentMap<UUID,Scope> scopes=new ConcurrentHashMap<>();
     private volatile Rules rules;
     private Rules pending;
-    private boolean failed;
     private volatile boolean closed;
     GrassStealth(AddonPlugin plugin,TavernEffects effects){this.plugin=plugin;this.effects=effects;renderProjection=new TrackedLivingEffect(plugin,"grass_stealth_render/tracked_v1");rules=legacy();CraftEngine.instance().packManager().registerConfigSectionParser(this);}
     void start(){renderProjection.start();}
@@ -54,16 +52,16 @@ public final class GrassStealth extends RetainingSectionParser implements AutoCl
     @Override public LoadingStage loadingStage(){return stage;}
     @Override public List<LoadingStage> dependencies(){return List.of(LoadingStages.BLOCK);}
     @Override public int count(){return pending==null?0:1;}
-    @Override public void preProcess(){pending=null;failed=false;clearIdToPath();}
-    @Override public void setErrorHandler(Consumer<ResourceException> handler){super.setErrorHandler(error->{failed=true;handler.accept(error);});}
+    @Override public void preProcess(){pending=null;clearIdToPath();}
     @Override protected void parseSection(Pack pack,Path path,Key id,ConfigSection data){if(pending!=null||!id.equals(type()))throw new IllegalArgumentException("Expected one grass stealth profile");pending=new Rules(selectors(data.keySet().contains("plants")?data.getStringList("plants"):plugin.getConfig().getStringList("grass-stealth-plants")),selectors(data.keySet().contains("crops")?data.getStringList("crops"):CROPS));}
-    @Override public void postProcess(){if(failed)return;try{rules=pending==null?legacy():pending;}catch(IllegalArgumentException error){plugin.getLogger().warning("Invalid grass stealth fallback; retaining previous rules: "+error.getMessage());}}
+    @Override public void postProcess(){if(loadFailed())return;try{rules=pending==null?legacy():pending;}catch(IllegalArgumentException error){plugin.getLogger().warning("Invalid grass stealth fallback; retaining previous rules: "+error.getMessage());}}
     private Rules legacy(){return new Rules(selectors(plugin.getConfig().getStringList("grass-stealth-plants")),selectors(CROPS));}
     static Selectors selectors(List<String> values){var ids=new HashSet<Key>();var tags=new HashSet<Key>();for(String value:values){if(value==null||value.isBlank()||value.equals("#"))throw new IllegalArgumentException("Empty grass stealth selector");boolean tag=value.startsWith("#");String name=tag?value.substring(1):value;if(!tag&&name.equals("minecraft:grass"))name="minecraft:short_grass";(tag?tags:ids).add(Key.of(name));}return new Selectors(Set.copyOf(ids),Set.copyOf(tags));}
     static boolean due(int remaining){return remaining>0&&remaining%10==0;}
     static boolean eligible(boolean crop,boolean mature,boolean tagged){return crop?mature:tagged;}
     private static boolean matches(Selectors selectors,org.bukkit.block.data.BlockData data,ImmutableBlockState custom){Key id=custom==null?BlockStateUtils.getBlockOwnerIdFromData(data):custom.owner().value().id();if(selectors.ids.contains(id))return true;for(Key tag:selectors.tags)if(custom!=null&&custom.settings().tags().contains(tag)||BlockStateUtils.isTag(data,tag))return true;return false;}
     private boolean plant(Block block,Rules rules){
+        if(block.getType().isAir())return false;
         var data=block.getBlockData();var custom=CraftEngineBlocks.getCustomBlockState(block);
         if(custom!=null&&custom.isEmpty())return false;
         if (custom != null) {

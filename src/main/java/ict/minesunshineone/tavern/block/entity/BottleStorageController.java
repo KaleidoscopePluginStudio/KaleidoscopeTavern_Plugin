@@ -68,20 +68,16 @@ public final class BottleStorageController extends BlockEntityController {
         items=new ItemStack[size];epochs=new int[size];removed=new Removed[size];admitted=new Admission[size];Arrays.fill(items,ItemStack.empty());contents=new BottleStorageContents(plugin,entity.pos,profile,kind);
         container=automation?CraftEngine.instance().platform().createContainer(new Container()):null;inventory=container==null?null:CraftInventoryProxy.INSTANCE.newInstance(container);
     }
-    private org.bukkit.World world(){return (org.bukkit.World)blockEntity.world.world().platformWorld();}
-    private Location location(){return new Location(world(),blockEntity.pos.x()+.5,blockEntity.pos.y()+.5,blockEntity.pos.z()+.5);}
-    private boolean valid(){return !destroyed&&plugin.cabinetItems().active()&&blockEntity.world!=null&&blockEntity.isValid()&&world().isChunkLoaded(blockEntity.pos.x()>>4,blockEntity.pos.z()>>4)&&Bukkit.isOwnedByCurrentRegion(world(),blockEntity.pos.x()>>4,blockEntity.pos.z()>>4)&&blockEntity.world.getBlockEntityAtIfLoaded(blockEntity.pos,false)==blockEntity&&blockEntity.world.getBlockStateAtIfLoaded(blockEntity.pos)==blockEntity.blockState;}
+    private org.bukkit.World world(){return StorageControllerSupport.world(blockEntity);}
+    private Location location(){return StorageControllerSupport.center(blockEntity);}
+    private boolean valid(){return plugin.cabinetItems().active()&&StorageControllerSupport.isEntityLive(blockEntity,destroyed);}
     private boolean owned(){return !busy&&valid();}
     public Object container(){return owned()?container:null;}
     public int signal(){int count=0;for(ItemStack item:items)if(!item.isEmpty())count++;return count;}
     public int capacity(){return size;}
     public BottleStorageKind kind(){return kind;}
-    public List<ItemStack> storedItems(){
-        List<ItemStack> result=new ArrayList<>(size);
-        for(ItemStack item:items)if(!item.isEmpty())result.add(copy(item));
-        return result;
-    }
-    private static ItemStack copy(ItemStack item){return item.isEmpty()?ItemStack.empty():ItemStackUtils.ensureCraftItemStack(item.clone());}
+    public List<ItemStack> storedItems(){return StorageControllerSupport.storedItems(items);}
+    private static ItemStack copy(ItemStack item){return StorageControllerSupport.copy(item);}
     private void changed(){dirty=true;revision++;if(blockEntity.world!=null)blockEntity.world.blockEntityChanged(blockEntity.pos);particles();if(!busy)sync();}
     private void particles(){if(kind==BottleStorageKind.CIRCULAR&&particleWorld!=null)plugin.circularRackParticles().update(particleWorld,blockEntity.pos,this,!destroyed&&signal()>0);}
     private void set(int slot,ItemStack item){items[slot]=copy(item);epochs[slot]++;removed[slot]=null;admitted[slot]=null;changed();}
@@ -92,7 +88,7 @@ public final class BottleStorageController extends BlockEntityController {
         if(insert&&plugin.cabinetItems().kind(profile,held)==CabinetItems.Kind.NONE){player.sendActionBar(Component.translatable(plugin.cabinetItems().bottle(held)?"message.kaleidoscope_tavern.rack.irregular":"message.kaleidoscope_tavern.rack.not_drink"));return net.momirealms.craftengine.core.entity.player.InteractionResult.FAIL;}
         if(insert&&!items[slot].isEmpty()||!insert&&items[slot].isEmpty())return pass;
         if(insert&&held.asOne().serializeAsBytes().length>2_250_000)return net.momirealms.craftengine.core.entity.player.InteractionResult.FAIL;
-        ItemStack before=copy(items[slot]),result=insert?copy(player.getGameMode()==GameMode.CREATIVE?held:held.asQuantity(held.getAmount()-1)):copy(before),stored=insert?copy(held.asOne()):ItemStack.empty();var snapshot=Arrays.stream(items).map(BottleStorageController::copy).toArray(ItemStack[]::new);
+        ItemStack before=copy(items[slot]),result=insert?copy(player.getGameMode()==GameMode.CREATIVE?held:held.asQuantity(held.getAmount()-1)):copy(before),stored=insert?copy(held.asOne()):ItemStack.empty();var snapshot=StorageControllerSupport.snapshot(items);
         var sourceWorld=blockEntity.world;var state=blockEntity.blockState;long serial=revision;Location origin=location();
         java.util.function.BooleanSupplier same=()->valid()&&blockEntity.world==sourceWorld&&blockEntity.blockState==state&&revision==serial&&Arrays.equals(items,snapshot)&&plugin.cabinetItems().version()==palette;
         busy=true;boolean committed;
@@ -170,24 +166,12 @@ public final class BottleStorageController extends BlockEntityController {
         }
     }
     private void scheduleRefresh() {
-        if (destroyed || blockEntity.world == null || !blockEntity.isValid()) {
-            LOADED.remove(this);
-            return;
-        }
-        org.bukkit.World w = world();
-        int cx = blockEntity.pos.x() >> 4;
-        int cz = blockEntity.pos.z() >> 4;
-        if (w.isChunkLoaded(cx, cz) && Bukkit.isOwnedByCurrentRegion(w, cx, cz)) {
-            dirty = true;
-            sync();
-        } else {
-            SafeScheduler.runRegion(plugin, w, cx, cz, () -> {
-                if (!destroyed && blockEntity.isValid()) {
-                    dirty = true;
-                    sync();
-                }
-            });
-        }
+        StorageControllerSupport.scheduleRefresh(plugin, blockEntity, destroyed, () -> LOADED.remove(this), () -> {
+            if (!destroyed && blockEntity.isValid()) {
+                dirty = true;
+                sync();
+            }
+        });
     }
     private void sync() {
         if(!dirty&&version==plugin.cabinetItems().version()&&contentVersion==plugin.contentGeneration()||!owned()||CraftEngine.instance().isReloading())return;
@@ -218,18 +202,18 @@ public final class BottleStorageController extends BlockEntityController {
         if(kind==BottleStorageKind.CIRCULAR){particleWorld=world().getUID();particles();}sync();
     }
     @Override public void onUnload(){LOADED.remove(this);contents.display.deactivate();if(particleWorld!=null){plugin.circularRackParticles().update(particleWorld,blockEntity.pos,this,false);particleWorld=null;}Arrays.fill(removed,null);Arrays.fill(admitted,null);}
-    @Override public void onRemove(){if(destroyed)return;destroyed=true;onUnload();ItemStack[] drops=Arrays.stream(items).map(BottleStorageController::copy).toArray(ItemStack[]::new);Arrays.fill(items,ItemStack.empty());if(blockEntity.world!=null&&GameRuleCompat.blockDrops(world()))for(var item:drops)if(!item.isEmpty())world().dropItem(location(),item);}
+    @Override public void onRemove(){if(destroyed)return;destroyed=true;onUnload();ItemStack[] drops=StorageControllerSupport.snapshot(items);Arrays.fill(items,ItemStack.empty());if(blockEntity.world!=null&&GameRuleCompat.blockDrops(world()))for(var item:drops)if(!item.isEmpty())world().dropItem(location(),item);}
     @Override public void saveCustomData(CompoundTag tag){var data=new CompoundTag();data.putInt("version",1);data.putBoolean("powered",powered);for(int slot=0;slot<size;slot++){var item=slot==reservedSlot&&!reserved.isEmpty()?reserved:items[slot];if(!item.isEmpty())data.putString("slot"+slot,Items.encodeBytes(item));}tag.put(kind.dataKey,data);}
     @Override public void loadCustomData(CompoundTag tag) {
         if(busy)throw new IllegalStateException("Cannot replace bottle inventory during an item transfer");
-        var data=tag.getCompound(kind.dataKey);if(data==null)return;if(data.getInt("version",0)!=1)throw new IllegalArgumentException("Unknown bottle storage data version");var restored=new ItemStack[size];
+        var data=tag.getCompound(kind.dataKey);if(data==null)return;if(data.getInt("version",0)!=1)throw new IllegalArgumentException("Unknown bottle storage data version");
         if(data.containsKey("powered")){powered=data.getBoolean("powered",false);poweredLoaded=true;}
-        for(int slot=0;slot<size;slot++){String value=data.getString("slot"+slot,"");restored[slot]=value.isEmpty()?ItemStack.empty():copy(Items.decodeBytes(value));}
+        var restored=StorageControllerSupport.loadSlots(data,size);
         System.arraycopy(restored,0,items,0,size);for(int slot=0;slot<size;slot++)epochs[slot]++;Arrays.fill(removed,null);Arrays.fill(admitted,null);dirty=true;particles();if(LOADED.contains(this))sync();
     }
     private final class Container implements BukkitContainer,WorldlyContainer,InventoryHolder {
         @Override public int containerSize(){return size;}
-        @Override public boolean isEmpty(){return !owned()||Arrays.stream(items).allMatch(ItemStack::isEmpty);}
+        @Override public boolean isEmpty(){return !owned()||StorageControllerSupport.allEmpty(items);}
         @Override public Item getItem(int slot){return owned()&&slot>=0&&slot<size&&!items[slot].isEmpty()?ItemStackUtils.wrap(items[slot]):Item.empty();}
         @Override public Item removeItem(int slot,int amount){
             if(!owned()||slot<0||slot>=size||amount<=0||items[slot].isEmpty())return Item.empty();

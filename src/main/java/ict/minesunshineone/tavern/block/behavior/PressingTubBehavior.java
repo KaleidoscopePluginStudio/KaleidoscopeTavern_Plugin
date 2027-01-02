@@ -65,6 +65,8 @@ public final class PressingTubBehavior extends WaterloggedBlockBehavior implemen
         var world = (org.bukkit.World) context.getLevel().platformWorld(); var pos = context.getClickedPos();
         if (!BukkitCraftEngine.instance().antiGriefProvider().test(player, Flag.INTERACT, new Location(world, pos.x(), pos.y(), pos.z()))) return InteractionResult.FAIL;
         var controller = controller(world, pos);
+        var vessel = net.kaleidoscope.lib.fluid.PortableFluidItem.sneaking(context);
+        if (controller != null && vessel != null) return vessel.transferToPort(context, pos, controller);
         var hand = context.getHand() == InteractionHand.MAIN_HAND ? org.bukkit.inventory.EquipmentSlot.HAND : org.bukkit.inventory.EquipmentSlot.OFF_HAND;
         return controller != null && controller.interact(player, hand) ? InteractionResult.SUCCESS_AND_CANCEL : InteractionResult.PASS;
     }

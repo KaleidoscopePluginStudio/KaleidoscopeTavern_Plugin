@@ -1,13 +1,12 @@
 package ict.minesunshineone.tavern.compat;
 import ict.minesunshineone.tavern.TavernIds;
 
-import net.kaleidoscope.lib.plugin.ContentInstaller;
+import net.kaleidoscope.lib.util.AtomicFiles;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
-import java.security.*;
 import java.util.*;
 import java.util.zip.ZipInputStream;
 
@@ -147,10 +146,8 @@ public final class ShakerMigration {
         return guard.equals(functions.getFirst())&&functions.get(1) instanceof Map<?,?> run&&run.keySet().equals(Set.of("type","conditions","functions"))&&"run".equals(run.get("type"))&&List.of(Map.of("type","kaleidoscope_tavern:enabled")).equals(run.get("conditions"))&&Objects.equals(run.get("functions"),actual);
     }
     private static void save(Path root,Change change)throws IOException{
-        String hash;try{hash=HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(change.before)).substring(0,16);}catch(NoSuchAlgorithmException error){throw new IllegalStateException(error);}
-        Path backup=change.file.resolveSibling(change.file.getFileName()+".pre-shaker-"+hash+".bak");if(Files.exists(backup)){if(!Arrays.equals(Files.readAllBytes(backup),change.before))throw new IOException("Conflicting shaker backup");}else Files.write(backup,change.before,StandardOpenOption.CREATE_NEW);
         byte[] after=change.after.saveToString().getBytes(StandardCharsets.UTF_8);
-        Path temporary=Files.createTempFile(change.file.getParent(),"shaker-upgrade-",".tmp");try{Files.write(temporary,after);if(!Arrays.equals(Files.readAllBytes(change.file),change.before))throw new IOException("Shaker configuration changed during migration");try{Files.move(temporary,change.file,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);}catch(AtomicMoveNotSupportedException unsupported){Files.move(temporary,change.file,StandardCopyOption.REPLACE_EXISTING);}}finally{Files.deleteIfExists(temporary);}
-        ContentInstaller.recordMigration(root,change.file,change.before,after);
+        if(AtomicFiles.migrateFile(root,change.file,change.before,after,"pre-shaker")==null)
+            throw new IOException("Shaker configuration changed during migration");
     }
 }

@@ -39,7 +39,7 @@ import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
 
 /** One complete stack, a 1000 mB tank, native landing callback, and CE's native hopper container. */
-public final class PressingTubController extends WorkstationController {
+public final class PressingTubController extends WorkstationController implements net.kaleidoscope.lib.fluid.FluidPort {
     private final SleepingBlockEntityTicker<PressingTubController> ticker =
             new SleepingBlockEntityTicker<>((level, pos, state, controller) -> controller.tick());
 
@@ -67,6 +67,14 @@ public final class PressingTubController extends WorkstationController {
     public boolean owned() { return !delivering()&&!scattering&&present(); }
     public String fluid() { return tank.fluid(); }
     public int fluidAmount() { return tank.amount(); }
+    @Override public int amount() { return tank.amount(); }
+    @Override public int capacity() { return BUCKET; }
+    @Override public boolean insertExact(String id, int volume, boolean simulate) { return false; }
+    @Override public boolean extractExact(String id, int volume, boolean simulate) {
+        if (volume != BUCKET || !owned() || !fluid().equals(id) || CraftEngine.instance().isReloading()) return false;
+        var offer = dispenserOffer();
+        return offer != null && (simulate || finishDispenserOffer(offer));
+    }
     public boolean isTilted() { return blockEntity.blockState.get(blockEntity.blockState.<Boolean>getProperty("tilt"), false); }
     public Object container() { return owned() ? container : null; }
     private static ItemStack copy(ItemStack item) {

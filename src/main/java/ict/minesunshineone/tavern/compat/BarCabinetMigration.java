@@ -165,17 +165,9 @@ public final class BarCabinetMigration {
         if(migrateChalkboard(current,defaults)){changed=true;migrated++;}
         int textBoards=migrateTextBoards(current,defaults);if(textBoards>0){changed=true;migrated+=textBoards;}
         if(!changed)return 0;
-        Path backup=file.resolveSibling(file.getFileName()+".pre-bar-cabinet-"+digest(original)+".bak");
-        if(Files.exists(backup)){if(!Arrays.equals(Files.readAllBytes(backup),original))throw new IOException("Conflicting cabinet backup: "+backup);}
-        else Files.write(backup,original,StandardOpenOption.CREATE_NEW);
         byte[] after=current.saveToString().getBytes(StandardCharsets.UTF_8);
-        Path temporary=Files.createTempFile(file.getParent(),"tavern-cabinet-",".tmp");
-        try {
-            Files.write(temporary,after);
-            if(!Arrays.equals(Files.readAllBytes(file),original))throw new IOException("Cabinet configuration changed during migration; backup preserved");
-            AtomicFiles.moveReplace(temporary,file);
-        } finally {Files.deleteIfExists(temporary);}
-        ContentInstaller.recordMigration(root,file,original,after);
+        if(AtomicFiles.migrateFile(root,file,original,after,"pre-bar-cabinet")==null)
+            throw new IOException("Cabinet configuration changed during migration; backup preserved");
         return migrated==0?1:migrated;
     }
     private static boolean canonicalStaticSofa(ConfigurationSection block,String id,ConfigurationSection defaults){

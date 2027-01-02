@@ -1,7 +1,6 @@
 package ict.minesunshineone.tavern.item;
 
 import net.kaleidoscope.lib.recipe.ItemPolicy;
-import net.kaleidoscope.lib.block.BlockControllers;
 import ict.minesunshineone.tavern.TavernIds;
 
 import net.kaleidoscope.lib.hud.ClientEnhancedHandshake;
@@ -14,12 +13,10 @@ import ict.minesunshineone.tavern.recipe.BrewingSettings;
 import net.kaleidoscope.lib.recipe.CraftingPolicy;
 import net.momirealms.craftengine.core.plugin.CraftEngine;
 import ict.minesunshineone.tavern.block.entity.ShakerController;
-import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.util.ItemStackUtils;
 import net.momirealms.craftengine.core.item.component.DataComponentKeys;
 import net.momirealms.craftengine.core.util.Key;
 import net.momirealms.craftengine.core.util.VersionHelper;
-import net.momirealms.craftengine.core.world.BlockPos;
 import io.papermc.paper.event.player.PlayerStopUsingItemEvent;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import net.kyori.adventure.text.Component;
@@ -81,13 +78,6 @@ public final class ShakerListener implements Listener,AutoCloseable {
         var held=use.actor.getInventory().getItem(use.hand);if(!ItemPolicy.usable(held)||held.getAmount()!=1||ItemStackUtils.unwrap(held)!=use.stack)return false;
         if(!use.actor.hasActiveItem()||use.actor.getActiveItemHand()!=use.hand||ItemStackUtils.unwrap(use.actor.getActiveItem())!=use.stack)return false;
         Object next=data(held);if(next!=use.data){if(!ShakerData.shaker(held)||!use.token.equals(token(held))||!use.stamp.same(ShakerData.stamp(held)))return false;use.data=next;}return true;
-    }
-    @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
-    public void drops(BlockBreakEvent event){
-        var block=event.getBlock();var state=CraftEngineBlocks.getCustomBlockState(block);if(state==null||!state.owner().value().id().asString().equals(TavernIds.SHAKER))return;
-        var controller = BlockControllers.existing(block.getWorld(),
-                new BlockPos(block.getX(), block.getY(), block.getZ()), ShakerController.class);
-        if(controller!=null)controller.suppressDrops(!event.isDropItems()||event.getPlayer().getGameMode()==GameMode.CREATIVE);
     }
     @EventHandler(priority=EventPriority.HIGHEST)
     public void begin(PlayerInteractEvent event){

@@ -1,0 +1,236 @@
+# Whole-container exchanges, in mB. Only unmodified items are accepted.
+kaleidoscope_tavern:fluid_containers:
+  kaleidoscope_tavern:allium_garden:
+    fluid: kaleidoscope_tavern:allium_garden
+    empty: kaleidoscope_tavern:empty_glassware
+    amount: 250
+    label: "绒球葱花园"
+    rgb: 14194241
+  kaleidoscope_tavern:bloody_mary:
+    fluid: kaleidoscope_tavern:bloody_mary
+    empty: kaleidoscope_tavern:empty_glassware
+    amount: 250
+    label: "血腥玛丽"
+    rgb: 14194241
+  kaleidoscope_tavern:brandy:
+    fluid: kaleidoscope_tavern:brandy
+    empty: kaleidoscope_tavern:empty_bottle
+    amount: 250
+    label: "白兰地"
+    rgb: 14194241
+  kaleidoscope_tavern:brass_heart:
+    fluid: kaleidoscope_tavern:brass_heart
+    empty: kaleidoscope_tavern:empty_glassware
+    amount: 250
+    label: "黄铜心脏"
+    rgb: 14194241
+  kaleidoscope_tavern:carignan:
+    fluid: kaleidoscope_tavern:carignan
+    empty: kaleidoscope_tavern:empty_bottle
+    amount: 250
+    label: "佳丽私酿"
+    rgb: 14194241
+  kaleidoscope_tavern:champagne:
+    fluid: kaleidoscope_tavern:champagne
+    empty: kaleidoscope_tavern:empty_bottle
+    amount: 250
+    label: "香槟"
+    rgb: 14194241
+  kaleidoscope_tavern:depth_charge:
+    fluid: kaleidoscope_tavern:depth_charge
+    empty: kaleidoscope_tavern:empty_glassware
+    amount: 250
+    label: "深水炸弹"
+    rgb: 14194241
+  kaleidoscope_tavern:emerald:
+    fluid: kaleidoscope_tavern:emerald
+    empty: kaleidoscope_tavern:empty_glassware
+    amount: 250
+    label: "翡翠"
+    rgb: 14194241
+  kaleidoscope_tavern:glowflower_brew:
+    fluid: kaleidoscope_tavern:glowflower_brew
+    empty: kaleidoscope_tavern:empty_bottle
+    amount: 250
+    label: "萤花酿"
+    rgb: 14194241
+  kaleidoscope_tavern:godfather:
+    fluid: kaleidoscope_tavern:godfather
+    empty: kaleidoscope_tavern:empty_glassware
+    amount: 250
+    label: "教父"
+    rgb: 14194241
+  kaleidoscope_tavern:grasshopper:
+    fluid: kaleidoscope_tavern:grasshopper
+    empty: kaleidoscope_tavern:empty_glassware
+    amount: 250
+    label: "绿色蚱蜢"
+    rgb: 14194241
+  kaleidoscope_tavern:honey_wine:
+    fluid: kaleidoscope_tavern:honey_wine
+    empty: kaleidoscope_tavern:empty_bottle
+    amount: 250
+    label: "蜂蜜葡萄酒"
+    rgb: 10037571
+  kaleidoscope_tavern:ice_wine:
+    fluid: kaleidoscope_tavern:ice_wine
+    empty: kaleidoscope_tavern:empty_bottle
+    amount: 250
+    label: "冰葡萄酒"
+    rgb: 10037571
+  kaleidoscope_tavern:luminous_bride:
+    fluid: kaleidoscope_tavern:luminous_bride
+    empty: kaleidoscope_tavern:empty_bottle
+    amount: 250
+    label: "夜光新娘"
+    rgb: 14194241
+  kaleidoscope_tavern:madame_shexiang:
+    fluid: kaleidoscope_tavern:madame_shexiang
+    empty: kaleidoscope_tavern:empty_bottle
+    amount: 250
+    label: "奢香夫人"
+    rgb: 14194241
+  kaleidoscope_tavern:miners_star:
+    fluid: kaleidoscope_tavern:miners_star
+    empty: kaleidoscope_tavern:empty_bottle
+    amount: 250
+    label: "矿工之星"
+    rgb: 14194241
+  kaleidoscope_tavern:mojito:
+    fluid: kaleidoscope_tavern:mojito
+    empty: kaleidoscope_tavern:empty_glassware
+    amount: 250
+    label: "莫吉托"
+    rgb: 14194241
+  kaleidoscope_tavern:mother_snow:
+    fluid: kaleidoscope_tavern:mother_snow
+    empty: kaleidoscope_tavern:empty_bottle
+    amount: 250
+    label: "雪婆婆"
+    rgb: 14194241
+  kaleidoscope_tavern:mystery_cocktail:
+    fluid: kaleidoscope_tavern:mystery_cocktail
+    empty: kaleidoscope_tavern:empty_glassware
+    amount: 250
+    label: "谜之鸡尾酒"
+    rgb: 14194241
+  kaleidoscope_tavern:nether_special:
+    fluid: kaleidoscope_tavern:nether_special
+    empty: kaleidoscope_tavern:empty_glassware
+    amount: 250
+    label: "下界特调"
+    rgb: 14194241
+  kaleidoscope_tavern:plum_wine:
+    fluid: kaleidoscope_tavern:plum_wine
+    empty: kaleidoscope_tavern:empty_bottle
+    amount: 250
+    label: "梅酒"
+    rgb: 10037571
+  kaleidoscope_tavern:polaris_sweet_white:
+    fluid: kaleidoscope_tavern:polaris_sweet_white
+    empty: kaleidoscope_tavern:empty_bottle
+    amount: 250
+    label: "北极星甜白"
+    rgb: 14194241
+  kaleidoscope_tavern:red_queen:
+    fluid: kaleidoscope_tavern:red_queen
+    empty: kaleidoscope_tavern:empty_bottle
+    amount: 250
+    label: "红皇后"
+    rgb: 10037571
+  kaleidoscope_tavern:riesling_dry_white:
+    fluid: kaleidoscope_tavern:riesling_dry_white
+    empty: kaleidoscope_tavern:empty_bottle
+    amount: 250
+    label: "雷司令干白"
+    rgb: 14194241
+  kaleidoscope_tavern:rum:
+    fluid: kaleidoscope_tavern:rum
+    empty: kaleidoscope_tavern:empty_bottle
+    amount: 250
+    label: "朗姆酒"
+    rgb: 14194241
+  kaleidoscope_tavern:sakura_wine:
+    fluid: kaleidoscope_tavern:sakura_wine
+    empty: kaleidoscope_tavern:empty_bottle
+    amount: 250
+    label: "樱花葡萄酒"
+    rgb: 10037571
+  kaleidoscope_tavern:sauvignon_blanc_dry_white:
+    fluid: kaleidoscope_tavern:sauvignon_blanc_dry_white
+    empty: kaleidoscope_tavern:empty_bottle
+    amount: 250
+    label: "长相思干白"
+    rgb: 14194241
+  kaleidoscope_tavern:screwdriver:
+    fluid: kaleidoscope_tavern:screwdriver
+    empty: kaleidoscope_tavern:empty_glassware
+    amount: 250
+    label: "螺丝起子"
+    rgb: 14194241
+  kaleidoscope_tavern:sculk_special:
+    fluid: kaleidoscope_tavern:sculk_special
+    empty: kaleidoscope_tavern:empty_glassware
+    amount: 250
+    label: "幽匿特调"
+    rgb: 14194241
+  kaleidoscope_tavern:sherry:
+    fluid: kaleidoscope_tavern:sherry
+    empty: kaleidoscope_tavern:empty_bottle
+    amount: 250
+    label: "雪莉"
+    rgb: 14194241
+  kaleidoscope_tavern:signature_cocktail:
+    fluid: kaleidoscope_tavern:signature_cocktail
+    empty: kaleidoscope_tavern:empty_glassware
+    amount: 250
+    label: "特调鸡尾酒"
+    rgb: 14194241
+  kaleidoscope_tavern:sunset_glow:
+    fluid: kaleidoscope_tavern:sunset_glow
+    empty: kaleidoscope_tavern:empty_bottle
+    amount: 250
+    label: "落日余晖"
+    rgb: 14194241
+  kaleidoscope_tavern:sweet_berry_wine:
+    fluid: kaleidoscope_tavern:sweet_berry_wine
+    empty: kaleidoscope_tavern:empty_bottle
+    amount: 250
+    label: "甜浆果酒"
+    rgb: 10037571
+  kaleidoscope_tavern:vinegar:
+    fluid: kaleidoscope_tavern:vinegar
+    empty: kaleidoscope_tavern:empty_bottle
+    amount: 250
+    label: "醋"
+    rgb: 14194241
+  kaleidoscope_tavern:vodka:
+    fluid: kaleidoscope_tavern:vodka
+    empty: kaleidoscope_tavern:empty_bottle
+    amount: 250
+    label: "伏特加"
+    rgb: 15001069
+  kaleidoscope_tavern:watermelon_juice:
+    fluid: kaleidoscope_tavern:watermelon_juice
+    empty: kaleidoscope_tavern:empty_bottle
+    amount: 250
+    label: "西瓜汁"
+    rgb: 14194241
+  kaleidoscope_tavern:whiskey:
+    fluid: kaleidoscope_tavern:whiskey
+    empty: kaleidoscope_tavern:empty_bottle
+    amount: 250
+    label: "威士忌"
+    rgb: 14194241
+  kaleidoscope_tavern:white_lady:
+    fluid: kaleidoscope_tavern:white_lady
+    empty: kaleidoscope_tavern:empty_glassware
+    amount: 250
+    label: "白色佳人"
+    rgb: 14194241
+  kaleidoscope_tavern:wine:
+    fluid: kaleidoscope_tavern:wine
+    empty: kaleidoscope_tavern:empty_bottle
+    amount: 250
+    label: "葡萄酒"
+    rgb: 10037571

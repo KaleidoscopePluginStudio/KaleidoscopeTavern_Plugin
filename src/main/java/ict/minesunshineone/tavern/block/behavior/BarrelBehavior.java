@@ -304,6 +304,10 @@ public final class BarrelBehavior extends BukkitBlockBehavior implements EntityB
             if (context.getClickedFace() != facing || !isTapPort(pos, clicked, facing)) return InteractionResult.FAIL;
             return owned(world, clicked.relative(facing)) ? InteractionResult.PASS : InteractionResult.FAIL;
         }
+        var vessel = net.kaleidoscope.lib.fluid.PortableFluidItem.sneaking(context);
+        if (vessel != null && controller.isOpen() && layer(world, clicked, state) == 2 && index(world, clicked, state) == 4) {
+            return vessel.transferToPort(context, pos, controller);
+        }
         if (this.plugin.tryBarrelUse(player, controller, new Location(world, clicked.x(), clicked.y(), clicked.z()))) {
             return InteractionResult.SUCCESS_AND_CANCEL;
         }

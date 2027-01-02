@@ -19,6 +19,9 @@ import net.momirealms.craftengine.core.world.CEWorld;
 import net.momirealms.craftengine.core.block.property.Property;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
 import ict.minesunshineone.tavern.api.TapSink;
+import net.kaleidoscope.lib.block.BlockControllers;
+import net.kaleidoscope.lib.fluid.FluidPort;
+import net.kaleidoscope.lib.hud.BlockHudAccess;
 import ict.minesunshineone.tavern.block.behavior.DrinkBehavior;
 import ict.minesunshineone.tavern.block.behavior.BarrelBehavior;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
@@ -147,11 +150,22 @@ public final class TapController extends WorkstationController {
         if (rule == null) return null;
         if (rule.kind() == TapRules.Kind.WATER || rule.kind() == TapRules.Kind.LAVA) {
             String fluidId = rule.kind() == TapRules.Kind.LAVA ? "minecraft:lava" : "minecraft:water";
+            if (rule.kind() == TapRules.Kind.LAVA && !tavern().infiniteLavaFromTap()) return null;
             for (TapSink sink : tavern().tapSinks()) {
                 TapSink.Session session = sink.match(world(), below, fluidId);
                 if (session != null) {
                     return new Flow(null, rule, source, sourceData, custom, null, null, session);
                 }
+            }
+            var port = BlockControllers.existing(world(), below, FluidPort.Storage.class);
+            if (port != null && port.insertExact(fluidId, FluidPort.BUCKET, true)) {
+                return new Flow(null, rule, source, sourceData, custom, null, null, new TapSink.Session() {
+                    @Override public boolean isValid() {
+                        return BlockControllers.existing(world(), below, FluidPort.Storage.class) == port
+                                && port.insertExact(fluidId, FluidPort.BUCKET, true);
+                    }
+                    @Override public boolean fill() { return port.insertExact(fluidId, FluidPort.BUCKET, false); }
+                });
             }
         }
         var destination = world().getBlockAt(below.x(), below.y(), below.z());
@@ -163,17 +177,25 @@ public final class TapController extends WorkstationController {
                 : vanilla&&destination.getType() == Material.WATER_CAULDRON ? TapRules.Target.WATER_CAULDRON : TapRules.Target.OTHER;
         int honey = sourceData instanceof Beehive hive ? hive.getHoneyLevel() : 0;
         int water = destination.getBlockData() instanceof Levelled level ? level.getLevel() : 0;
-        if (!TapRules.matches(rule.kind(), honey, target, water, plugin.getConfig().getBoolean("infinite-lava-from-tap", true))) return null;
+        if (!TapRules.matches(rule.kind(), honey, target, water, tavern().infiniteLavaFromTap())) return null;
         return new Flow(null, rule, source, sourceData, custom, receiver, receiver == null ? destination.getBlockData() : null, null);
     }
     private Item carrier(Set<String> accepted) {
         BlockPos below = blockEntity.pos.below();
         if (accepted.isEmpty() || !owned(below)) return null;
         var box = new org.bukkit.util.BoundingBox(below.x(), below.y(), below.z(), below.x() + 1, below.y() + 1, below.z() + 1);
+        World world = world();
+        if (BlockHudAccess.ownedSearchArea(world, below.x(), below.z(), below.x() + 1, below.z() + 1)) {
+            for (org.bukkit.entity.Entity entity : world.getNearbyEntities(box, e -> e instanceof Item)) {
+                Item item = (Item) entity;
+                if (Bukkit.isOwnedByCurrentRegion(item) && item.isValid() && accepted.contains(Items.id(item.getItemStack()))) return item;
+            }
+            return null;
+        }
         for (int x = Math.floorDiv(below.x() - 1, 16); x <= Math.floorDiv(below.x() + 1, 16); x++) {
             for (int z = Math.floorDiv(below.z() - 1, 16); z <= Math.floorDiv(below.z() + 1, 16); z++) {
-                if (!world().isChunkLoaded(x, z) || !Bukkit.isOwnedByCurrentRegion(world(), x, z)) continue;
-                for (org.bukkit.entity.Entity entity : world().getChunkAt(x, z).getEntities()) {
+                if (!world.isChunkLoaded(x, z) || !Bukkit.isOwnedByCurrentRegion(world, x, z)) continue;
+                for (org.bukkit.entity.Entity entity : world.getChunkAt(x, z).getEntities()) {
                     if (entity instanceof Item item && Bukkit.isOwnedByCurrentRegion(item) && item.isValid()
                             && box.overlaps(item.getBoundingBox()) && accepted.contains(Items.id(item.getItemStack()))) return item;
                 }
@@ -400,7 +422,7 @@ public final class TapController extends WorkstationController {
         if (!owned(flow.source) || (flow.receiver != null && flow.rule != null && !tavern().allowsBottling(flow.rule))) return false;
         var source = world().getBlockAt(flow.source.x(), flow.source.y(), flow.source.z());
         return source.getBlockData().equals(flow.sourceData)&&Objects.equals(CraftEngineBlocks.getCustomBlockState(source),flow.sourceCustom)
-                &&(flow.cauldron==null||flow.rule==null||flow.rule.kind()!=TapRules.Kind.LAVA||plugin.getConfig().getBoolean("infinite-lava-from-tap",true));
+                &&(flow.cauldron==null||flow.rule==null||flow.rule.kind()!=TapRules.Kind.LAVA||tavern().infiniteLavaFromTap());
     }
     private boolean commit(Flow flow) {
         if(!sourceMatches(flow))return false;

@@ -190,7 +190,10 @@ public final class MolotovManager implements Listener, AutoCloseable {
             flight.task = SafeScheduler.runEntityAtFixedRate(plugin, projectile, task -> {
                 if (closed || flights.get(id) != flight) { task.cancel(); return; }
                 if (!projectile.isValid()) { retire(id, flight); return; }
-                ItemDisplay body = ensureBody(projectile);
+                ItemDisplay body = flight.body;
+                if (body == null || !body.isValid() || body.getVehicle() != projectile) {
+                    body = ensureBody(projectile);
+                }
                 if (body != null && Bukkit.isOwnedByCurrentRegion(body)) pose(projectile, body);
             }, () -> {
                 flight.retired = true;

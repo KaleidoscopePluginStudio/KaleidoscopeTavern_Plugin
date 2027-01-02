@@ -191,6 +191,8 @@ public final class StringLightMining implements Listener, AutoCloseable {
     private final LightMiningPackets packets = new LightMiningPackets();
     private final MethodHandle target;
     private final Map<UUID, Viewer> viewers = new ConcurrentHashMap<>();
+    private final ThreadLocal<Consumer<Object>> hitboxSink = new ThreadLocal<>();
+    private final net.momirealms.craftengine.core.entity.player.Player hitboxEmitter;
     private final AtomicBoolean reported = new AtomicBoolean();
     private volatile Resources resources;
     private volatile boolean closed;
@@ -205,6 +207,31 @@ public final class StringLightMining implements Listener, AutoCloseable {
         } catch (ReflectiveOperationException error) {
             throw new IllegalStateException("CE mining state API changed", error);
         }
+        var playerType = net.momirealms.craftengine.core.entity.player.Player.class;
+        this.hitboxEmitter = (net.momirealms.craftengine.core.entity.player.Player) Proxy.newProxyInstance(
+                playerType.getClassLoader(),
+                new Class<?>[]{playerType},
+                (proxy, method, args) -> {
+                    String name = method.getName();
+                    if (name.equals("sendPacket")) {
+                        Consumer<Object> sink = this.hitboxSink.get();
+                        if (sink != null) this.packets.emit(args[0], sink);
+                        return null;
+                    }
+                    if (name.equals("sendPackets")) {
+                        Consumer<Object> sink = this.hitboxSink.get();
+                        if (sink != null) {
+                            for (Object packet : (List<?>) args[0]) {
+                                this.packets.emit(packet, sink);
+                            }
+                        }
+                        return null;
+                    }
+                    if (name.equals("isBedrockPlayer")) {
+                        return false;
+                    }
+                    throw new UnsupportedOperationException("Lamp hitbox emitted unexpected callback " + name);
+                });
         LightMiningFunction.register();
         LightMiningFunction.bind((player, furniture, afterBreak) -> !plugin.isEnabled() || function(player, furniture, afterBreak));
         plugin.getServer().getPluginManager().registerEvents(this, plugin);
@@ -493,7 +520,7 @@ public final class StringLightMining implements Listener, AutoCloseable {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void damage(BlockDamageEvent event) {
-        var use = current(event.getPlayer(), event.getBlock().getLocation());
+        var use = current(event.getPlayer(), event.getBlock());
         if (use != null) {
             if (event.isCancelled()) {
                 endOwner(use, true);
@@ -505,6 +532,9 @@ public final class StringLightMining implements Listener, AutoCloseable {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void swing(PlayerAnimationEvent event) {
+        if (viewers.isEmpty()) {
+            return;
+        }
         var viewer = viewers.get(event.getPlayer().getUniqueId());
         var use = viewer == null ? null : viewer.use;
         if (use != null) {
@@ -514,11 +544,15 @@ public final class StringLightMining implements Listener, AutoCloseable {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void nativeBreaking(BlockBreakEvent event) {
-        var anchor = event.getBlock().getLocation();
-        var controller = StringLightsController.at(anchor);
+        if (!StringLightsController.hasAnchors()) {
+            return;
+        }
+        var block = event.getBlock();
+        var controller = StringLightsController.at(block);
         if (controller == null) {
             return;
         }
+        var anchor = block.getLocation();
         var player = event.getPlayer();
         var furniture = (BukkitFurniture) controller.furniture();
         if (!canBreakLight(player, anchor, controller, furniture)) {
@@ -574,7 +608,7 @@ public final class StringLightMining implements Listener, AutoCloseable {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void abort(BlockDamageAbortEvent event) {
-        var use = current(event.getPlayer(), event.getBlock().getLocation());
+        var use = current(event.getPlayer(), event.getBlock());
         if (use != null) {
             endOwner(use, true);
         }
@@ -582,16 +616,19 @@ public final class StringLightMining implements Listener, AutoCloseable {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void breaking(BlockBreakEvent event) {
-        var use = current(event.getPlayer(), event.getBlock().getLocation());
-        if (use != null && event.isCancelled()) {
+        if (!event.isCancelled()) {
+            return;
+        }
+        var use = current(event.getPlayer(), event.getBlock());
+        if (use != null) {
             endOwner(use, true);
         }
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void interact(PlayerInteractEvent event) {
-        if (event.getAction() == Action.RIGHT_CLICK_BLOCK) {
-            var use = current(event.getPlayer(), event.getClickedBlock().getLocation());
+        if (event.getAction() == Action.RIGHT_CLICK_BLOCK && event.getClickedBlock() != null) {
+            var use = current(event.getPlayer(), event.getClickedBlock());
             if (use != null) {
                 endOwner(use, true);
             }
@@ -600,6 +637,9 @@ public final class StringLightMining implements Listener, AutoCloseable {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void teleport(PlayerTeleportEvent event) {
+        if (viewers.isEmpty()) {
+            return;
+        }
         var viewer = viewers.get(event.getPlayer().getUniqueId());
         if (viewer != null && viewer.player == event.getPlayer()) {
             endOwner(viewer.use, true);
@@ -608,6 +648,9 @@ public final class StringLightMining implements Listener, AutoCloseable {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void quit(PlayerQuitEvent event) {
+        if (viewers.isEmpty()) {
+            return;
+        }
         var viewer = viewers.get(event.getPlayer().getUniqueId());
         if (viewer != null && viewer.player == event.getPlayer()) {
             dispose(viewer);
@@ -615,9 +658,24 @@ public final class StringLightMining implements Listener, AutoCloseable {
     }
 
     private Use current(Player player, Location point) {
+        if (viewers.isEmpty()) {
+            return null;
+        }
         var viewer = viewers.get(player.getUniqueId());
         var use = viewer == null || viewer.player != player ? null : viewer.use;
         return use != null && use.anchor.equals(point) ? use : null;
+    }
+
+    private Use current(Player player, org.bukkit.block.Block block) {
+        if (viewers.isEmpty()) {
+            return null;
+        }
+        var viewer = viewers.get(player.getUniqueId());
+        var use = viewer == null || viewer.player != player ? null : viewer.use;
+        return use != null && use.world == block.getWorld()
+                && use.point.x() == block.getX()
+                && use.point.y() == block.getY()
+                && use.point.z() == block.getZ() ? use : null;
     }
 
     private void endOwner(Use use, boolean stop) {
@@ -698,31 +756,21 @@ public final class StringLightMining implements Listener, AutoCloseable {
     }
 
     private void hitboxes(Use use, boolean show, Consumer<Object> sink) {
-        var type = net.momirealms.craftengine.core.entity.player.Player.class;
-        var emitter = (net.momirealms.craftengine.core.entity.player.Player) Proxy.newProxyInstance(
-                type.getClassLoader(),
-                new Class<?>[]{type},
-                (proxy, method, args) -> {
-                    if (method.getName().equals("sendPacket")) {
-                        packets.emit(args[0], sink);
-                        return null;
-                    }
-                    if (method.getName().equals("sendPackets")) {
-                        for (Object packet : (List<?>) args[0]) {
-                            packets.emit(packet, sink);
-                        }
-                        return null;
-                    }
-                    if (method.getName().equals("isBedrockPlayer")) {
-                        return false;
-                    }
-                    throw new UnsupportedOperationException("Lamp hitbox emitted unexpected callback " + method.getName());
-                });
-        for (var box : use.furniture.hitboxes()) {
-            if (show) {
-                box.show(emitter);
+        Consumer<Object> previous = this.hitboxSink.get();
+        this.hitboxSink.set(sink);
+        try {
+            for (var box : use.furniture.hitboxes()) {
+                if (show) {
+                    box.show(this.hitboxEmitter);
+                } else {
+                    box.hide(this.hitboxEmitter);
+                }
+            }
+        } finally {
+            if (previous == null) {
+                this.hitboxSink.remove();
             } else {
-                box.hide(emitter);
+                this.hitboxSink.set(previous);
             }
         }
     }

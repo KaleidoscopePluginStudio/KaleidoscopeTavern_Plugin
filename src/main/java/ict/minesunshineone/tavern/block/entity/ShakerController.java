@@ -1,6 +1,10 @@
 package ict.minesunshineone.tavern.block.entity;
 import ict.minesunshineone.tavern.TavernIds;
 
+import net.kaleidoscope.lib.block.LoadedControllers;
+import it.unimi.dsi.fastutil.longs.Long2IntMap;
+import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import net.kaleidoscope.lib.block.WorkstationController;
 import net.kaleidoscope.lib.compat.GameRuleCompat;
 import net.kaleidoscope.lib.plugin.AddonPlugin;
@@ -36,30 +40,88 @@ import java.util.*;
 
 /** A placed shaker is a three-slot filling vessel; shaking is performed while held. */
 public final class ShakerController extends WorkstationController {
+    private static final class ChunkSnapshot {
+        static final ChunkSnapshot EMPTY = new ChunkSnapshot(new Long2IntOpenHashMap(0), Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE);
+        final Long2IntOpenHashMap counts;
+        final int minCx, maxCx, minCz, maxCz;
+        ChunkSnapshot(Long2IntOpenHashMap counts, int minCx, int maxCx, int minCz, int maxCz) {
+            this.counts = counts;
+            this.minCx = minCx;
+            this.maxCx = maxCx;
+            this.minCz = minCz;
+            this.maxCz = maxCz;
+        }
+    }
+    private static final class WorldChunks {
+        final Long2IntOpenHashMap mutable = new Long2IntOpenHashMap();
+        volatile ChunkSnapshot snapshot = ChunkSnapshot.EMPTY;
+        synchronized void add(long chunk) {
+            mutable.addTo(chunk, 1);
+            rebuild();
+        }
+        synchronized boolean remove(long chunk) {
+            int remaining = mutable.addTo(chunk, -1) - 1;
+            if (remaining <= 0) {
+                mutable.remove(chunk);
+            }
+            rebuild();
+            return mutable.isEmpty();
+        }
+        private void rebuild() {
+            if (mutable.isEmpty()) {
+                snapshot = ChunkSnapshot.EMPTY;
+                return;
+            }
+            Long2IntOpenHashMap copy = new Long2IntOpenHashMap(mutable.size());
+            int minCx = Integer.MAX_VALUE, maxCx = Integer.MIN_VALUE, minCz = Integer.MAX_VALUE, maxCz = Integer.MIN_VALUE;
+            ObjectIterator<Long2IntMap.Entry> it = mutable.long2IntEntrySet().fastIterator();
+            while (it.hasNext()) {
+                Long2IntMap.Entry entry = it.next();
+                long key = entry.getLongKey();
+                copy.put(key, entry.getIntValue());
+                int cx = (int) (key >> 32);
+                int cz = (int) key;
+                if (cx < minCx) minCx = cx;
+                if (cx > maxCx) maxCx = cx;
+                if (cz < minCz) minCz = cz;
+                if (cz > maxCz) maxCz = cz;
+            }
+            snapshot = new ChunkSnapshot(copy, minCx, maxCx, minCz, maxCz);
+        }
+    }
     private static final java.util.concurrent.atomic.AtomicInteger ACTIVE = new java.util.concurrent.atomic.AtomicInteger();
-    private static final java.util.concurrent.ConcurrentHashMap<UUID, java.util.concurrent.ConcurrentHashMap<Long, java.util.concurrent.atomic.AtomicInteger>> CHUNK_COUNTS = new java.util.concurrent.ConcurrentHashMap<>();
-    private static final Set<ShakerController> LOADED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static final java.util.concurrent.ConcurrentHashMap<UUID, WorldChunks> CHUNK_COUNTS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final LoadedControllers<ShakerController> LOADED = new LoadedControllers<>();
     public static void clearTracking() { ACTIVE.set(0); CHUNK_COUNTS.clear(); LOADED.clear(); }
     public static void wakeAll() {
-        for (ShakerController controller : LOADED) {
+        LOADED.onRegions(controller -> {
+            controller.ingredientHint = null;
             controller.ticker.wakeUp();
-        }
+        });
     }
     private final SleepingBlockEntityTicker<ShakerController> ticker =
             new SleepingBlockEntityTicker<>((level, pos, state, controller) -> controller.tick());
     public static boolean hasActive() { return ACTIVE.get() > 0; }
     public static boolean hasInWorld(org.bukkit.World world) {
         if (ACTIVE.get() <= 0 || world == null) return false;
-        var chunks = CHUNK_COUNTS.get(world.getUID());
-        return chunks != null && !chunks.isEmpty();
+        WorldChunks chunks = CHUNK_COUNTS.get(world.getUID());
+        return chunks != null && !chunks.snapshot.counts.isEmpty();
     }
     public static boolean hasInRange(org.bukkit.World world, int minChunkX, int maxChunkX, int minChunkZ, int maxChunkZ) {
         if (ACTIVE.get() <= 0 || world == null) return false;
-        var chunks = CHUNK_COUNTS.get(world.getUID());
-        if (chunks == null || chunks.isEmpty()) return false;
-        for (int cx = minChunkX; cx <= maxChunkX; cx++) {
-            for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
-                if (chunks.containsKey(chunkKey(cx, cz))) return true;
+        WorldChunks chunks = CHUNK_COUNTS.get(world.getUID());
+        if (chunks == null) return false;
+        ChunkSnapshot snap = chunks.snapshot;
+        if (snap.counts.isEmpty() || maxChunkX < snap.minCx || minChunkX > snap.maxCx || maxChunkZ < snap.minCz || minChunkZ > snap.maxCz) {
+            return false;
+        }
+        int startX = Math.max(minChunkX, snap.minCx);
+        int endX = Math.min(maxChunkX, snap.maxCx);
+        int startZ = Math.max(minChunkZ, snap.minCz);
+        int endZ = Math.min(maxChunkZ, snap.maxCz);
+        for (int cx = startX; cx <= endX; cx++) {
+            for (int cz = startZ; cz <= endZ; cz++) {
+                if (snap.counts.containsKey(chunkKey(cx, cz))) return true;
             }
         }
         return false;
@@ -74,9 +136,7 @@ public final class ShakerController extends WorkstationController {
         ACTIVE.incrementAndGet();
         trackedWorld = ((org.bukkit.World) blockEntity.world.world().platformWorld()).getUID();
         trackedChunk = chunkKey(blockEntity.pos.x() >> 4, blockEntity.pos.z() >> 4);
-        CHUNK_COUNTS.computeIfAbsent(trackedWorld, k -> new java.util.concurrent.ConcurrentHashMap<>())
-                .computeIfAbsent(trackedChunk, k -> new java.util.concurrent.atomic.AtomicInteger())
-                .incrementAndGet();
+        CHUNK_COUNTS.computeIfAbsent(trackedWorld, k -> new WorldChunks()).add(trackedChunk);
     }
     private void untrack() {
         if (!tracked) return;
@@ -86,10 +146,9 @@ public final class ShakerController extends WorkstationController {
         long chunk = trackedChunk;
         trackedWorld = null;
         if (worldId != null) {
-            var chunks = CHUNK_COUNTS.get(worldId);
-            if (chunks != null) {
-                chunks.computeIfPresent(chunk, (k, v) -> v.decrementAndGet() <= 0 ? null : v);
-                if (chunks.isEmpty()) CHUNK_COUNTS.remove(worldId, chunks);
+            WorldChunks chunks = CHUNK_COUNTS.get(worldId);
+            if (chunks != null && chunks.remove(chunk)) {
+                CHUNK_COUNTS.remove(worldId, chunks);
             }
         }
     }
@@ -113,7 +172,7 @@ public final class ShakerController extends WorkstationController {
         return ingredientHint;
     }
     public ItemStack pendingResult() { return pending == null ? null : pending.clone(); }
-    @Override public void onLoad(){initialized=initialized||!ShakerItemBehavior.placing(blockEntity);LOADED.add(this);track();ingredientHint=null;animationStart=Long.MIN_VALUE;model.display.activate();model.reset();ticker.wakeUp();tick();}
+    @Override public void onLoad(){initialized=initialized||!ShakerItemBehavior.placing(blockEntity);LOADED.add(this, plugin);track();ingredientHint=null;animationStart=Long.MIN_VALUE;model.display.activate();model.reset();ticker.wakeUp();tick();}
     @Override public void onUnload(){LOADED.remove(this);untrack();ingredientHint=null;model.display.deactivate();animationStart=Long.MIN_VALUE;}
     private Location location() { return new Location((org.bukkit.World) blockEntity.world.world().platformWorld(), blockEntity.pos.x(), blockEntity.pos.y(), blockEntity.pos.z()); }
     private KaleidoscopeTavernPlugin tavern() { return (KaleidoscopeTavernPlugin) plugin; }

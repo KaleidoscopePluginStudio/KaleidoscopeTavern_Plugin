@@ -2,8 +2,9 @@ package ict.minesunshineone.tavern.item;
 
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
 import net.kaleidoscope.lib.effect.EffectHud;
 import net.kaleidoscope.lib.hud.BlockHudSnapshot;
 import net.momirealms.craftengine.core.util.Key;
@@ -13,8 +14,18 @@ import org.bukkit.inventory.ItemStack;
 /** Shared presentation only. Never retain viewers, controllers or item snapshots across HUD queries. */
 public final class TavernHudSupport {
     private static final Map<String, Fluid> FLUIDS = knownFluids();
+    private static final Map<String, Fluid> EXTRA_FLUIDS = new ConcurrentHashMap<>();
 
     private TavernHudSupport() { }
+
+    /** Registers custom HUD display metadata (label and ARGB color) for a fluid ID. */
+    public static AutoCloseable registerFluidDisplay(String fluidId, String label, int argbColor) {
+        Objects.requireNonNull(fluidId, "fluidId");
+        Objects.requireNonNull(label, "label");
+        Fluid fluid = new Fluid(label, argbColor);
+        EXTRA_FLUIDS.put(fluidId, fluid);
+        return () -> EXTRA_FLUIDS.remove(fluidId, fluid);
+    }
 
     public record Fluid(String label, int color) {
         public void bar(BlockHudSnapshot.Builder builder, int amount, int capacity) {
@@ -45,6 +56,8 @@ public final class TavernHudSupport {
     /** Pass an empty ID for an empty tank, even if the controller retains its last fluid. */
     public static Fluid fluid(String id, String emptyLabel, int fallbackColor) {
         if (id == null || id.isEmpty()) return new Fluid(emptyLabel, fallbackColor);
+        Fluid extra = EXTRA_FLUIDS.get(id);
+        if (extra != null) return extra;
         Fluid known = FLUIDS.get(id);
         if (known != null) return known;
         // Preserve the legacy empty namespace; CE normally treats a leading colon as minecraft.
@@ -58,8 +71,7 @@ public final class TavernHudSupport {
     }
 
     public static boolean isChinese(Player player) {
-        Locale locale = player == null ? null : player.locale();
-        return locale == null || "zh".equalsIgnoreCase(locale.getLanguage());
+        return BlockHudSnapshot.isChinese(player);
     }
 
     public static void items(BlockHudSnapshot.Builder builder, Player player, List<ItemStack> snapshot) {

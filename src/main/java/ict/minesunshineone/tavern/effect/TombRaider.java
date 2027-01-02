@@ -19,7 +19,6 @@ import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.function.Consumer;
 
 /** Offer the worn copy first; a cancelled spawn must never damage or remove the original weapon. */
 final class TombRaider extends RetainingSectionParser implements Listener,AutoCloseable {
@@ -33,7 +32,6 @@ final class TombRaider extends RetainingSectionParser implements Listener,AutoCl
     private final AtomicBoolean reported=new AtomicBoolean();
     private volatile Rules rules;
     private Rules pending;
-    private boolean failed;
     private volatile boolean closed;
     TombRaider(AddonPlugin plugin,TavernEffects effects){
         this.plugin=plugin;this.effects=effects;rules=new Rules(selectors(List.of()),Set.of());
@@ -46,10 +44,9 @@ final class TombRaider extends RetainingSectionParser implements Listener,AutoCl
     @Override public LoadingStage loadingStage(){return stage;}
     @Override public List<LoadingStage> dependencies(){return List.of(LoadingStages.ENTITY);}
     @Override public int count(){return pending==null?0:1;}
-    @Override public void preProcess(){pending=null;failed=false;clearIdToPath();}
-    @Override public void setErrorHandler(Consumer<ResourceException> handler){super.setErrorHandler(error->{failed=true;handler.accept(error);});}
+    @Override public void preProcess(){pending=null;clearIdToPath();}
     @Override protected void parseSection(Pack pack,Path path,Key id,ConfigSection data){if(pending!=null||!id.equals(type()))throw new IllegalArgumentException("Expected one tomb raider profile");pending=resolve(selectors(data.keySet().contains("disarmable")?data.getStringList("disarmable"):plugin.getConfig().getStringList("tomb-raider-disarmable")));}
-    @Override public synchronized void postProcess(){if(failed)return;try{rules=resolve(pending==null?selectors(plugin.getConfig().getStringList("tomb-raider-disarmable")):pending.selectors);}catch(IllegalArgumentException error){plugin.getLogger().warning("Invalid tomb raider fallback; retaining previous rules: "+error.getMessage());}}
+    @Override public synchronized void postProcess(){if(loadFailed())return;try{rules=resolve(pending==null?selectors(plugin.getConfig().getStringList("tomb-raider-disarmable")):pending.selectors);}catch(IllegalArgumentException error){plugin.getLogger().warning("Invalid tomb raider fallback; retaining previous rules: "+error.getMessage());}}
     @EventHandler(priority=EventPriority.MONITOR) public synchronized void resources(ServerResourcesReloadedEvent event){if(closed)return;try{rules=resolve(rules.selectors);}catch(IllegalArgumentException error){plugin.getLogger().warning("Cannot reload tomb raider tags; retaining previous rules: "+error.getMessage());}}
     static Selectors selectors(List<String> values){var ids=new HashSet<Key>();var tags=new LinkedHashSet<NamespacedKey>();for(String value:values){if(value==null||value.isBlank()||value.equals("#"))throw new IllegalArgumentException("Empty tomb raider selector");if(value.startsWith("#")){Key key=Key.of(value.substring(1));tags.add(Objects.requireNonNull(NamespacedKey.fromString(key.asString())));}else ids.add(Key.of(value));}return new Selectors(Set.copyOf(ids),List.copyOf(tags));}
     private static Rules resolve(Selectors selectors){var types=EnumSet.noneOf(EntityType.class);for(NamespacedKey key:selectors.tags){var tag=Bukkit.getTag("entity_types",key,EntityType.class);if(tag==null)throw new IllegalArgumentException("Unknown entity type tag: "+key);types.addAll(tag.getValues());}return new Rules(selectors,Set.copyOf(types));}

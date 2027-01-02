@@ -30,6 +30,7 @@ import org.bukkit.Registry;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Function;
 
@@ -49,54 +50,71 @@ public final class DrinkTooltips implements NetworkItemProcessor, Listener, Auto
     private static final String UI_ICON_TAG = "kaleidoscope:ui_icon";
     private static final List<String> VANILLA_BOTTLE_KEYS = List.of(
             "water_bottle", "potion_bottle", "honey_bottle", "dragon_breath_bottle", "xp_bottle");
+    private static final Key POTION_KEY = Key.of("minecraft:potion");
+    private static final Key HONEY_BOTTLE_KEY = Key.of("minecraft:honey_bottle");
+    private static final Key DRAGON_BREATH_KEY = Key.of("minecraft:dragon_breath");
+    private static final Key XP_BOTTLE_KEY = Key.of("minecraft:experience_bottle");
     private record Definition(boolean bottled, boolean showEffects, DrinkStyle style, List<DrinkLore> levels, List<Effect> levelFour) { }
     private record Cocktail(String raw, String ingredients) { }
     private record OriginKey(BrewOrigin origin, boolean cocktail) { }
+    private record CategoryIconNames(Set<JsonElement> json, Set<String> plain) { }
 
     // Both caches are bounded and belong to a single reload generation. Never cache the item's custom lore.
     private static final class Snapshot {
+        private static final int ORIGIN_CACHE_LIMIT = 128;
+        private static final int COCKTAIL_CACHE_LIMIT = 64;
+
         final Map<String, Definition> definitions;
         final Set<Key> relevantCustomIds;
         final Set<Key> placeableIds;
-        final Map<Key, Set<JsonElement>> categoryIconNames;
+        final Map<Key, CategoryIconNames> categoryIconNames;
         final Function<Effect, DrinkLore.Details> details;
-        final Set<String> vanillaBottles;
-        final Map<OriginKey, List<JsonElement>> origins = cache(128);
-        final Map<Cocktail, DrinkLore> cocktails = cache(64);
+        final Set<Key> vanillaBottleKeys;
+        final boolean waterBottleEnabled;
+        final boolean potionBottleEnabled;
+        final ConcurrentHashMap<OriginKey, List<JsonElement>> origins = new ConcurrentHashMap<>(32);
+        final ConcurrentHashMap<Cocktail, DrinkLore> cocktails = new ConcurrentHashMap<>(32);
 
         Snapshot(Map<String, Definition> definitions, Set<Key> relevantCustomIds, Set<Key> placeableIds,
-                 Map<Key, Set<JsonElement>> categoryIconNames,
-                 Function<Effect, DrinkLore.Details> details, Set<String> vanillaBottles) {
+                 Map<Key, CategoryIconNames> categoryIconNames,
+                 Function<Effect, DrinkLore.Details> details,
+                 Set<Key> vanillaBottleKeys, boolean waterBottleEnabled, boolean potionBottleEnabled) {
             this.definitions = Map.copyOf(definitions);
             this.relevantCustomIds = Set.copyOf(relevantCustomIds);
             this.placeableIds = Set.copyOf(placeableIds);
             this.categoryIconNames = Map.copyOf(categoryIconNames);
             this.details = details;
-            this.vanillaBottles = Set.copyOf(vanillaBottles);
-        }
-
-        private static <K, V> Map<K, V> cache(int limit) {
-            return Collections.synchronizedMap(new LinkedHashMap<>(16, 0.75f, true) {
-                @Override protected boolean removeEldestEntry(Map.Entry<K, V> eldest) { return size() > limit; }
-            });
+            this.vanillaBottleKeys = Set.copyOf(vanillaBottleKeys);
+            this.waterBottleEnabled = waterBottleEnabled;
+            this.potionBottleEnabled = potionBottleEnabled;
         }
 
         List<JsonElement> origin(BrewOrigin origin, boolean cocktail) {
             OriginKey key = new OriginKey(origin == null ? BrewOrigin.UNKNOWN : origin, cocktail);
-            return origins.computeIfAbsent(key, k -> DrinkLore.encode(DrinkTooltipText.origin(k.origin(), k.cocktail())));
+            List<JsonElement> cached = origins.get(key);
+            if (cached != null) return cached;
+            List<JsonElement> encoded = DrinkLore.encode(DrinkTooltipText.origin(key.origin(), key.cocktail()));
+            if (origins.size() < ORIGIN_CACHE_LIMIT) {
+                List<JsonElement> existing = origins.putIfAbsent(key, encoded);
+                if (existing != null) return existing;
+            }
+            return encoded;
         }
 
         DrinkLore cocktail(String raw, String ingredients) {
             var key = new Cocktail(raw, raw == null ? ingredients : null);
             var cached = cocktails.get(key);
             if (cached != null) return cached;
-            // Decode outside the cache lock. The same decoder and level-four fallback are used on consumption.
+            // Decode outside any lock. The same decoder and level-four fallback are used on consumption.
             var effects = CocktailData.effects(raw, ingredients, id -> {
                 var ingredient = definitions.get(id);
                 return ingredient == null ? List.of() : ingredient.levelFour;
             });
             var label = new DrinkLore(0, -1, DrinkStyle.COCKTAIL, effects, true, details);
-            cocktails.put(key, label);
+            if (cocktails.size() < COCKTAIL_CACHE_LIMIT) {
+                var existing = cocktails.putIfAbsent(key, label);
+                if (existing != null) return existing;
+            }
             return label;
         }
     }
@@ -176,24 +194,27 @@ public final class DrinkTooltips implements NetworkItemProcessor, Listener, Auto
         for (String id : result.keySet()) {
             relevantCustomIds.add(Key.of(id));
         }
-        var vanillaBottles = new HashSet<String>();
-        for (String key : VANILLA_BOTTLE_KEYS) {
-            if (plugin.getConfig().getBoolean("vanilla-bottle-placement." + key, true)) {
-                vanillaBottles.add(key);
-            }
-        }
+        var vanillaBottleKeys = new HashSet<Key>();
+        boolean waterEnabled = plugin.getConfig().getBoolean("vanilla-bottle-placement.water_bottle", true);
+        boolean potionEnabled = plugin.getConfig().getBoolean("vanilla-bottle-placement.potion_bottle", true);
+        if (waterEnabled || potionEnabled) vanillaBottleKeys.add(POTION_KEY);
+        if (plugin.getConfig().getBoolean("vanilla-bottle-placement.honey_bottle", true)) vanillaBottleKeys.add(HONEY_BOTTLE_KEY);
+        if (plugin.getConfig().getBoolean("vanilla-bottle-placement.dragon_breath_bottle", true)) vanillaBottleKeys.add(DRAGON_BREATH_KEY);
+        if (plugin.getConfig().getBoolean("vanilla-bottle-placement.xp_bottle", true)) vanillaBottleKeys.add(XP_BOTTLE_KEY);
         var categoryIconNames = collectCategoryIconNames(relevantCustomIds);
-        if (!closed) snapshot = new Snapshot(result, relevantCustomIds, placeableIds, categoryIconNames, details, vanillaBottles);
+        if (!closed) snapshot = new Snapshot(result, relevantCustomIds, placeableIds, categoryIconNames, details,
+                vanillaBottleKeys, waterEnabled, potionEnabled);
     }
 
-    private static Map<Key, Set<JsonElement>> collectCategoryIconNames(Set<Key> relevantCustomIds) {
+    private static Map<Key, CategoryIconNames> collectCategoryIconNames(Set<Key> relevantCustomIds) {
         if (relevantCustomIds.isEmpty()) return Map.of();
         try {
             ItemBrowserManager browser = CraftEngine.instance().itemBrowserManager();
             if (browser == null) return Map.of();
             var visited = new HashSet<Key>();
             var queue = new ArrayDeque<Category>(browser.categories());
-            var map = new HashMap<Key, Set<JsonElement>>();
+            var jsonMap = new HashMap<Key, Set<JsonElement>>();
+            var plainMap = new HashMap<Key, Set<String>>();
             while (!queue.isEmpty()) {
                 Category category = queue.poll();
                 if (category == null || !visited.add(category.id())) continue;
@@ -203,7 +224,11 @@ public final class DrinkTooltips implements NetworkItemProcessor, Listener, Auto
                     if (rawName != null && !rawName.isBlank()) {
                         JsonElement nameJson = AdventureHelper.componentToJsonElement(
                                 AdventureHelper.miniMessage().deserialize(rawName, ItemBuildContext.empty()));
-                        map.computeIfAbsent(icon, k -> new HashSet<>()).add(nameJson);
+                        jsonMap.computeIfAbsent(icon, k -> new HashSet<>()).add(nameJson);
+                        String plain = extractPlainText(nameJson);
+                        if (!plain.isEmpty()) {
+                            plainMap.computeIfAbsent(icon, k -> new HashSet<>()).add(plain);
+                        }
                     }
                 }
                 List<String> members = category.members();
@@ -217,7 +242,12 @@ public final class DrinkTooltips implements NetworkItemProcessor, Listener, Auto
                     }
                 }
             }
-            return map;
+            var result = new HashMap<Key, CategoryIconNames>(jsonMap.size());
+            for (var entry : jsonMap.entrySet()) {
+                Set<String> plains = plainMap.get(entry.getKey());
+                result.put(entry.getKey(), new CategoryIconNames(Set.copyOf(entry.getValue()), plains == null ? Set.of() : Set.copyOf(plains)));
+            }
+            return result;
         } catch (RuntimeException | LinkageError unavailable) {
             return Map.of();
         }
@@ -225,8 +255,8 @@ public final class DrinkTooltips implements NetworkItemProcessor, Listener, Auto
 
     private static boolean isUiIcon(Snapshot view, Key itemKey, Item item) {
         if (item.getTagAsJava(PDC, UI_ICON_TAG) != null) return true;
-        Set<JsonElement> categoryNames = view.categoryIconNames.get(itemKey);
-        if (categoryNames == null || categoryNames.isEmpty()) return false;
+        CategoryIconNames categoryNames = view.categoryIconNames.get(itemKey);
+        if (categoryNames == null || categoryNames.json.isEmpty()) return false;
         if (item.getTagAsJava(PDC, QUALITY) != null
                 || item.getTagAsJava(PDC, BREWER) != null
                 || item.getTagAsJava(PDC, YEAR) != null) {
@@ -235,9 +265,14 @@ public final class DrinkTooltips implements NetworkItemProcessor, Listener, Auto
         Optional<JsonElement> customName = item.customNameJson();
         if (customName.isEmpty()) return false;
         JsonElement actual = customName.get();
-        String actualPlain = extractPlainText(actual);
-        for (JsonElement expected : categoryNames) {
-            if (DrinkLore.same(expected, actual) || (!actualPlain.isEmpty() && actualPlain.equals(extractPlainText(expected)))) {
+        for (JsonElement expected : categoryNames.json) {
+            if (DrinkLore.same(expected, actual)) {
+                return true;
+            }
+        }
+        if (!categoryNames.plain.isEmpty()) {
+            String actualPlain = extractPlainText(actual);
+            if (!actualPlain.isEmpty() && categoryNames.plain.contains(actualPlain)) {
                 return true;
             }
         }
@@ -344,7 +379,7 @@ public final class DrinkTooltips implements NetworkItemProcessor, Listener, Auto
         Key itemKey = item.id();
         try {
             if (!item.isCustomItem()) {
-                if (!isVanillaBottleEnabled(view, itemKey.asString(), item)) return false;
+                if (!isVanillaBottleEnabled(view, itemKey, item)) return false;
                 var json = DrinkLore.appendPlaceable(item.loreJson().orElseGet(JsonArray::new));
                 if (json == null || closed || snapshot != view) return false;
                 if (networkData != null) networkData.saveComponent(DataComponentKeys.LORE);
@@ -414,17 +449,13 @@ public final class DrinkTooltips implements NetworkItemProcessor, Listener, Auto
         } catch (RuntimeException | LinkageError error) { report(error); return false; }
     }
 
-    private static boolean isVanillaBottleEnabled(Snapshot view, String id, Item item) {
-        if (view.vanillaBottles.isEmpty()) return false;
-        if ("minecraft:potion".equals(id)) {
-            boolean waterEnabled = view.vanillaBottles.contains("water_bottle");
-            boolean potionEnabled = view.vanillaBottles.contains("potion_bottle");
-            if (waterEnabled && potionEnabled) return true;
-            if (!waterEnabled && !potionEnabled) return false;
-            return isVanillaWaterBottle(item) ? waterEnabled : potionEnabled;
+    private static boolean isVanillaBottleEnabled(Snapshot view, Key itemKey, Item item) {
+        if (view.vanillaBottleKeys.isEmpty() || !view.vanillaBottleKeys.contains(itemKey)) return false;
+        if (POTION_KEY.equals(itemKey)) {
+            if (view.waterBottleEnabled && view.potionBottleEnabled) return true;
+            return isVanillaWaterBottle(item) ? view.waterBottleEnabled : view.potionBottleEnabled;
         }
-        String block = VanillaBottleRules.block(id, false);
-        return block != null && view.vanillaBottles.contains(block);
+        return true;
     }
 
     private static boolean isVanillaWaterBottle(Item item) {

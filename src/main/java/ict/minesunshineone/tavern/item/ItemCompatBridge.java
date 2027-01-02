@@ -1,6 +1,6 @@
 package ict.minesunshineone.tavern.item;
 
-import ict.minesunshineone.tavern.compat.CompatLoader;
+import net.kaleidoscope.lib.compat.CompatLoader;
 import io.netty.buffer.ByteBuf;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;

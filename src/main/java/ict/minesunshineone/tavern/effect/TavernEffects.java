@@ -169,9 +169,14 @@ public final class TavernEffects extends LivingEffects implements AutoCloseable 
     @Override
     protected void tick(LivingEntity player, int tick) {
         experience.tick(player);
-        if(has(player,Vision.EFFECT))vision.tick(player,remaining(player,Vision.EFFECT));
-        if(has(player,GrassStealth.EFFECT))grass.tick(player,remaining(player,GrassStealth.EFFECT));
-        if (player instanceof Player human && has(player, ArdentHeat.EFFECT)) ardent.tick(human,remaining(player,ArdentHeat.EFFECT));
+        int visionRemaining = remaining(player, Vision.EFFECT);
+        if (visionRemaining > 0) vision.tick(player, visionRemaining);
+        int grassRemaining = remaining(player, GrassStealth.EFFECT);
+        if (grassRemaining > 0) grass.tick(player, grassRemaining);
+        if (player instanceof Player human) {
+            int ardentRemaining = remaining(player, ArdentHeat.EFFECT);
+            if (ardentRemaining > 0) ardent.tick(human, ardentRemaining);
+        }
     }
 
     @Override

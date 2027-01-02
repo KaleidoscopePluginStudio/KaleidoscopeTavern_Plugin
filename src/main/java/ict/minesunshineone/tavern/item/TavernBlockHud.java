@@ -59,7 +59,7 @@ public final class TavernBlockHud implements BlockHudProvider {
         if (access == null) return null;
         BlockEntity entity = access.entity();
         if (entity == null) {
-            ImmutableBlockState state = CraftEngineBlocks.getCustomBlockState(block);
+            ImmutableBlockState state = access.state();
             if (!BarrelBehavior.isBarrel(state)) return null;
             BlockPos pos = new BlockPos(block.getX(), block.getY(), block.getZ());
             BarrelController root = resolveBarrelRoot(player, block.getWorld(), pos, state);

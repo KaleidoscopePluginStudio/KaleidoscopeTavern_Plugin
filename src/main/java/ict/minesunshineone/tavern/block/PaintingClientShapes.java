@@ -2,7 +2,6 @@ package ict.minesunshineone.tavern.block;
 
 import net.kaleidoscope.lib.compat.PacketTransport;
 import ict.minesunshineone.tavern.block.behavior.PaintingBlockBehavior;
-import io.netty.buffer.Unpooled;
 import net.kaleidoscope.lib.compat.IdentifierCompat;
 import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent;
@@ -11,8 +10,6 @@ import net.momirealms.craftengine.bukkit.plugin.network.BukkitNetworkManager;
 import net.momirealms.craftengine.bukkit.plugin.user.BukkitServerPlayer;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
 import net.momirealms.craftengine.core.util.Direction;
-import net.momirealms.craftengine.proxy.minecraft.network.protocol.common.ClientboundCustomPayloadPacketProxy;
-import net.momirealms.craftengine.proxy.minecraft.network.protocol.common.custom.DiscardedPayloadProxy;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -169,14 +166,8 @@ public final class PaintingClientShapes implements Listener, AutoCloseable {
     }
 
     private static void send(BukkitServerPlayer user, int mask) {
-        PacketTransport.send(user, customPayload(STATUS, new byte[]{(byte) mask}));
-        PacketTransport.send(user, customPayload(LEGACY, new byte[]{(byte) (mask & 1)}));
-    }
-
-    private static Object customPayload(Object channel, byte[] bytes) {
-        Object data = DiscardedPayloadProxy.PAPER_PATCH ? bytes : Unpooled.wrappedBuffer(bytes);
-        Object payload = DiscardedPayloadProxy.CONSTRUCTOR.newInstance(channel, data);
-        return ClientboundCustomPayloadPacketProxy.INSTANCE.newInstance(payload);
+        PacketTransport.sendCustomPayload(user, STATUS, new byte[]{(byte) mask});
+        PacketTransport.sendCustomPayload(user, LEGACY, new byte[]{(byte) (mask & 1)});
     }
 
     @Override public synchronized void close() {
